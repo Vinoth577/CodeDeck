@@ -19,7 +19,7 @@ Plans and notes for **CodeDeck**: the cross-platform redesign of `skillrack-cli`
 |---|---|---|
 | `AGENTS.md` | Agent rules + project map | Rules |
 | `HANDOFF.md` | Current state + next action | State |
-| `DECISIONS.md` | Decision log: A1–A5 conflicts, B1–B10 gaps | **Authoritative** |
+| `DECISIONS.md` | Decision log: A1–A5 conflicts, B1–B10 gaps, C1–C8 milestone/scope clarifications | **Authoritative** |
 | `ui-ux-plan.md` | UI/UX + product/backend contract | **Living** |
 | `migration-blueprint.md` | First migration blueprint (modules, targets, phases) | Historical |
 | `red-team-review.md` | Full audit of the blueprint against the code | Historical |

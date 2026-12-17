@@ -27,6 +27,9 @@ Execution is pure HTTP against the site's real editor; content works offline.
    reintroduce it.
 9. UI is **Swiss Console**: flat, hairline borders, zero blur/glass/shadow, one
    green accent, Geist + JetBrains Mono.
+10. **Backend-first during M0–M8:** do not modify `ui/` except where strictly
+    required to keep the project compiling; UI work resumes only on explicit
+    approval (`DECISIONS.md` Section C).
 
 ## Architecture (short)
 

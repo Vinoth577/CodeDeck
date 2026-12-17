@@ -1,8 +1,9 @@
 # HANDOFF — resume here in a fresh chat
 
 Read `AGENTS.md` (rules/map) first. This file = current state only.
-Updated: 2026-12-17 (project initiated: git repo, Rust workspace, Flutter app
-with Swiss Console theme + responsive shell; baseline tests/builds pass.)
+Updated: 2026-12-17 (M0–M8 backend milestone plan reconciled in DECISIONS.md
+Section C; UI frozen until approval; next = M0 after go-ahead. Earlier:
+project initiated with git repo, Rust workspace, Flutter Swiss Console baseline.)
 
 ## Where we are
 
@@ -10,22 +11,15 @@ with Swiss Console theme + responsive shell; baseline tests/builds pass.)
 |---|---|---|---|
 | 0 | Planning corpus | done: index, A1–A5 + B1–B10 closed, Swiss Console UI/UX plan | `README.md`, `DECISIONS.md`, `ui-ux-plan.md` |
 | 1 | Project scaffold | done: git repo, 6-crate Rust workspace, Flutter UI (5 targets), bundled Geist + JetBrains Mono, tokens/theme/shell, tests green | `README.md`, `ui-ux-plan.md` §3–§5, §7.1 |
-| 2 | Phase 0 golden fixtures + parity harness | **next** | `tests/golden/README.md`, `DECISIONS.md` B4/B5 |
-| 3 | Issue breakdown / milestone plan | not started | this file |
+| 2 | Phase 0 / M0 — baseline audit + golden fixtures/parity harness | **next** | `DECISIONS.md` Section C, `tests/golden/README.md` |
+| 3 | Issue breakdown / milestone plan | done as M0–M8 breakdown | `DECISIONS.md` Section C |
 
 ## Immediate next action
 
-Start Phase 0: build the golden fixture corpus and the Python↔Rust parity
-harness before feature work:
-
-1. Captcha corpus (B5): 2 embedded real samples + harvested real captchas
-   (Python solver as oracle) + synthetic glyph combos → `tests/golden/captcha/`
-   with manifest; Rust `codedeck-captcha` matches on all and abstains identically.
-2. Parser fixtures + ports (`codedeck-parsers`) from `skillrack-cli` HTML/XML
-   and `query_problems.py` golden search queries (B4).
-3. Confirm the Python reference still passes `uvx ruff check` / tests.
-
-Wait for user confirmation of the Phase 0 start before live probing skillrack.com.
+Awaiting user go-ahead to start **M0 only**: baseline audit of the workspace and
+reference repos, then set up `tests/golden/` + `tools/` parity harness and report
+the M0 contract/acceptance checklist. Do not implement M1 until user confirms.
+Milestone definitions and scope reconciliation live in `DECISIONS.md` Section C.
 
 ## Baseline commands (all verified 2026-12-17)
 

@@ -393,6 +393,11 @@ code-deck/
 
 ## 12. Phasing impact
 
+**Backend-first execution:** the user approved milestones **M0–M8**, which refine
+the phases below inside the authoritative Phase 0–6 numbering (mapping and
+scope clarifications in `DECISIONS.md` Section C). Parser golden fixtures are
+part of scraping-core parity. UI (`ui/`) is frozen during M0–M8.
+
 - **Phase 0** unchanged: fixtures/cassettes remain the scraping-parity corpus —
   they now cover the **execution plane** (HTTP editor/run/poll) only.
 - **Phase 1:** split now also defines the **Product API** (§7) beside the site
