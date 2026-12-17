@@ -1,0 +1,14 @@
+# Rust
+/target/
+
+# Local artifacts (see AGENTS.md)
+.auth/
+.playwright-cli/
+traces/
+dumps/
+logs/
+lab/
+
+# OS/editor
+.DS_Store
+*.swp
