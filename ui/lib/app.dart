@@ -1,11 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'data/practice_data_source.dart';
 import 'design/theme.dart';
 import 'shell/app_shell.dart';
 
 /// Root widget for CodeDeck.
 class CodeDeckApp extends StatelessWidget {
-  const CodeDeckApp({super.key});
+  const CodeDeckApp({this.practiceDataSource, super.key});
+
+  final PracticeDataSource? practiceDataSource;
 
   @override
   Widget build(BuildContext context) {
@@ -15,7 +18,7 @@ class CodeDeckApp extends StatelessWidget {
       theme: buildCodeDeckTheme(Brightness.light),
       darkTheme: buildCodeDeckTheme(Brightness.dark),
       themeMode: ThemeMode.dark,
-      home: const AppShell(),
+      home: AppShell(practiceDataSource: practiceDataSource),
     );
   }
 }

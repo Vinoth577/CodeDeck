@@ -82,7 +82,7 @@ class _DailyChallengePanel extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     return HairlinePanel(
       eyebrow: 'Daily challenge',
-      action: _Badge(label: 'OFFLINE', color: palette.warn),
+      action: _Badge(label: 'OFFLINE', color: palette.info),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -132,7 +132,7 @@ class _StreakPanel extends StatelessWidget {
                     width: 10,
                     height: 10,
                     decoration: BoxDecoration(
-                      color: palette.surface2,
+                      color: palette.surfaceRaised,
                       border: Border.all(color: palette.border),
                     ),
                   ),
@@ -224,7 +224,7 @@ class _StartHerePanel extends StatelessWidget {
                     width: 16,
                     height: 16,
                     decoration: BoxDecoration(
-                      color: palette.surface2,
+                      color: palette.surfaceRaised,
                       border: Border.all(color: palette.borderStrong),
                     ),
                   ),

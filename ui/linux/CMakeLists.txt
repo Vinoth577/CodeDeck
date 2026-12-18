@@ -57,6 +57,26 @@ pkg_check_modules(GTK REQUIRED IMPORTED_TARGET gtk+-3.0)
 # Application build; see runner/CMakeLists.txt.
 add_subdirectory("runner")
 
+# Build the Rust runtime with the Linux app and bundle its shared library.
+get_filename_component(CODEDECK_REPO_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../.." ABSOLUTE)
+if(CMAKE_BUILD_TYPE STREQUAL "Release")
+  set(CODEDECK_CARGO_PROFILE_ARGS --release)
+  set(CODEDECK_RUST_LIBRARY
+    "${CODEDECK_REPO_ROOT}/target/release/libcodedeck_runtime.so")
+else()
+  set(CODEDECK_RUST_LIBRARY
+    "${CODEDECK_REPO_ROOT}/target/debug/libcodedeck_runtime.so")
+endif()
+
+add_custom_target(codedeck_rust_build
+  COMMAND cargo build --manifest-path "${CODEDECK_REPO_ROOT}/Cargo.toml"
+    --package codedeck-runtime ${CODEDECK_CARGO_PROFILE_ARGS}
+  BYPRODUCTS "${CODEDECK_RUST_LIBRARY}"
+  WORKING_DIRECTORY "${CODEDECK_REPO_ROOT}"
+  VERBATIM
+)
+add_dependencies(${BINARY_NAME} codedeck_rust_build)
+
 # Run the Flutter tool portions of the build. This must not be removed.
 add_dependencies(${BINARY_NAME} flutter_assemble)
 
@@ -98,6 +118,9 @@ install(FILES "${FLUTTER_ICU_DATA_FILE}" DESTINATION "${INSTALL_BUNDLE_DATA_DIR}
   COMPONENT Runtime)
 
 install(FILES "${FLUTTER_LIBRARY}" DESTINATION "${INSTALL_BUNDLE_LIB_DIR}"
+  COMPONENT Runtime)
+install(FILES "${CODEDECK_RUST_LIBRARY}"
+  DESTINATION "${INSTALL_BUNDLE_LIB_DIR}"
   COMPONENT Runtime)
 
 foreach(bundled_library ${PLUGIN_BUNDLED_LIBRARIES})

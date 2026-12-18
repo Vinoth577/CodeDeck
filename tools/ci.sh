@@ -39,6 +39,9 @@ run_flutter() {
         "$flutter_bin" pub get
         "$flutter_bin" test
         "$flutter_bin" analyze
+        "$flutter_bin" build linux --debug
+        "$dart_bin" run tool/bridge_smoke.dart \
+            build/linux/x64/debug/bundle/lib/libcodedeck_runtime.so
     )
 
     (

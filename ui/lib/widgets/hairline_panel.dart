@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../design/tokens.dart';
 
-/// Flat hairline panel: sharp corners, 1px border, zero shadow.
+/// Bordered ledger panel with a single grouped surface.
 class HairlinePanel extends StatelessWidget {
   const HairlinePanel({
     super.key,
@@ -23,6 +23,7 @@ class HairlinePanel extends StatelessWidget {
       decoration: BoxDecoration(
         color: palette.surface,
         border: Border.all(color: palette.border),
+        borderRadius: BorderRadius.circular(CodeDeckRadius.panel),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

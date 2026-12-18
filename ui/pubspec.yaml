@@ -9,6 +9,9 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  codedeck_ffig:
+    path: ../ffig
+  flutter_rust_bridge: 2.13.0
   material_ui: ^1.1.0
   cupertino_icons: ^1.0.8
 

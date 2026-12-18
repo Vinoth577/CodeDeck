@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'tokens.dart';
 
-/// Builds the Swiss Console [ThemeData] for [brightness].
+/// Builds the Zinc Mono Ledger [ThemeData] for [brightness].
 ThemeData buildCodeDeckTheme(Brightness brightness) {
   final palette = CodeDeckPalette.of(brightness);
   return ThemeData(
@@ -10,11 +10,11 @@ ThemeData buildCodeDeckTheme(Brightness brightness) {
     brightness: brightness,
     colorScheme: ColorScheme(
       brightness: brightness,
-      primary: palette.accent,
-      onPrimary: palette.onAccent,
+      primary: palette.primary,
+      onPrimary: palette.onPrimary,
       secondary: palette.info,
       onSecondary: palette.surface,
-      error: palette.danger,
+      error: palette.fail,
       onError: const Color(0xFFFFFFFF),
       surface: palette.surface,
       onSurface: palette.text,
@@ -27,7 +27,7 @@ ThemeData buildCodeDeckTheme(Brightness brightness) {
     fontFamily: CodeDeckFonts.sans,
     textTheme: _textTheme(palette),
     splashFactory: NoSplash.splashFactory,
-    visualDensity: VisualDensity.compact,
+    visualDensity: VisualDensity.standard,
     iconTheme: IconThemeData(
       color: palette.text2,
       size: CodeDeckLayout.iconMedium,
@@ -53,7 +53,7 @@ ThemeData buildCodeDeckTheme(Brightness brightness) {
       surfaceTintColor: const Color(0x00000000),
       margin: EdgeInsets.zero,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.zero,
+        borderRadius: BorderRadius.circular(CodeDeckRadius.panel),
         side: BorderSide(color: palette.border),
       ),
     ),
@@ -82,7 +82,7 @@ ThemeData buildCodeDeckTheme(Brightness brightness) {
     ),
     inputDecorationTheme: InputDecorationThemeData(
       filled: true,
-      fillColor: palette.surface2,
+      fillColor: palette.surfaceInset,
       contentPadding: const EdgeInsets.symmetric(
         horizontal: CodeDeckSpace.lg,
         vertical: CodeDeckSpace.md,
@@ -101,11 +101,11 @@ ThemeData buildCodeDeckTheme(Brightness brightness) {
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(CodeDeckRadius.control),
-        borderSide: BorderSide(color: palette.accent, width: 2),
+        borderSide: BorderSide(color: palette.borderStrong, width: 2),
       ),
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(CodeDeckRadius.control),
-        borderSide: BorderSide(color: palette.danger),
+        borderSide: BorderSide(color: palette.fail),
       ),
     ),
     filledButtonTheme: FilledButtonThemeData(style: _buttonStyle(palette)),
@@ -129,7 +129,7 @@ ThemeData buildCodeDeckTheme(Brightness brightness) {
         foregroundColor: WidgetStateProperty.resolveWith(
           (states) => states.contains(WidgetState.disabled)
               ? palette.text3
-              : palette.accent,
+              : palette.primary,
         ),
         elevation: const WidgetStatePropertyAll(0),
         shadowColor: const WidgetStatePropertyAll(Color(0x00000000)),
@@ -148,13 +148,11 @@ ThemeData buildCodeDeckTheme(Brightness brightness) {
       ),
     ),
     chipTheme: ChipThemeData(
-      backgroundColor: palette.surface2,
-      selectedColor: palette.accent.withValues(alpha: 0.10),
-      disabledColor: palette.surface2,
+      backgroundColor: palette.surfaceRaised,
+      selectedColor: palette.primary.withValues(alpha: 0.10),
+      disabledColor: palette.surfaceRaised,
       side: BorderSide(color: palette.border),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(CodeDeckRadius.control),
-      ),
+      shape: const StadiumBorder(),
       labelStyle: TextStyle(
         fontFamily: CodeDeckFonts.mono,
         fontSize: CodeDeckFontSize.eyebrow,
@@ -173,13 +171,13 @@ ButtonStyle _buttonStyle(CodeDeckPalette palette) {
   return ButtonStyle(
     backgroundColor: WidgetStateProperty.resolveWith(
       (states) => states.contains(WidgetState.disabled)
-          ? palette.surface2
-          : palette.accent,
+          ? palette.surfaceRaised
+          : palette.primary,
     ),
     foregroundColor: WidgetStateProperty.resolveWith(
       (states) => states.contains(WidgetState.disabled)
           ? palette.text3
-          : palette.onAccent,
+          : palette.onPrimary,
     ),
     elevation: const WidgetStatePropertyAll(0),
     shadowColor: const WidgetStatePropertyAll(Color(0x00000000)),
@@ -218,14 +216,14 @@ TextTheme _textTheme(CodeDeckPalette palette) {
   return TextTheme(
     displayLarge: mono.copyWith(
       fontSize: CodeDeckFontSize.display,
-      fontWeight: FontWeight.w600,
-      height: 1.2,
+      fontWeight: FontWeight.w700,
+      height: 1.0,
     ),
-    headlineLarge: sans.copyWith(
+    headlineLarge: mono.copyWith(
       fontSize: CodeDeckFontSize.h1,
-      fontWeight: FontWeight.w600,
-      height: 1.2,
-      letterSpacing: -0.56,
+      fontWeight: FontWeight.w700,
+      height: 1.1,
+      letterSpacing: -0.3,
     ),
     headlineMedium: sans.copyWith(
       fontSize: CodeDeckFontSize.h2,

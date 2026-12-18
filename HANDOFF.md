@@ -1,16 +1,16 @@
 # HANDOFF — resume here in a fresh chat
 
 Read `AGENTS.md` (rules/map) first. This file = current state only.
-Updated: 2026-12-18 (M0–M9 and local Rust smoke CLI complete; former `docs/`
-tree removed at maintainer request. Zinc Mono Ledger selected; M10 Practice UI
-integration approved and next.)
+Updated: 2026-12-18 (M0–M9, local Rust smoke CLI, M10 Linux bridge startup, and
+M10 Practice UI slice complete; former `docs/` tree removed at maintainer
+request. Zinc Mono Ledger is selected and integrated in the Linux UI.)
 
 ## Where we are
 
 | Step | Area | Status | Doc |
 |---|---|---|---|
 | 0 | Planning corpus | done: index, A1–A5 + B1–B10 closed; old Swiss Console plans (`docs/design/`) removed 2026-12-18 and distilled into the two root briefs | `README.md`, `DECISIONS.md`, `FUNCTIONAL-BRIEF.md`, `DESIGN-CONCEPT.md` |
-| 1 | Project scaffold | done: git repo, 6-crate Rust workspace, Flutter UI (5 targets), bundled Geist + JetBrains Mono, tokens/theme/shell, tests green (current UI awaits the approved M10 redesign integration) | `README.md`, `FUNCTIONAL-BRIEF.md`, `DESIGN-CONCEPT.md` |
+| 1 | Project scaffold | done: git repo, 6-crate Rust workspace, Flutter UI (5 targets), bundled Geist + JetBrains Mono, tokens/theme/shell, tests green | `README.md`, `FUNCTIONAL-BRIEF.md`, `DESIGN-CONCEPT.md` |
 | 2 | Phase 0 / M0 — baseline audit + golden fixtures/parity harness | done | `DECISIONS.md` Section C |
 | 3 | M1 — captcha core + golden corpus | done: 125/125 offline Python parity | `tests/golden/captcha/README.md`, `DECISIONS.md` C10 |
 | 4 | Issue breakdown / milestone plan | done as M0–M8 breakdown | `DECISIONS.md` Section C |
@@ -27,10 +27,52 @@ integration approved and next.)
 
 ## Next action
 
-M0–M9 and the local Rust validation CLI are complete. M10 is approved: integrate
-the dark desktop Practice reference into Flutter, starting with offline search
-and the current bridge capabilities. Do not perform live site access or real
-submissions without operation-specific approval.
+M0–M9, the local Rust validation CLI, M10 Step 1 (Linux Flutter/Rust bridge),
+and M10 Step 2 (Zinc Mono Ledger tokens and Practice screen) are complete. Next:
+continue one approved M10 area at a time from `DECISIONS.md` Section C. The
+Practice screen is the app launch destination; Today remains the previous Home
+view. Search and corpus browsing are local on Linux. M10 still needs a visual
+review against Figma; the Xvfb capture attempt was blank. Do not perform live
+site access or real submissions without operation-specific approval.
+
+## M10 Step 1 receipt — 2026-12-18
+
+- Added `codedeck_ffig` to the Flutter app as a local path dependency. Linux
+  CMake builds `codedeck-runtime` and bundles `libcodedeck_runtime.so` beside
+  the app; Linux startup loads it through the shared Dart initializer.
+- Added `ui/tool/bridge_smoke.dart` and included Linux build + bridge smoke in
+  `tools/ci.sh flutter` and the Flutter CI job. The smoke opens the bundled
+  corpus through generated FFI bindings and searches for problem `10167`.
+- Verified: `tools/ci.sh flutter` (7 UI tests, UI analysis, Linux debug build,
+  bundled Rust bridge smoke, and `ffig` analysis); the smoke returned 18 matches
+  including `10167`. The Linux app stayed running under Xvfb through bridge
+  startup. `git diff --check` and `bash -n tools/ci.sh` passed.
+- Generated bridge files were not edited. Rust bridge startup is currently
+  wired on Linux; other native target loaders remain future platform work.
+
+## M10 Step 2 receipt — 2026-12-18
+
+- Implemented Zinc Mono Ledger design tokens and dark theme, then made Practice
+  the launch destination. The Practice screen uses the Linux Rust bridge for
+  local search, with level/status filters, local language/tag filters, sorting,
+  pagination, corpus revision, and honest unknown account status. Today still
+  opens the previous Home view; other destination pages are not implemented.
+- Split Practice screen controls and results into focused part files. No new UI
+  package or downloaded asset was needed; Geist and JetBrains Mono were already
+  bundled.
+- Root cause of the old-looking screenshot: M10 Step 1 integrated the bridge
+  only. It did not change the old Home screen or launch destination. The next
+  action in this handoff correctly said tokens and Practice UI were still next,
+  but the earlier session summary was mistaken for a completed design update.
+  The screenshot also showed Today/Home, while the approved Figma reference is
+  Practice. The current launch destination now matches the approved reference.
+- Verified: `tools/ci.sh flutter` (9 UI tests, analysis, Linux debug build,
+  bundled Rust bridge smoke with 18 matches including `10167`, and `ffig`
+  analysis); Dart formatting and `git diff --check` passed. An Xvfb screenshot
+  attempt rendered blank, so the current UI has not had a confirmed pixel-level
+  screenshot review.
+- Limitation: Rust runtime loading is Linux-only. Windows, macOS, Android, and
+  iOS bridge loaders remain future work. Account actions remain gated.
 
 ## Figma redesign receipt — 2026-12-18
 
@@ -39,15 +81,17 @@ submissions without operation-specific approval.
 - Created [CodeDeck — Zinc Mono Ledger](https://www.figma.com/design/SPlD8AMcI2Kt2ht6av6ify)
   with the first editable dark desktop Practice screen (1440×1000), local
   corpus/offline messaging, problem status words, and keyboard search access.
-- Visual review corrected clipped footer content and wrapped navigation/result
-  labels. Structural check: 139 editable descendants, 13 local color variables,
-  Geist + JetBrains Mono, and no flattened UI image. Flutter files unchanged.
+- Figma canvas review corrected clipped footer content and wrapped
+  navigation/result labels. Structural check: 139 editable descendants, 13 local color variables,
+  Geist + JetBrains Mono, and no flattened UI image. Flutter files were unchanged
+  at the initial design handoff; the implementation is recorded below.
 - The second page, `02 · Practice · shadcn/ui`, is an unselected comparison and
   is not part of the approved direction.
 - No external assets were needed: the selected screen has no image assets and
   both font families are already bundled in `ui/`.
-- M10 Practice UI integration is approved; no Flutter implementation has
-  started yet. Live account actions remain separately gated.
+- M10 Practice UI integration was approved. The later Flutter implementation is
+  recorded in the Step 2 receipt above. Live account actions remain separately
+  gated.
 
 Harness follow-ups are complete: CI skeleton and `ffig/` freshness check are
 in place (receipt below).
@@ -78,7 +122,8 @@ in place (receipt below).
 - `tools/ci.sh ffig-freshness` could not regenerate because
   `flutter_rust_bridge_codegen` 2.13.0 is not installed on this host; CI installs
   the pinned generator and `cargo-expand` before running this sensor.
-- M10 UI code remains unchanged; its implementation is the next approved step.
+- At the time of this audit receipt, M10 UI implementation had not started; the
+  current implementation and verification are recorded in the Step 2 receipt.
 
 ## Baseline commands (all verified 2026-12-17)
 

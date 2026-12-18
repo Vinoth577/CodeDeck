@@ -1,7 +1,12 @@
 # ffig — generated flutter_rust_bridge bindings
 
-Bindings for the Rust runtime live in this standalone Dart package. Do not edit
-generated files by hand. The generated API is not yet connected to `ui/`.
+Bindings for the Rust runtime live in this Dart package, consumed by `ui/` as a
+local path dependency. Do not edit generated files by hand. The Linux app build
+builds and bundles the Rust shared library beside the app.
+
+`ui/lib/data/native_bridge.dart` loads the bundled library on Linux. The
+`ui/tool/bridge_smoke.dart` command exercises the generated API against the
+bundled corpus; `tools/ci.sh flutter` builds the app and runs this smoke check.
 
 ## Version and generation
 

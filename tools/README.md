@@ -15,7 +15,9 @@ tools/ci.sh all
 ```
 
 Set `FLUTTER_BIN` when Flutter is not on `PATH`. CI pins Flutter 3.50.3 and
-Python 3.12; the Rust job uses stable with `rustfmt` and `clippy`.
+Python 3.12; the Rust and Flutter jobs use stable Rust with `rustfmt` and
+`clippy`. The Flutter sensor tests/analyzes the app, builds the Linux bundle,
+runs an offline Rust bridge search smoke check, and analyzes `ffig/`.
 
 `tools/ci.sh ffig-freshness` runs `tools/check_bridge_freshness.sh`: it copies
 the tree to a scratch directory, runs `tools/generate_bridge.sh`, and fails if
