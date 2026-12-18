@@ -6,3 +6,15 @@ rust-version.workspace = true
 publish.workspace = true
 
 [dependencies]
+codedeck-core = { path = "../core" }
+codedeck-http = { path = "../http" }
+flate2.workspace = true
+serde_json.workspace = true
+serde.workspace = true
+sha2.workspace = true
+tar.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tokio-util.workspace = true
+url.workspace = true
+zeroize.workspace = true
