@@ -6,3 +6,9 @@ rust-version.workspace = true
 publish.workspace = true
 
 [dependencies]
+html-escape.workspace = true
+quick-xml.workspace = true
+regex.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true

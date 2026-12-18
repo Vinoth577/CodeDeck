@@ -1,0 +1,1325 @@
+{
+  "schema_version": 1,
+  "fixtures": [
+    {
+      "id": "levels-tree",
+      "operation": "html.tree",
+      "input": "inputs/levels.html",
+      "expected": {
+        "tag": "#root",
+        "attrs": {},
+        "children": [
+          "\n",
+          {
+            "tag": "div",
+            "attrs": {
+              "class": "ui raised card sr"
+            },
+            "children": [
+              {
+                "tag": "div",
+                "attrs": {
+                  "class": "content"
+                },
+                "children": [
+                  {
+                    "tag": "div",
+                    "attrs": {
+                      "class": "header"
+                    },
+                    "children": [
+                      "Level 1"
+                    ]
+                  }
+                ]
+              },
+              "\n",
+              {
+                "tag": "div",
+                "attrs": {
+                  "class": "extra content"
+                },
+                "children": [
+                  {
+                    "tag": "a",
+                    "attrs": {
+                      "class": "ui button",
+                      "href": "/faces/candidate/lev1.xhtml"
+                    },
+                    "children": [
+                      "View"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "\n",
+          {
+            "tag": "div",
+            "attrs": {
+              "class": "ui raised card sr"
+            },
+            "children": [
+              {
+                "tag": "div",
+                "attrs": {
+                  "class": "content"
+                },
+                "children": [
+                  {
+                    "tag": "div",
+                    "attrs": {
+                      "class": "header"
+                    },
+                    "children": [
+                      "Level 2"
+                    ]
+                  }
+                ]
+              },
+              "\n",
+              {
+                "tag": "div",
+                "attrs": {
+                  "class": "extra content"
+                },
+                "children": [
+                  {
+                    "tag": "a",
+                    "attrs": {
+                      "class": "ui button",
+                      "href": "/faces/candidate/codeprogramgroup.xhtml?gt=CODETRACK&lev=2"
+                    },
+                    "children": [
+                      "View"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "\n",
+          {
+            "tag": "div",
+            "attrs": {
+              "class": "ui raised card sr"
+            },
+            "children": [
+              {
+                "tag": "div",
+                "attrs": {
+                  "class": "content"
+                },
+                "children": [
+                  {
+                    "tag": "div",
+                    "attrs": {
+                      "class": "header"
+                    },
+                    "children": [
+                      "Prime"
+                    ]
+                  }
+                ]
+              },
+              "\n",
+              {
+                "tag": "div",
+                "attrs": {
+                  "class": "extra content"
+                },
+                "children": [
+                  {
+                    "tag": "a",
+                    "attrs": {
+                      "class": "ui button",
+                      "href": "/faces/candidate/codeprogramgroup.xhtml?gt=CODETRACK&lev=100"
+                    },
+                    "children": [
+                      "View"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "\n",
+          {
+            "tag": "div",
+            "attrs": {
+              "class": "ui raised card sr"
+            },
+            "children": [
+              {
+                "tag": "div",
+                "attrs": {
+                  "class": "content"
+                },
+                "children": [
+                  {
+                    "tag": "div",
+                    "attrs": {
+                      "class": "header"
+                    },
+                    "children": [
+                      "LACS"
+                    ]
+                  }
+                ]
+              },
+              "\n",
+              {
+                "tag": "div",
+                "attrs": {
+                  "class": "extra content"
+                },
+                "children": [
+                  {
+                    "tag": "a",
+                    "attrs": {
+                      "class": "ui button",
+                      "href": "/faces/candidate/webinarcodetrack.xhtml"
+                    },
+                    "children": [
+                      "View"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "\n"
+        ]
+      }
+    },
+    {
+      "id": "levels-text",
+      "operation": "html.to_text",
+      "input": "inputs/levels.html",
+      "expected": "Level 1 View Level 2 View Prime View LACS View"
+    },
+    {
+      "id": "levels-raw",
+      "operation": "html.raw_text",
+      "input": "inputs/levels.html",
+      "expected": "Level 1\nView\nLevel 2\nView\nPrime\nView\nLACS\nView"
+    },
+    {
+      "id": "levels-plain",
+      "operation": "html.html_to_text",
+      "input": "inputs/levels.html",
+      "expected": "Level 1\nView\nLevel 2\nView\nPrime\nView\nLACS\nView"
+    },
+    {
+      "id": "categories-tree",
+      "operation": "html.tree",
+      "input": "inputs/categories.html",
+      "expected": {
+        "tag": "#root",
+        "attrs": {},
+        "children": [
+          "\n",
+          {
+            "tag": "form",
+            "attrs": {
+              "id": "pkglistform",
+              "method": "post",
+              "action": "/faces/candidate/codeprogramgroup.xhtml"
+            },
+            "children": [
+              "\n",
+              {
+                "tag": "div",
+                "attrs": {
+                  "id": "pkglistform:cttbl:0:j_id_3u",
+                  "class": "ui-card ui-widget"
+                },
+                "children": [
+                  "\n  ",
+                  {
+                    "tag": "div",
+                    "attrs": {
+                      "class": "ui header black"
+                    },
+                    "children": [
+                      "KICKSTART for ABSOLUTE Beginner ",
+                      {
+                        "tag": "span",
+                        "attrs": {
+                          "class": "ui label circular violet"
+                        },
+                        "children": [
+                          "Standard"
+                        ]
+                      }
+                    ]
+                  },
+                  "\n  ",
+                  {
+                    "tag": "p",
+                    "attrs": {},
+                    "children": [
+                      "Contains 100+ KickStart track programs with Solution."
+                    ]
+                  },
+                  "\n  ",
+                  {
+                    "tag": "button",
+                    "attrs": {
+                      "id": "pkglistform:cttbl:0:j_id_41",
+                      "name": "pkglistform:cttbl:0:j_id_41",
+                      "type": "submit"
+                    },
+                    "children": [
+                      {
+                        "tag": "span",
+                        "attrs": {},
+                        "children": [
+                          "Show"
+                        ]
+                      }
+                    ]
+                  },
+                  "\n"
+                ]
+              },
+              "\n",
+              {
+                "tag": "div",
+                "attrs": {
+                  "id": "pkglistform:cttbl:1:j_id_3u",
+                  "class": "ui-card ui-widget"
+                },
+                "children": [
+                  "\n  ",
+                  {
+                    "tag": "div",
+                    "attrs": {
+                      "class": "ui header black"
+                    },
+                    "children": [
+                      "Strings"
+                    ]
+                  },
+                  "\n  ",
+                  {
+                    "tag": "p",
+                    "attrs": {},
+                    "children": [
+                      "String programs."
+                    ]
+                  },
+                  "\n  ",
+                  {
+                    "tag": "button",
+                    "attrs": {
+                      "id": "pkglistform:cttbl:1:j_id_41",
+                      "name": "pkglistform:cttbl:1:j_id_41",
+                      "type": "submit"
+                    },
+                    "children": [
+                      {
+                        "tag": "span",
+                        "attrs": {},
+                        "children": [
+                          "Show"
+                        ]
+                      }
+                    ]
+                  },
+                  "\n"
+                ]
+              },
+              "\n",
+              {
+                "tag": "input",
+                "attrs": {
+                  "type": "hidden",
+                  "name": "pkglistform_SUBMIT",
+                  "value": "1"
+                },
+                "children": []
+              },
+              "\n",
+              {
+                "tag": "input",
+                "attrs": {
+                  "type": "hidden",
+                  "name": "jakarta.faces.ViewState",
+                  "value": "VS-CAT"
+                },
+                "children": []
+              },
+              "\n"
+            ]
+          },
+          "\n"
+        ]
+      }
+    },
+    {
+      "id": "categories-text",
+      "operation": "html.to_text",
+      "input": "inputs/categories.html",
+      "expected": "KICKSTART for ABSOLUTE Beginner Standard Contains 100+ KickStart track programs with Solution. Strings String programs."
+    },
+    {
+      "id": "categories-raw",
+      "operation": "html.raw_text",
+      "input": "inputs/categories.html",
+      "expected": "KICKSTART for ABSOLUTE Beginner Standard\n  Contains 100+ KickStart track programs with Solution.\n\n\n\n  Strings\n  String programs."
+    },
+    {
+      "id": "categories-plain",
+      "operation": "html.html_to_text",
+      "input": "inputs/categories.html",
+      "expected": "KICKSTART for ABSOLUTE Beginner Standard\nContains 100+ KickStart track programs with Solution.\nShow\nStrings\nString programs.\nShow"
+    },
+    {
+      "id": "categories-helpers",
+      "operation": "html.helpers",
+      "input": "inputs/categories.html",
+      "expected": {
+        "header_title": "KICKSTART for ABSOLUTE Beginner",
+        "header_label": "Standard",
+        "description": "Contains 100+ KickStart track programs with Solution.",
+        "row_count": 0,
+        "first_row_cells": []
+      }
+    },
+    {
+      "id": "tracks-tree",
+      "operation": "html.tree",
+      "input": "inputs/tracks.html",
+      "expected": {
+        "tag": "#root",
+        "attrs": {},
+        "children": [
+          "\n",
+          {
+            "tag": "form",
+            "attrs": {
+              "id": "pkglistform",
+              "method": "post",
+              "action": "/faces/candidate/codeprogramgroup.xhtml"
+            },
+            "children": [
+              "\n",
+              {
+                "tag": "div",
+                "attrs": {
+                  "id": "pkglistform:j_id_49:0:j_id_4a",
+                  "class": "ui-card ui-widget"
+                },
+                "children": [
+                  "\n  ",
+                  {
+                    "tag": "div",
+                    "attrs": {
+                      "class": "ui header black"
+                    },
+                    "children": [
+                      "KICKSTART (Code Solution)"
+                    ]
+                  },
+                  "\n  ",
+                  {
+                    "tag": "p",
+                    "attrs": {},
+                    "children": [
+                      "This track contains 100 very easy level programs."
+                    ]
+                  },
+                  "\n  ",
+                  {
+                    "tag": "button",
+                    "attrs": {
+                      "id": "pkglistform:j_id_49:0:j_id_4h",
+                      "name": "pkglistform:j_id_49:0:j_id_4h",
+                      "type": "submit"
+                    },
+                    "children": [
+                      {
+                        "tag": "span",
+                        "attrs": {},
+                        "children": [
+                          "Show"
+                        ]
+                      }
+                    ]
+                  },
+                  "\n"
+                ]
+              },
+              "\n",
+              {
+                "tag": "div",
+                "attrs": {
+                  "id": "pkglistform:j_id_49:1:j_id_4a",
+                  "class": "ui-card ui-widget"
+                },
+                "children": [
+                  "\n  ",
+                  {
+                    "tag": "div",
+                    "attrs": {
+                      "class": "ui header black"
+                    },
+                    "children": [
+                      "Recursion"
+                    ]
+                  },
+                  "\n  ",
+                  {
+                    "tag": "p",
+                    "attrs": {},
+                    "children": [
+                      "Contains programs related to Recursion."
+                    ]
+                  },
+                  "\n  ",
+                  {
+                    "tag": "button",
+                    "attrs": {
+                      "id": "pkglistform:j_id_49:1:j_id_4h",
+                      "name": "pkglistform:j_id_49:1:j_id_4h",
+                      "type": "submit"
+                    },
+                    "children": [
+                      {
+                        "tag": "span",
+                        "attrs": {},
+                        "children": [
+                          "Show"
+                        ]
+                      }
+                    ]
+                  },
+                  "\n"
+                ]
+              },
+              "\n",
+              {
+                "tag": "input",
+                "attrs": {
+                  "type": "hidden",
+                  "name": "pkglistform_SUBMIT",
+                  "value": "1"
+                },
+                "children": []
+              },
+              "\n",
+              {
+                "tag": "input",
+                "attrs": {
+                  "type": "hidden",
+                  "name": "jakarta.faces.ViewState",
+                  "value": "VS-TRACK"
+                },
+                "children": []
+              },
+              "\n"
+            ]
+          },
+          "\n"
+        ]
+      }
+    },
+    {
+      "id": "tracks-text",
+      "operation": "html.to_text",
+      "input": "inputs/tracks.html",
+      "expected": "KICKSTART (Code Solution) This track contains 100 very easy level programs. Recursion Contains programs related to Recursion."
+    },
+    {
+      "id": "tracks-raw",
+      "operation": "html.raw_text",
+      "input": "inputs/tracks.html",
+      "expected": "KICKSTART (Code Solution)\n  This track contains 100 very easy level programs.\n\n\n\n  Recursion\n  Contains programs related to Recursion."
+    },
+    {
+      "id": "tracks-plain",
+      "operation": "html.html_to_text",
+      "input": "inputs/tracks.html",
+      "expected": "KICKSTART (Code Solution)\nThis track contains 100 very easy level programs.\nShow\nRecursion\nContains programs related to Recursion.\nShow"
+    },
+    {
+      "id": "sets-tree",
+      "operation": "html.tree",
+      "input": "inputs/sets.html",
+      "expected": {
+        "tag": "#root",
+        "attrs": {},
+        "children": [
+          "\n",
+          {
+            "tag": "form",
+            "attrs": {
+              "id": "codetracks",
+              "method": "post",
+              "action": "/faces/candidate/codeprogram.xhtml"
+            },
+            "children": [
+              "\n",
+              {
+                "tag": "div",
+                "attrs": {
+                  "id": "cttbl:0:j_id_4s",
+                  "class": "ui-card ui-widget"
+                },
+                "children": [
+                  "\n  ",
+                  {
+                    "tag": "b",
+                    "attrs": {},
+                    "children": [
+                      "KICKSTART PLUS RECURSION - 001"
+                    ]
+                  },
+                  {
+                    "tag": "br",
+                    "attrs": {},
+                    "children": []
+                  },
+                  "\n  Language: ",
+                  {
+                    "tag": "span",
+                    "attrs": {
+                      "class": "ui label circular orange"
+                    },
+                    "children": [
+                      "C"
+                    ]
+                  },
+                  {
+                    "tag": "br",
+                    "attrs": {},
+                    "children": []
+                  },
+                  "\n  Challenges Count: ",
+                  {
+                    "tag": "span",
+                    "attrs": {
+                      "class": "ui label circular"
+                    },
+                    "children": [
+                      "5"
+                    ]
+                  },
+                  {
+                    "tag": "br",
+                    "attrs": {},
+                    "children": []
+                  },
+                  "\n  ",
+                  {
+                    "tag": "button",
+                    "attrs": {
+                      "id": "cttbl:0:j_id_4u",
+                      "name": "cttbl:0:j_id_4u",
+                      "type": "submit"
+                    },
+                    "children": [
+                      {
+                        "tag": "span",
+                        "attrs": {},
+                        "children": [
+                          "View"
+                        ]
+                      }
+                    ]
+                  },
+                  "\n"
+                ]
+              },
+              "\n",
+              {
+                "tag": "input",
+                "attrs": {
+                  "type": "hidden",
+                  "name": "codetracks_SUBMIT",
+                  "value": "1"
+                },
+                "children": []
+              },
+              "\n",
+              {
+                "tag": "input",
+                "attrs": {
+                  "type": "hidden",
+                  "name": "jakarta.faces.ViewState",
+                  "value": "VS-SET"
+                },
+                "children": []
+              },
+              "\n"
+            ]
+          },
+          "\n"
+        ]
+      }
+    },
+    {
+      "id": "sets-text",
+      "operation": "html.to_text",
+      "input": "inputs/sets.html",
+      "expected": "KICKSTART PLUS RECURSION - 001 Language: C Challenges Count: 5"
+    },
+    {
+      "id": "sets-raw",
+      "operation": "html.raw_text",
+      "input": "inputs/sets.html",
+      "expected": "KICKSTART PLUS RECURSION - 001\n  Language: C\n  Challenges Count: 5"
+    },
+    {
+      "id": "sets-plain",
+      "operation": "html.html_to_text",
+      "input": "inputs/sets.html",
+      "expected": "KICKSTART PLUS RECURSION - 001\nLanguage: C\nChallenges Count: 5\nView"
+    },
+    {
+      "id": "sets-helpers",
+      "operation": "html.helpers",
+      "input": "inputs/sets.html",
+      "expected": {
+        "header_title": "",
+        "header_label": null,
+        "description": "",
+        "row_count": 0,
+        "first_row_cells": []
+      }
+    },
+    {
+      "id": "list-tree",
+      "operation": "html.tree",
+      "input": "inputs/list.html",
+      "expected": {
+        "tag": "#root",
+        "attrs": {},
+        "children": [
+          "\n",
+          {
+            "tag": "form",
+            "attrs": {
+              "id": "pcform",
+              "method": "post",
+              "action": "/faces/candidate/codeprogram.xhtml"
+            },
+            "children": [
+              "\n",
+              {
+                "tag": "div",
+                "attrs": {
+                  "id": "pctbl:0:j_id_5p",
+                  "class": "ui-card ui-widget"
+                },
+                "children": [
+                  "\n  ",
+                  {
+                    "tag": "b",
+                    "attrs": {},
+                    "children": [
+                      "Recursive Function - print1ToN (Id-9862)"
+                    ]
+                  },
+                  {
+                    "tag": "br",
+                    "attrs": {},
+                    "children": []
+                  },
+                  "\n  Solved By ",
+                  {
+                    "tag": "span",
+                    "attrs": {
+                      "class": "ui label circular"
+                    },
+                    "children": [
+                      "5560"
+                    ]
+                  },
+                  " Users",
+                  {
+                    "tag": "br",
+                    "attrs": {},
+                    "children": []
+                  },
+                  "\n  ",
+                  {
+                    "tag": "button",
+                    "attrs": {
+                      "id": "pctbl:0:j_id_5w",
+                      "name": "pctbl:0:j_id_5w",
+                      "type": "submit"
+                    },
+                    "children": [
+                      {
+                        "tag": "span",
+                        "attrs": {},
+                        "children": [
+                          "Solve"
+                        ]
+                      }
+                    ]
+                  },
+                  "\n"
+                ]
+              },
+              "\n",
+              {
+                "tag": "div",
+                "attrs": {
+                  "id": "pctbl:1:j_id_5p",
+                  "class": "ui-card ui-widget"
+                },
+                "children": [
+                  "\n  ",
+                  {
+                    "tag": "b",
+                    "attrs": {},
+                    "children": [
+                      "Recursive Function - printNTo1 (Id-9863)"
+                    ]
+                  },
+                  {
+                    "tag": "br",
+                    "attrs": {},
+                    "children": []
+                  },
+                  "\n  Solved By ",
+                  {
+                    "tag": "span",
+                    "attrs": {
+                      "class": "ui label circular"
+                    },
+                    "children": [
+                      "5337"
+                    ]
+                  },
+                  " Users",
+                  {
+                    "tag": "br",
+                    "attrs": {},
+                    "children": []
+                  },
+                  "\n  ",
+                  {
+                    "tag": "button",
+                    "attrs": {
+                      "id": "pctbl:1:j_id_5w",
+                      "name": "pctbl:1:j_id_5w",
+                      "type": "submit"
+                    },
+                    "children": [
+                      {
+                        "tag": "span",
+                        "attrs": {},
+                        "children": [
+                          "Solve"
+                        ]
+                      }
+                    ]
+                  },
+                  "\n"
+                ]
+              },
+              "\n",
+              {
+                "tag": "input",
+                "attrs": {
+                  "type": "hidden",
+                  "name": "pcform_SUBMIT",
+                  "value": "1"
+                },
+                "children": []
+              },
+              "\n",
+              {
+                "tag": "input",
+                "attrs": {
+                  "type": "hidden",
+                  "name": "jakarta.faces.ViewState",
+                  "value": "VS-LIST"
+                },
+                "children": []
+              },
+              "\n"
+            ]
+          },
+          "\n"
+        ]
+      }
+    },
+    {
+      "id": "list-text",
+      "operation": "html.to_text",
+      "input": "inputs/list.html",
+      "expected": "Recursive Function - print1ToN (Id-9862) Solved By 5560 Users Recursive Function - printNTo1 (Id-9863) Solved By 5337 Users"
+    },
+    {
+      "id": "list-raw",
+      "operation": "html.raw_text",
+      "input": "inputs/list.html",
+      "expected": "Recursive Function - print1ToN (Id-9862)\n  Solved By 5560 Users\n\n\n\n  Recursive Function - printNTo1 (Id-9863)\n  Solved By 5337 Users"
+    },
+    {
+      "id": "list-plain",
+      "operation": "html.html_to_text",
+      "input": "inputs/list.html",
+      "expected": "Recursive Function - print1ToN (Id-9862)\nSolved By 5560 Users\nSolve\nRecursive Function - printNTo1 (Id-9863)\nSolved By 5337 Users\nSolve"
+    },
+    {
+      "id": "list-helpers",
+      "operation": "html.helpers",
+      "input": "inputs/list.html",
+      "expected": {
+        "header_title": "",
+        "header_label": null,
+        "description": "",
+        "row_count": 0,
+        "first_row_cells": []
+      }
+    },
+    {
+      "id": "detail-tree",
+      "operation": "html.tree",
+      "input": "inputs/detail.html",
+      "expected": {
+        "tag": "#root",
+        "attrs": {},
+        "children": [
+          "\n",
+          {
+            "tag": "form",
+            "attrs": {
+              "id": "code",
+              "method": "post",
+              "action": "/faces/candidate/codeprogram.xhtml"
+            },
+            "children": [
+              "\n",
+              {
+                "tag": "div",
+                "attrs": {
+                  "id": "j_id_6l",
+                  "class": "ui-card ui-widget"
+                },
+                "children": [
+                  "\n  ",
+                  {
+                    "tag": "div",
+                    "attrs": {
+                      "class": "ui ribbon label violet"
+                    },
+                    "children": [
+                      "KICKSTART PLUS RECURSION - 001"
+                    ]
+                  },
+                  "\n  ",
+                  {
+                    "tag": "div",
+                    "attrs": {
+                      "class": "ui label circular"
+                    },
+                    "children": [
+                      "ProgramID- 9866"
+                    ]
+                  },
+                  "\n  ",
+                  {
+                    "tag": "div",
+                    "attrs": {
+                      "class": "ui label"
+                    },
+                    "children": [
+                      "Recursive Function - getFactorial"
+                    ]
+                  },
+                  "\n  ",
+                  {
+                    "tag": "p",
+                    "attrs": {},
+                    "children": [
+                      "The recursive function ",
+                      {
+                        "tag": "strong",
+                        "attrs": {},
+                        "children": [
+                          "getFactorial"
+                        ]
+                      },
+                      " accepts N."
+                    ]
+                  },
+                  "\n  ",
+                  {
+                    "tag": "p",
+                    "attrs": {},
+                    "children": [
+                      {
+                        "tag": "strong",
+                        "attrs": {},
+                        "children": [
+                          "Boundary Condition(s):"
+                        ]
+                      },
+                      {
+                        "tag": "br",
+                        "attrs": {},
+                        "children": []
+                      },
+                      "1 <= N <= 15"
+                    ]
+                  },
+                  "\n  ",
+                  {
+                    "tag": "div",
+                    "attrs": {
+                      "class": "ui label"
+                    },
+                    "children": [
+                      "Max Execution Time Limit: 500 millisecs"
+                    ]
+                  },
+                  "\n"
+                ]
+              },
+              "\n",
+              {
+                "tag": "img",
+                "attrs": {
+                  "id": "j_id_75",
+                  "src": "data:image/png;base64,iVBORw0KGgpmYWtlLWNhcHRjaGE="
+                },
+                "children": []
+              },
+              "\n",
+              {
+                "tag": "input",
+                "attrs": {
+                  "name": "capval",
+                  "type": "text",
+                  "value": ""
+                },
+                "children": []
+              },
+              "\n",
+              {
+                "tag": "button",
+                "attrs": {
+                  "id": "proceedbtn",
+                  "name": "proceedbtn",
+                  "type": "submit"
+                },
+                "children": [
+                  "Proceed"
+                ]
+              },
+              "\n",
+              {
+                "tag": "input",
+                "attrs": {
+                  "type": "hidden",
+                  "name": "code_SUBMIT",
+                  "value": "1"
+                },
+                "children": []
+              },
+              "\n",
+              {
+                "tag": "input",
+                "attrs": {
+                  "type": "hidden",
+                  "name": "jakarta.faces.ViewState",
+                  "value": "VS-DETAIL"
+                },
+                "children": []
+              },
+              "\n"
+            ]
+          },
+          "\n"
+        ]
+      }
+    },
+    {
+      "id": "detail-text",
+      "operation": "html.to_text",
+      "input": "inputs/detail.html",
+      "expected": "KICKSTART PLUS RECURSION - 001 ProgramID- 9866 Recursive Function - getFactorial The recursive function getFactorial accepts N. Boundary Condition(s): 1 <= N <= 15 Max Execution Time Limit: 500 millisecs"
+    },
+    {
+      "id": "detail-raw",
+      "operation": "html.raw_text",
+      "input": "inputs/detail.html",
+      "expected": "KICKSTART PLUS RECURSION - 001\n  ProgramID- 9866\n  Recursive Function - getFactorial\n  The recursive function getFactorial accepts N.\n  Boundary Condition(s):1 <= N <= 15\n  Max Execution Time Limit: 500 millisecs"
+    },
+    {
+      "id": "detail-plain",
+      "operation": "html.html_to_text",
+      "input": "inputs/detail.html",
+      "expected": "KICKSTART PLUS RECURSION - 001\nProgramID- 9866\nRecursive Function - getFactorial\nThe recursive function getFactorial accepts N.\nBoundary Condition(s):\n1 <= N <= 15\nMax Execution Time Limit: 500 millisecs\nProceed"
+    },
+    {
+      "id": "html-edge-cases-tree",
+      "operation": "html.tree",
+      "input": "inputs/html-edge-cases.html",
+      "expected": {
+        "tag": "#root",
+        "attrs": {},
+        "children": [
+          {
+            "tag": "div",
+            "attrs": {
+              "class": "card   primary",
+              "data-x": "\"yes\""
+            },
+            "children": [
+              {
+                "tag": "b",
+                "attrs": {},
+                "children": [
+                  "A &amp; B"
+                ]
+              },
+              {
+                "tag": "br",
+                "attrs": {},
+                "children": []
+              },
+              {
+                "tag": "input",
+                "attrs": {
+                  "disabled": ""
+                },
+                "children": []
+              },
+              {
+                "tag": "script",
+                "attrs": {},
+                "children": [
+                  "if(a < b){x=\"&amp;\"}"
+                ]
+              },
+              {
+                "tag": "style",
+                "attrs": {},
+                "children": [
+                  "p::before {content:\">\"}"
+                ]
+              },
+              {
+                "tag": "p",
+                "attrs": {},
+                "children": [
+                  "tail",
+                  {
+                    "tag": "br",
+                    "attrs": {},
+                    "children": []
+                  },
+                  "line"
+                ]
+              }
+            ]
+          },
+          {
+            "tag": "div",
+            "attrs": {},
+            "children": [
+              {
+                "tag": "p",
+                "attrs": {},
+                "children": [
+                  "broken nesting"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "html-edge-cases-text",
+      "operation": "html.to_text",
+      "input": "inputs/html-edge-cases.html",
+      "expected": "A &amp; B tail line broken nesting"
+    },
+    {
+      "id": "html-edge-cases-raw",
+      "operation": "html.raw_text",
+      "input": "inputs/html-edge-cases.html",
+      "expected": "A &amp; Btaillinebroken nesting"
+    },
+    {
+      "id": "html-edge-cases-plain",
+      "operation": "html.html_to_text",
+      "input": "inputs/html-edge-cases.html",
+      "expected": "A &amp; B\ntail\nline\nbroken nesting"
+    },
+    {
+      "id": "html-entities-tree",
+      "operation": "html.tree",
+      "input": "inputs/html-entities.html",
+      "expected": {
+        "tag": "#root",
+        "attrs": {},
+        "children": [
+          {
+            "tag": "p",
+            "attrs": {},
+            "children": [
+              "a &amp; b & c"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "html-entities-text",
+      "operation": "html.to_text",
+      "input": "inputs/html-entities.html",
+      "expected": "a &amp; b & c"
+    },
+    {
+      "id": "html-entities-raw",
+      "operation": "html.raw_text",
+      "input": "inputs/html-entities.html",
+      "expected": "a &amp; b & c"
+    },
+    {
+      "id": "html-entities-plain",
+      "operation": "html.html_to_text",
+      "input": "inputs/html-entities.html",
+      "expected": "a &amp; b & c"
+    },
+    {
+      "id": "entities-skip-labels",
+      "operation": "html.to_text",
+      "input": "inputs/categories.html",
+      "expected": "KICKSTART for ABSOLUTE Beginner Contains 100+ KickStart track programs with Solution. Strings String programs.",
+      "options": {
+        "skip_labels": true
+      }
+    },
+    {
+      "id": "partial-updates",
+      "operation": "partial.updates",
+      "input": "inputs/partial-run.xml",
+      "expected": {
+        "progresspanel": "<div>Please wait</div>",
+        "srmsg": "<span id=\"srmsg\"></span><script>PrimeFaces.cw(\"Growl\",{msgs:[{summary:\"Code Saved Successfully!!\",detail:\"\"}]});</script>",
+        "j_id__v_0:jakarta.faces.ViewState:1": " VS2 "
+      }
+    },
+    {
+      "id": "partial-viewstate",
+      "operation": "partial.viewstate",
+      "input": "inputs/partial-run.xml",
+      "expected": "VS2",
+      "options": {
+        "fallback": "VS1"
+      }
+    },
+    {
+      "id": "partial-progress",
+      "operation": "partial.progress_text",
+      "input": "inputs/partial-run.xml",
+      "expected": "Please wait"
+    },
+    {
+      "id": "partial-result",
+      "operation": "partial.result_text",
+      "input": "inputs/partial-run.xml",
+      "expected": "Please wait\nCode Saved Successfully!!"
+    },
+    {
+      "id": "partial-fallback",
+      "operation": "partial.viewstate",
+      "input": "inputs/partial-no-viewstate.xml",
+      "expected": "VS1",
+      "options": {
+        "fallback": "VS1"
+      }
+    },
+    {
+      "id": "partial-malformed-updates",
+      "operation": "partial.updates",
+      "input": "inputs/partial-malformed.xml",
+      "expected": {
+        "error": "partial_response"
+      }
+    },
+    {
+      "id": "partial-malformed-viewstate",
+      "operation": "partial.viewstate",
+      "input": "inputs/partial-malformed.xml",
+      "expected": {
+        "error": "partial_response"
+      },
+      "options": {
+        "fallback": "VS1"
+      }
+    },
+    {
+      "id": "poll-widget",
+      "operation": "partial.find_poll_id",
+      "input": "inputs/poll-widget.txt",
+      "expected": "pollWidget"
+    },
+    {
+      "id": "poll-ajax",
+      "operation": "partial.find_poll_id",
+      "input": "inputs/poll-ajax.txt",
+      "expected": "pollAjax"
+    },
+    {
+      "id": "poll-default",
+      "operation": "partial.find_poll_id",
+      "input": "inputs/poll-fallback.txt",
+      "expected": "j_id_9c"
+    },
+    {
+      "id": "poll-missing",
+      "operation": "partial.find_poll_id",
+      "input": "inputs/poll-missing.txt",
+      "expected": null
+    },
+    {
+      "id": "run-terminal-passed",
+      "operation": "partial.is_terminal",
+      "input": "inputs/terminal-passed.txt",
+      "expected": true
+    },
+    {
+      "id": "run-terminal-failed",
+      "operation": "partial.is_terminal",
+      "input": "inputs/terminal-failed.txt",
+      "expected": true
+    },
+    {
+      "id": "run-terminal-pending",
+      "operation": "partial.is_terminal",
+      "input": "inputs/terminal-pending.txt",
+      "expected": false
+    },
+    {
+      "id": "run-success-passed",
+      "operation": "partial.is_success",
+      "input": "inputs/terminal-passed.txt",
+      "expected": true
+    },
+    {
+      "id": "run-success-failed",
+      "operation": "partial.is_success",
+      "input": "inputs/terminal-failed.txt",
+      "expected": false
+    },
+    {
+      "id": "run-success-pending",
+      "operation": "partial.is_success",
+      "input": "inputs/terminal-pending.txt",
+      "expected": null
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+PrimeFaces.cw("Poll",widget,{id:"pollWidget",foo:1});
