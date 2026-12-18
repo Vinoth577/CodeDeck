@@ -2,8 +2,14 @@
 
 #![forbid(unsafe_code)]
 
+pub mod content;
 pub mod error;
 pub mod model;
 
+pub use content::{
+    ContentError, ContentFile, Corpus, CorpusId, Frontmatter, Page, PageRequest, ProblemSummary,
+    SearchFacets, SearchRequest, SiteStateFilter, SiteStatus, Solution, SolutionTrust,
+    StatementDoc,
+};
 pub use error::{Error, Result};
 pub use model::ProgramId;

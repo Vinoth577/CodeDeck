@@ -1,0 +1,340 @@
+{
+  "schema_version": 1,
+  "fixtures": [
+    {
+      "id": "s01-intelligent-typo",
+      "input": "inputs/s01-intelligent-typo.json",
+      "expected": [
+        "10167",
+        "9252",
+        "l1-c-programming-ch28-u01-defining-macros",
+        "l1-c-programming-ch00-u11-inequality-operator",
+        "3177",
+        "6694",
+        "l1-python-3x-ch02-u05-appending-elements-to-list",
+        "14252",
+        "9229",
+        "8823"
+      ],
+      "expected_rust": [
+        "10167",
+        "6694",
+        "9252",
+        "9690",
+        "l1-c-programming-ch19-u02-insertion-sort",
+        "l1-c-programming-ch19-u03-selection-sort",
+        "l1-c-programming-ch28-u01-defining-macros",
+        "15167",
+        "9678",
+        "14187"
+      ],
+      "review_reason": "Rust uses the documented tiered title/body/edit-distance scorer; the Python difflib baseline weights full statements differently."
+    },
+    {
+      "id": "s02-binary-search",
+      "input": "inputs/s02-binary-search.json",
+      "expected": [
+        "l1-c-programming-ch21-u02-binary-search",
+        "l1-c-programming-ch21-u01-linear-search",
+        "l1-data-structures-c-ch08-u02-breadth-first-search",
+        "l1-data-structures-c-ch08-u01-depth-first-search",
+        "15169",
+        "l1-python-3x-ch07-u01-dictionary-clear-method",
+        "12188",
+        "l1-c-programming-ch14-u08-ternary-operator-in-c",
+        "3447",
+        "8508"
+      ],
+      "expected_rust": [
+        "l1-c-programming-ch21-u02-binary-search",
+        "l1-data-structures-c-ch06-u01-c-ds-bst-insertion",
+        "l1-data-structures-c-ch06-u02-c-ds-bst-in-order-traversal",
+        "l1-data-structures-c-ch06-u03-c-ds-bst-pre-order-traversal",
+        "l1-data-structures-c-ch06-u04-c-ds-bst-post-order-traversal",
+        "l1-data-structures-c-ch06-u05-c-ds-bst-children-count",
+        "l1-data-structures-c-ch06-u06-c-ds-height-of-bst",
+        "l1-c-programming-ch21-u01-linear-search",
+        "l1-data-structures-c-ch08-u02-breadth-first-search",
+        "l1-data-structures-c-ch08-u01-depth-first-search"
+      ],
+      "review_reason": "Rust uses the documented tiered title/body/edit-distance scorer; the Python difflib baseline weights full statements differently."
+    },
+    {
+      "id": "s03-palindrome",
+      "input": "inputs/s03-palindrome.json",
+      "expected": [
+        "4697",
+        "14455",
+        "14538",
+        "14462",
+        "7870"
+      ],
+      "expected_rust": [
+        "14538",
+        "14455",
+        "4697",
+        "10570",
+        "9700",
+        "7873",
+        "14360",
+        "l1-c-programming-ch20-u03-radix-sort",
+        "l1-python-3x-ch03-u06-comparison-operators",
+        "l1-python-3x-ch03-u07-comparison-operators"
+      ],
+      "review_reason": "Rust uses the documented tiered title/body/edit-distance scorer; the Python difflib baseline weights full statements differently."
+    },
+    {
+      "id": "s04-matrix-rotation",
+      "input": "inputs/s04-matrix-rotation.json",
+      "expected": [
+        "l1-c-programming-ch22-u02-matrix-multiplication",
+        "10568",
+        "l1-python-3x-ch01-u05-string-concatenation",
+        "l1-c-programming-ch22-u01-matrix-addition-subtraction",
+        "l1-c-programming-ch03-u02-array-declaration",
+        "l1-c-programming-ch10-u01-string-introduction",
+        "9230",
+        "l1-python-3x-ch14-u06-map-function",
+        "5204",
+        "l1-python-3x-ch01-u10-string-join"
+      ],
+      "expected_rust": [
+        "l1-c-programming-ch22-u02-matrix-multiplication",
+        "10568",
+        "l1-c-programming-ch22-u01-matrix-addition-subtraction",
+        "l1-python-3x-ch14-u06-map-function",
+        "l1-python-3x-ch01-u05-string-concatenation",
+        "39",
+        "9230",
+        "1659",
+        "5204",
+        "l1-c-programming-ch10-u01-string-introduction"
+      ],
+      "review_reason": "Rust uses the documented tiered title/body/edit-distance scorer; the Python difflib baseline weights full statements differently."
+    },
+    {
+      "id": "s05-printing-in-python",
+      "input": "inputs/s05-printing-in-python.json",
+      "expected": [
+        "l1-python-3x-ch00-u01-printing-in-python-3-x",
+        "l1-python-3x-ch00-u02-variables-in-python",
+        "l1-python-3x-ch00-u09-case-sensitivity-in-python",
+        "8854",
+        "l1-c-programming-ch24-u05-pointer-accepting-input",
+        "7881",
+        "7897",
+        "7900",
+        "14395",
+        "l1-c-programming-ch10-u01-string-introduction"
+      ],
+      "expected_rust": [
+        "l1-python-3x-ch00-u01-printing-in-python-3-x",
+        "l1-python-3x-ch00-u02-variables-in-python",
+        "l1-python-3x-ch00-u09-case-sensitivity-in-python",
+        "l1-c-programming-ch04-u01-pointer-introduction",
+        "14519",
+        "9249",
+        "3443",
+        "14395",
+        "9230",
+        "l1-c-programming-ch05-u01-function-introduction"
+      ],
+      "review_reason": "Rust uses the documented tiered title/body/edit-distance scorer; the Python difflib baseline weights full statements differently."
+    },
+    {
+      "id": "s06-recursive-function",
+      "input": "inputs/s06-recursive-function.json",
+      "expected": [
+        "l1-python-3x-ch14-u07-reduce-function",
+        "9862",
+        "9863",
+        "9864",
+        "9866",
+        "9865",
+        "l1-c-programming-ch05-u09-recursion",
+        "9245",
+        "l1-python-3x-ch14-u05-filter-function",
+        "l1-python-3x-ch14-u06-map-function"
+      ],
+      "expected_rust": [
+        "9862",
+        "9863",
+        "9864",
+        "9866",
+        "9865",
+        "l1-c-programming-ch05-u09-recursion",
+        "l1-python-3x-ch14-u07-reduce-function",
+        "9245",
+        "l1-python-3x-ch14-u05-filter-function",
+        "l1-python-3x-ch14-u06-map-function"
+      ],
+      "review_reason": "Rust uses the documented tiered title/body/edit-distance scorer; the Python difflib baseline weights full statements differently."
+    },
+    {
+      "id": "s07-array-declaration",
+      "input": "inputs/s07-array-declaration.json",
+      "expected": [
+        "l1-c-programming-ch03-u02-array-declaration",
+        "l1-c-programming-ch03-u01-array-introduction",
+        "l1-c-programming-ch05-u09-recursion",
+        "l1-c-programming-ch14-u06-unary-decrement-operator",
+        "6691",
+        "l1-c-programming-ch14-u08-ternary-operator-in-c",
+        "3447",
+        "7449",
+        "1682",
+        "9245"
+      ],
+      "expected_rust": [
+        "l1-c-programming-ch03-u02-array-declaration",
+        "l1-c-programming-ch03-u01-array-introduction",
+        "3447",
+        "l1-c-programming-ch22-u02-matrix-multiplication",
+        "l1-c-programming-ch05-u09-recursion",
+        "l1-python-3x-ch01-u05-string-concatenation",
+        "12356",
+        "l1-c-programming-ch22-u01-matrix-addition-subtraction",
+        "7816",
+        "1677"
+      ],
+      "review_reason": "Rust uses the documented tiered title/body/edit-distance scorer; the Python difflib baseline weights full statements differently."
+    },
+    {
+      "id": "s08-capital-of-country",
+      "input": "inputs/s08-capital-of-country.json",
+      "expected": [
+        "l1-c-programming-ch06-u06-practice-exercise-print-capital-of-the-country",
+        "14507",
+        "3169",
+        "15197",
+        "7890",
+        "l1-python-3x-ch06-u05-list-count-method",
+        "l1-python-3x-ch14-u06-map-function",
+        "8104",
+        "12075",
+        "7877"
+      ],
+      "expected_rust": [
+        "l1-c-programming-ch06-u06-practice-exercise-print-capital-of-the-country",
+        "3169",
+        "14507",
+        "15197",
+        "7877",
+        "7882",
+        "7890",
+        "5211",
+        "8095",
+        "9241"
+      ],
+      "review_reason": "Rust uses the documented tiered title/body/edit-distance scorer; the Python difflib baseline weights full statements differently."
+    },
+    {
+      "id": "s09-factorial",
+      "input": "inputs/s09-factorial.json",
+      "expected": [
+        "14355",
+        "14457",
+        "14444",
+        "14510"
+      ],
+      "expected_rust": [
+        "9866",
+        "l1-c-programming-ch05-u09-recursion",
+        "7875",
+        "9690",
+        "14511",
+        "14457",
+        "14400",
+        "14248"
+      ],
+      "review_reason": "Rust uses the documented tiered title/body/edit-distance scorer; the Python difflib baseline weights full statements differently."
+    },
+    {
+      "id": "s10-sorting-numbers",
+      "input": "inputs/s10-sorting-numbers.json",
+      "expected": [
+        "l1-python-3x-ch13-u08-sorting-objects",
+        "14384",
+        "9229",
+        "3177",
+        "7867",
+        "9221",
+        "10573",
+        "7877",
+        "10564",
+        "7575"
+      ],
+      "expected_rust": [
+        "l1-python-3x-ch13-u08-sorting-objects",
+        "7869",
+        "7867",
+        "14384",
+        "7874",
+        "7879",
+        "7904",
+        "l1-python-3x-ch01-u07-string-reverse",
+        "7873",
+        "9221"
+      ],
+      "review_reason": "Rust uses the documented tiered title/body/edit-distance scorer; the Python difflib baseline weights full statements differently."
+    },
+    {
+      "id": "s11-prime-number",
+      "input": "inputs/s11-prime-number.json",
+      "expected": [
+        "14384",
+        "7872",
+        "7873",
+        "7874",
+        "14377",
+        "7871",
+        "7883",
+        "12220",
+        "10564",
+        "3448"
+      ],
+      "expected_rust": [
+        "26",
+        "8103",
+        "14361",
+        "l1-c-programming-ch16-u04-practice-exercise-prime-odd-even",
+        "7873",
+        "14384",
+        "7872",
+        "14377",
+        "10564",
+        "7874"
+      ],
+      "review_reason": "Rust uses the documented tiered title/body/edit-distance scorer; the Python difflib baseline weights full statements differently."
+    },
+    {
+      "id": "s12-string-reverse",
+      "input": "inputs/s12-string-reverse.json",
+      "expected": [
+        "l1-python-3x-ch01-u07-string-reverse",
+        "9221",
+        "l1-python-3x-ch00-u03-string-variables",
+        "l1-python-3x-ch01-u08-string-replace",
+        "3445",
+        "l1-python-3x-ch05-u05-string-triple-quotes",
+        "l1-python-3x-ch01-u09-string-swapcase",
+        "3169",
+        "14246",
+        "l1-c-programming-ch28-u04-stringize-operator"
+      ],
+      "expected_rust": [
+        "l1-python-3x-ch01-u07-string-reverse",
+        "3445",
+        "14188",
+        "l1-c-programming-ch04-u06-practice-exercise-reverse-the-string-using-pointer",
+        "l1-c-programming-ch11-u01-practice-exercise-reverse-a-string-and-convert-it-to-upper-case",
+        "9221",
+        "l1-python-3x-ch01-u08-string-replace",
+        "l1-python-3x-ch01-u04-string-length",
+        "l1-python-3x-ch01-u09-string-swapcase",
+        "l1-c-programming-ch28-u04-stringize-operator"
+      ],
+      "review_reason": "Rust uses the documented tiered title/body/edit-distance scorer; the Python difflib baseline weights full statements differently."
+    }
+  ]
+}
