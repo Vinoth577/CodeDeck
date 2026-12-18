@@ -19,6 +19,12 @@ Then regenerate with:
 tools/generate_bridge.sh
 ```
 
+Verify checked-in generated files without dirtying the tree:
+
+```sh
+tools/ci.sh ffig-freshness
+```
+
 Run `dart pub get` and `dart analyze` from this directory to verify the
 generated Dart package. Rust source is in `../crates/runtime/`; generation
 configuration is in the repository-root `flutter_rust_bridge.yaml`.

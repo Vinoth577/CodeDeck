@@ -79,4 +79,5 @@ where a single `ProductApi` instance owns the store.
 - Workspace totals: 62 tests passing (`cargo test --workspace`), with
   `cargo fmt --all -- --check` and
   `cargo clippy --workspace --all-targets -- -D warnings` clean. Earlier
-  milestone totals are in `../docs/milestones/M9-VALIDATION.md`.
+  milestone totals and the bridge receipt are summarized in `../HANDOFF.md`
+  and `../DECISIONS.md` C17.

@@ -1,5 +1,28 @@
 # tools — parity harness
 
+## CI sensors
+
+`tools/ci.sh` runs the shared sensor suite; `.github/workflows/ci.yml` calls it
+from GitHub Actions. The script is forge-agnostic, so a future GitLab pipeline
+only needs to call the same subcommands.
+
+```sh
+tools/ci.sh rust
+tools/ci.sh python
+tools/ci.sh flutter
+tools/ci.sh ffig-freshness
+tools/ci.sh all
+```
+
+Set `FLUTTER_BIN` when Flutter is not on `PATH`. CI pins Flutter 3.50.3 and
+Python 3.12; the Rust job uses stable with `rustfmt` and `clippy`.
+
+`tools/ci.sh ffig-freshness` runs `tools/check_bridge_freshness.sh`: it copies
+the tree to a scratch directory, runs `tools/generate_bridge.sh`, and fails if
+checked-in `frb_generated.rs` or `ffig/lib/src/rust/` differs. It requires
+`flutter_rust_bridge_codegen` 2.13.0 and `cargo-expand` 1.0.130; run
+`cd ffig && dart pub get` first when that package config is absent.
+
 `parity.py` is the M0 offline manifest checker and result comparator. It uses
 only the Python standard library and never calls the network or executes either
 implementation.

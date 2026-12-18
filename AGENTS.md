@@ -7,15 +7,31 @@ Execution is pure HTTP against the site's real editor; content works offline.
 ## Read order (token-saving)
 
 1. `HANDOFF.md` — current state + next action only.
-2. `DECISIONS.md` — authoritative decisions (A: conflicts, B: gaps).
-3. `docs/design/ui-ux-plan.md` — the one area doc for the task (tokens, screens, API).
-4. `README.md` index. Historical audit docs (`docs/audits/migration-blueprint.md`,
-   `docs/audits/red-team-*.md`) only when background is genuinely needed.
+2. `DECISIONS.md` — authoritative decisions (A: conflicts, B: gaps, C: milestones).
+3. The one relevant root brief for the task:
+   - product/backend/screens → `FUNCTIONAL-BRIEF.md`
+   - visual design → `DESIGN-CONCEPT.md` (selected Zinc Mono Ledger)
+
+(The former `docs/` tree — milestones, audits, harness, research — was
+removed 2026-12-18 at maintainer request; summaries live in `HANDOFF.md`
+and `DECISIONS.md`.)
+
+## Document map (authority order)
+
+| Path | Role |
+|---|---|
+| `DECISIONS.md` | **Authoritative** on every conflict |
+| `FUNCTIONAL-BRIEF.md` | Living functional contract (screens, behaviour, capability honesty) |
+| `DESIGN-CONCEPT.md` | Selected visual system (Zinc Mono Ledger) and Figma reference |
+| `HANDOFF.md` | State handoff; never a source of rules |
+
+One map per audience: `AGENTS.md` (agents), `README.md` (humans),
+`DECISIONS.md` (authority), `HANDOFF.md` (state).
 
 ## Golden rules
 
 1. One step at a time; ~90–99% verified before advancing.
-2. Evidence over assumption — verify in code/docs/live probe before claiming.
+2. Evidence over assumption — verify in code/live probe before claiming.
 3. No secrets in repo/chat/commits (passwords, cookies, tokens).
 4. Ask before destructive/irreversible actions (deleting, submitting a real
    solution, changing account state).
@@ -25,11 +41,22 @@ Execution is pure HTTP against the site's real editor; content works offline.
    instead of re-litigating it in chat.
 8. **No watch/browser/Playwright on any platform** (decided) — never
    reintroduce it.
-9. UI is **Swiss Console**: flat, hairline borders, zero blur/glass/shadow, one
-   green accent, Geist + JetBrains Mono.
-10. **Backend-first during M0–M8:** do not modify `ui/` except where strictly
-    required to keep the project compiling; UI work resumes only on explicit
-    approval (`DECISIONS.md` Section C).
+9. UI is **Zinc Mono Ledger** (`DESIGN-CONCEPT.md`): neutral zinc surfaces,
+   hairline borders (borders-only depth in dark), inverted monochrome primary
+   actions, colour only for status, Geist + JetBrains Mono.
+10. **UI integration:** M10 Practice implementation is approved only within
+    the scope in `DECISIONS.md` Section C and must follow the selected Figma
+    direction. Do not add live account actions without their operation-specific
+    implementation and approval.
+11. **Generated code is disposable:** never hand-edit `ffig/`; regenerate with
+    `tools/generate_bridge.sh` and verify the diff.
+12. **Every new invariant gets a sensor** in the same change when it can be
+    checked mechanically. A prose rule the agent keeps breaking gets promoted
+    to a test, linter rule or CI gate.
+13. **One fact, one owner:** link to `DECISIONS.md` instead of repeating a
+    decision; never let docs and code drift silently.
+14. **Keep context small:** read the one relevant doc, not the whole corpus.
+    Leave a receipt (changed, checks run/skipped, next step) in `HANDOFF.md`.
 
 ## Architecture (short)
 
@@ -55,10 +82,46 @@ Execution is pure HTTP against the site's real editor; content works offline.
   constants (never change live-verified values); never swallow exceptions
   silently; ≤ ~100 cols; one statement per line.
 
+## Harness (guides and sensors)
+
+- **Guides (before acting):** this file, `DECISIONS.md`, the design contract,
+  typed crate APIs, the mobile gate.
+- **Sensors (after acting):** run the relevant subcommand in `tools/ci.sh`:
+  `rust`, `python`, `flutter`, or `ffig-freshness`. GitHub Actions runs all four.
+- **Remaining host gap:** Windows, macOS, iOS, and Android builds still need
+  matching toolchains or hosted runners; Linux CI does not prove those builds.
+- Sensors should be quiet on success and verbose on failure: print the failing
+  test, the location and the fix, not just "failed".
+
+## Self-improving harness loop
+
+Run this when a task fails, repeats, or the harness itself is the work. Do not
+edit rules or memory before the diagnosis is written.
+
+1. **Diagnose.** Inspect the task, the failure, the diff and the existing rules.
+   Name 1–3 root causes and label each: prompt ambiguity, missing context, or
+   tool/harness gap.
+2. **Minimal patch.** The smallest change to a rule, doc or helper that fixes
+   those causes. Reject speculative rewrites and checks with no concrete
+   failure mode.
+3. **Verification gate.** State the exact command or evidence that proves the
+   change helped without regressing. Use the cheapest sensor that covers it:
+   `cargo fmt --all -- --check && cargo clippy --workspace --all-targets -- -D
+   warnings && cargo test --workspace`, `flutter test && flutter analyze`,
+   `python tools/test_parity.py`, or a read-only probe.
+4. **Memory promotion.** Only when the same failure repeats: add one concise
+   rule to this file (or a sensor), and prune a rule that no longer earns its
+   place. Keep long research out of default context.
+5. **Stop condition.** If confidence is still low or a test fails for an
+   unknown reason, report the exact blocker and the evidence. Do not guess.
+
 ## Working loop
 
-1. Read the one relevant doc.
+1. Read `HANDOFF.md` + the one relevant area doc.
 2. Probe/verify (read-only first).
-3. Update docs with evidence.
-4. Implement + offline tests; live-verify read-only before any mutating run.
-5. Report; wait for confirmation before the next area.
+3. Plan the bounded change; say what is out of scope.
+4. Update the spec/doc with evidence before or with the code.
+5. Implement + offline tests; run the cheap sensors.
+6. Live-verify read-only before any mutating run (needs approval).
+7. Record the receipt: changed, checks run/skipped, unresolved, next step.
+8. Report; wait for confirmation before the next area.

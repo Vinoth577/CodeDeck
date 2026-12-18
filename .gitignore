@@ -12,3 +12,7 @@ lab/
 # OS/editor
 .DS_Store
 *.swp
+
+# Python tooling
+__pycache__/
+*.pyc
