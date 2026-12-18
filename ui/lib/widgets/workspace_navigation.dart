@@ -5,16 +5,31 @@ import 'package:material_ui/material_ui.dart';
 import '../design/tokens.dart';
 
 class WorkspaceDestination {
-  const WorkspaceDestination(this.label, this.icon);
+  const WorkspaceDestination(
+    this.label,
+    this.icon, {
+    required this.screenSection,
+  });
 
   final String label;
   final IconData icon;
+
+  /// Functional Brief screen section; checked by the Flutter CI scope sensor.
+  final String screenSection;
 }
 
 const workspaceDestinations = [
-  WorkspaceDestination('Today', Icons.today_outlined),
-  WorkspaceDestination('Practice', Icons.grid_view_outlined),
-  WorkspaceDestination('Progress', Icons.insights_outlined),
+  WorkspaceDestination('Today', Icons.today_outlined, screenSection: '6.2'),
+  WorkspaceDestination(
+    'Practice',
+    Icons.grid_view_outlined,
+    screenSection: '6.3',
+  ),
+  WorkspaceDestination(
+    'Progress',
+    Icons.insights_outlined,
+    screenSection: '6.8',
+  ),
 ];
 
 class WorkspaceSidebar extends StatelessWidget {

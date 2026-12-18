@@ -89,6 +89,8 @@ One map per audience: `AGENTS.md` (agents), `README.md` (humans),
   typed crate APIs, the mobile gate.
 - **Sensors (after acting):** run the relevant subcommand in `tools/ci.sh`:
   `rust`, `python`, `flutter`, or `ffig-freshness`. GitHub Actions runs all four.
+- The `flutter` sensor checks every sidebar destination against a named screen
+  in `FUNCTIONAL-BRIEF.md`; map each added destination to its screen section.
 - **Remaining host gap:** Windows, macOS, iOS, and Android builds still need
   matching toolchains or hosted runners; Linux CI does not prove those builds.
 - Sensors should be quiet on success and verbose on failure: print the failing

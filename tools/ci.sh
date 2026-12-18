@@ -34,6 +34,8 @@ run_flutter() {
     flutter_bin="$(resolve_flutter)"
     dart_bin="$(dirname "$flutter_bin")/dart"
 
+    python3 tools/check_ui_navigation_scope.py
+
     (
         cd ui
         "$flutter_bin" pub get

@@ -6,6 +6,12 @@
 from GitHub Actions. The script is forge-agnostic, so a future GitLab pipeline
 only needs to call the same subcommands.
 
+The `flutter` sensor runs `tools/check_ui_navigation_scope.py` before Flutter
+tests. Every workspace destination in `ui/lib/widgets/workspace_navigation.dart`
+must name a matching screen section from `FUNCTIONAL-BRIEF.md`. The check rejects
+navigation entries for tabs, overlays, and ambient UI. Add a screen section to
+the functional brief before adding it as a destination.
+
 ```sh
 tools/ci.sh rust
 tools/ci.sh python
@@ -17,7 +23,8 @@ tools/ci.sh all
 Set `FLUTTER_BIN` when Flutter is not on `PATH`. CI pins Flutter 3.50.3 and
 Python 3.12; the Rust and Flutter jobs use stable Rust with `rustfmt` and
 `clippy`. The Flutter sensor tests/analyzes the app, builds the Linux bundle,
-runs an offline Rust bridge search smoke check, and analyzes `ffig/`.
+checks navigation scope, runs an offline Rust bridge search smoke check, and
+analyzes `ffig/`.
 
 `tools/ci.sh ffig-freshness` runs `tools/check_bridge_freshness.sh`: it copies
 the tree to a scratch directory, runs `tools/generate_bridge.sh`, and fails if

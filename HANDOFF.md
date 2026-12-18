@@ -15,6 +15,8 @@ Updated: 2026-12-19.
 - Sidebar destinations follow the planned entry points currently surfaced in
   the shell: Today, Practice, and Progress. Solutions is a Problem detail tab,
   not a destination. There is no Job centre screen in the product plan.
+- Each workspace destination now maps to a section in `FUNCTIONAL-BRIEF.md`;
+  `tools/ci.sh flutter` enforces this boundary.
 - Linux Practice search reads the bundled corpus offline. The UI reports
   account status as `unknown`; live account actions are not connected.
 - Native bridge loading is Linux-only. Windows, macOS, Android, and iOS loaders
@@ -41,8 +43,9 @@ destination. The functional brief controls routes; Figma guides appearance.
 
 - `tools/ci.sh flutter` passed on 2026-12-19: 9 UI tests, analysis, Linux debug
   build, bridge smoke search (18 results including problem `10167`), and `ffig`
-  analysis.
-- `bash -n tools/ci.sh` and `git diff --check` passed.
+  analysis; the navigation scope guard passed.
+- `tools/ci.sh python` passed: 15 tests and audit of 190 registered fixtures.
+  Ruff, `bash -n tools/ci.sh`, and `git diff --check` passed.
 - Visual review against the approved Figma frame is still pending: the previous
   Xvfb screenshot attempt was blank.
 - The unplanned Solutions and Job centre destinations were removed from the
