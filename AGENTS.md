@@ -40,9 +40,9 @@ One map per audience: `AGENTS.md` (agents), `README.md` (humans),
    instead of re-litigating it in chat.
 8. **No watch/browser/Playwright on any platform** (decided) — never
    reintroduce it.
-9. **Single visual source:** follow the approved Practice frame linked from
-   `DESIGN-CONCEPT.md` and its Zinc Mono Ledger rules. Do not invent another
-   visual direction unless the user asks for one.
+9. **Keep visual and product scope separate:** follow the Practice frame linked
+   from `DESIGN-CONCEPT.md` for appearance. `FUNCTIONAL-BRIEF.md` owns screens,
+   routes, and navigation. Do not copy mockup-only destinations into the app.
 10. **Check implementation state before claiming UI work:** bridge/FFI wiring
     does not change the screen design. Verify the launch destination and screen
     in code; the approved M10 launch destination is Practice.

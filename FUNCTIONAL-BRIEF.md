@@ -180,11 +180,13 @@ progress (bytes received/total), installed commit, unchanged commit.
 
 ## 6. Screens — content, actions, states
 
-Navigation details and layout for screens not yet drawn remain the designer's
+Layout and visual treatment for screens not yet drawn remain the designer's
 choice within the selected Zinc Mono Ledger system. The screens/flows below
 (including deep links `/problem/:id`, `/leaderboard/:board`, `/run/:job`) are
-the required information architecture. Every screen needs **loading,
-empty (with an action), error (with recovery/retry), and offline** states.
+the required information architecture and define the only screen destinations.
+The Figma Practice frame is a visual reference; it does not add routes or
+navigation destinations. Every screen needs **loading, empty (with an action),
+error (with recovery/retry), and offline** states.
 
 ### 6.1 Sign-in / session status
 Fields: login id, password. Actions: sign in, continue-with-saved-session,
@@ -291,11 +293,11 @@ cookies; confirm first). States: signed-out, sync running/failed, offline
 (sync disabled; settings still editable). Credentials themselves are never
 displayed here.
 
-### 6.13 Global overlays / ambient UI (required behaviours, form is free)
-- **Job centre:** list of running/recent jobs (run/sync/crawl) with status,
-  elapsed/progress, cancel for running ones; opening it never cancels work.
-  A persistent, glanceable indication of running jobs + streak + today's
-  progress + sync state, visible from anywhere in the app.
+### 6.13 Global overlays / ambient UI (required behaviours, no new destination)
+- **Run status:** persistent, glanceable indication of active runs + streak +
+  today's progress + sync state, visible from anywhere in the app. Use the Run
+  progress/result screens for active work; there is no standalone job-list
+  destination.
 - **Completion/results notification:** non-blocking confirmation when a job
   finishes while the user is elsewhere, deep-linking to its result.
 - **Offline notice:** persistent, non-modal explanation of what still works.

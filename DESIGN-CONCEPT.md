@@ -61,7 +61,7 @@ The approved Practice frame establishes these elements:
 
 - A persistent left workspace rail on desktop; touch-accessible navigation on
   narrow layouts.
-- A slim top bar with section context, keyboard search access, and honest job
+- A slim top bar with section context, keyboard search access, and honest run
   and streak state.
 - Search first, followed by compact level, status, language, tag, and sort
   controls.
@@ -69,6 +69,11 @@ The approved Practice frame establishes these elements:
   groups title and metadata, with the problem ID and a readable status at the
   trailing edge.
 - Pagination and a persistent activity/footer strip.
+
+This frame is a visual reference only. Use the screen and route list in
+`FUNCTIONAL-BRIEF.md` for product scope and navigation. Solutions live within
+Problem detail; they are not a separate destination. Do not add destinations
+that are absent from that brief.
 
 Do not invent sample account data. Until account sync exists, show site status
 as `unknown`; until jobs and streaks are connected, state that honestly. The

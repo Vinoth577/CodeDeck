@@ -15,8 +15,6 @@ const workspaceDestinations = [
   WorkspaceDestination('Today', Icons.today_outlined),
   WorkspaceDestination('Practice', Icons.grid_view_outlined),
   WorkspaceDestination('Progress', Icons.insights_outlined),
-  WorkspaceDestination('Solutions', Icons.menu_book_outlined),
-  WorkspaceDestination('Job centre', Icons.work_outline),
 ];
 
 class WorkspaceSidebar extends StatelessWidget {

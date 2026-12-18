@@ -47,7 +47,7 @@ class WorkspaceTopBar extends StatelessWidget {
           ),
           if (!compact) ...[
             const SizedBox(width: CodeDeckSpace.xl),
-            const _JobStatus(),
+            const _RunStatus(),
             const SizedBox(width: CodeDeckSpace.lg),
             Text('STREAK  — DAYS', style: textTheme.labelSmall),
           ],
@@ -57,8 +57,8 @@ class WorkspaceTopBar extends StatelessWidget {
   }
 }
 
-class _JobStatus extends StatelessWidget {
-  const _JobStatus();
+class _RunStatus extends StatelessWidget {
+  const _RunStatus();
 
   @override
   Widget build(BuildContext context) {
@@ -77,7 +77,7 @@ class _JobStatus extends StatelessWidget {
           Icon(Icons.circle, size: 6, color: palette.text3),
           const SizedBox(width: CodeDeckSpace.sm),
           Text(
-            'JOBS NOT CONNECTED',
+            'RUN STATUS NOT CONNECTED',
             style: Theme.of(context).textTheme.labelSmall,
           ),
         ],
@@ -110,11 +110,6 @@ class WorkspaceFooter extends StatelessWidget {
               style: theme.textTheme.labelSmall?.copyWith(color: palette.text3),
               overflow: TextOverflow.ellipsis,
             ),
-          ),
-          const SizedBox(width: CodeDeckSpace.md),
-          Text(
-            'JOB CENTRE NOT CONNECTED',
-            style: theme.textTheme.labelSmall?.copyWith(color: palette.text3),
           ),
         ],
       ),

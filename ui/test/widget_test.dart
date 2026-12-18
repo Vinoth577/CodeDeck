@@ -49,7 +49,7 @@ void main() {
     expect(find.text('STREAK INSTRUMENT'), findsOneWidget);
   });
 
-  testWidgets('desktop workspace shows the selected Practice layout', (
+  testWidgets('desktop workspace follows the planned screen navigation', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(1280, 800);
@@ -66,7 +66,13 @@ void main() {
     expect(find.text('PRACTICE WORKSPACE'), findsOneWidget);
     expect(find.text('LOCAL CORPUS  adaf6b6'), findsOneWidget);
     expect(find.text('Reverse the given number'), findsOneWidget);
-    expect(find.text('JOBS NOT CONNECTED'), findsOneWidget);
+    expect(find.text('Today'), findsOneWidget);
+    expect(find.text('Practice'), findsNWidgets(2));
+    expect(find.text('Progress'), findsOneWidget);
+    expect(find.text('Solutions'), findsNothing);
+    expect(find.text('Job centre'), findsNothing);
+    expect(find.text('RUN STATUS NOT CONNECTED'), findsOneWidget);
+    expect(find.text('JOB CENTRE NOT CONNECTED'), findsNothing);
   });
 }
 
