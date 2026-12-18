@@ -1,7 +1,7 @@
 # Red-Team Review — Migration Plan vs `skillrack-cli`
 
 > **Status: historical audit artifact.** Kept for background; superseded where
-> `DECISIONS.md` or `ui-ux-plan.md` disagree.
+> `DECISIONS.md` or `../design/ui-ux-plan.md` disagree.
 
 Scope: the migration blueprint previously recorded in `migration-blueprint.md`, audited against the actual code in `skillrack/`, `pyproject.toml`, `uv.lock`, `packaging/skillrack.spec`.
 

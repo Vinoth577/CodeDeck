@@ -1,7 +1,7 @@
 # CodeDeck — UI/UX Plan & Design Strategy
 
 > **Status: living plan.** Supersedes the GUI/UI sections of
-> `migration-blueprint.md` and `red-team-*.md`; conflicts are resolved in
+> `../audits/migration-blueprint.md` and `../audits/red-team-*.md`; conflicts are resolved in
 > `DECISIONS.md`.
 
 **Premise (decided):** this is a **redesign**, not a 1:1 GUI port. The Rust backend
@@ -30,7 +30,7 @@ domains), `interface-design` (craft discipline), `taste-skill` (house rules),
 (Baserow, Coder, Sourcegraph, VS Code, Amplitude, Evidence).
 
 **Authoritative resolutions:** `DECISIONS.md` (A1–A5) wins on any disagreement
-with older documents (`migration-blueprint.md`, `red-team-*.md`).
+with older documents (`../audits/migration-blueprint.md`, `../audits/red-team-*.md`).
 
 **Aesthetic:** Swiss Console — flat, crisp, zero blur/glass/shadow, hairline grid,
 Geist + JetBrains Mono, green as the single action/success accent.
@@ -417,7 +417,7 @@ part of scraping-core parity. UI (`ui/`) is frozen during M0–M8.
 
 ---
 
-*Sources: migration-blueprint.md, red-team-review.md; verified assets:
+*Sources: ../audits/migration-blueprint.md, ../audits/red-team-review.md; verified assets:
 skillrack-captcha-solver (bitmap decoder, 120/120), skillrack-solutions
 (938 problems, github.com/k-karthikn/skillrack-solutions, program_id frontmatter);
 design intelligence from ui-ux-pro-max (`--design-system` dials variance 2 /

@@ -1,7 +1,7 @@
 # Red-Team Review — Summary
 
 > **Status: historical audit artifact.** Kept for background; superseded where
-> `DECISIONS.md` or `ui-ux-plan.md` disagree. Full report: `red-team-review.md`.
+> `DECISIONS.md` or `../design/ui-ux-plan.md` disagree. Full report: `red-team-review.md`.
 
 Full report: `red-team-review.md` (same directory).
 

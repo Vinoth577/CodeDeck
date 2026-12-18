@@ -1,7 +1,7 @@
 # Cross-Platform GUI Migration Blueprint — skillrack-cli
 
 > **Status: historical audit artifact.** Kept for background; superseded where
-> `DECISIONS.md` or `ui-ux-plan.md` disagree.
+> `DECISIONS.md` or `../design/ui-ux-plan.md` disagree.
 
 **Audited code:** `skillrack/` (~116 Python modules, ~9,700 LOC), `pyproject.toml`, `packaging/skillrack.spec`, `docs/09-platforms.md`, tests (58 files, ~5,400 LOC).
 **Targets:** Windows, Linux, macOS, Android, iOS.
