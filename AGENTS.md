@@ -12,9 +12,8 @@ Execution is pure HTTP against the site's real editor; content works offline.
    - product/backend/screens → `FUNCTIONAL-BRIEF.md`
    - visual design → `DESIGN-CONCEPT.md` (selected Zinc Mono Ledger)
 
-(The former `docs/` tree — milestones, audits, harness, research — was
-removed 2026-12-18 at maintainer request; summaries live in `HANDOFF.md`
-and `DECISIONS.md`.)
+For visual work, use only the current design brief below. The brief names the
+approved reference frame.
 
 ## Document map (authority order)
 
@@ -41,21 +40,23 @@ One map per audience: `AGENTS.md` (agents), `README.md` (humans),
    instead of re-litigating it in chat.
 8. **No watch/browser/Playwright on any platform** (decided) — never
    reintroduce it.
-9. UI is **Zinc Mono Ledger** (`DESIGN-CONCEPT.md`): neutral zinc surfaces,
-   hairline borders (borders-only depth in dark), inverted monochrome primary
-   actions, colour only for status, Geist + JetBrains Mono.
-10. **UI integration:** M10 Practice implementation is approved only within
-    the scope in `DECISIONS.md` Section C and must follow the selected Figma
-    direction. Do not add live account actions without their operation-specific
-    implementation and approval.
-11. **Generated code is disposable:** never hand-edit `ffig/`; regenerate with
+9. **Single visual source:** follow the approved Practice frame linked from
+   `DESIGN-CONCEPT.md` and its Zinc Mono Ledger rules. Do not invent another
+   visual direction unless the user asks for one.
+10. **Check implementation state before claiming UI work:** bridge/FFI wiring
+    does not change the screen design. Verify the launch destination and screen
+    in code; the approved M10 launch destination is Practice.
+11. **UI integration:** M10 Practice implementation is approved only within
+    the scope in `DECISIONS.md` Section C. Do not add live account actions
+    without their operation-specific implementation and approval.
+12. **Generated code is disposable:** never hand-edit `ffig/`; regenerate with
     `tools/generate_bridge.sh` and verify the diff.
-12. **Every new invariant gets a sensor** in the same change when it can be
+13. **Every new invariant gets a sensor** in the same change when it can be
     checked mechanically. A prose rule the agent keeps breaking gets promoted
     to a test, linter rule or CI gate.
-13. **One fact, one owner:** link to `DECISIONS.md` instead of repeating a
+14. **One fact, one owner:** link to `DECISIONS.md` instead of repeating a
     decision; never let docs and code drift silently.
-14. **Keep context small:** read the one relevant doc, not the whole corpus.
+15. **Keep context small:** read the one relevant doc, not the whole corpus.
     Leave a receipt (changed, checks run/skipped, next step) in `HANDOFF.md`.
 
 ## Architecture (short)

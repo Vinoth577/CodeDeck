@@ -1,57 +1,52 @@
-# CodeDeck — Planning Corpus
+# CodeDeck
 
-Plans and notes for **CodeDeck**: the cross-platform redesign of `skillrack-cli`
-(Flutter + Rust; targets: Windows, Linux, macOS, Android, iOS).
+CodeDeck is a cross-platform Flutter app with a Rust core, designed around
+offline coding practice and direct HTTP integration with the SkillRack editor.
+Targets: Windows, Linux, macOS, Android, and iOS.
 
-## Read order
+## Project guide
 
-1. **`HANDOFF.md`** — current state + next action only.
-2. **`DECISIONS.md`** — authoritative decisions (Section A: conflicts; Section B: gaps;
-   Section C: milestones). If any document disagrees with it, this one wins.
-3. The one relevant brief: `FUNCTIONAL-BRIEF.md` for the product contract,
-   `DESIGN-CONCEPT.md` for the visual concept.
+| File | Purpose |
+|---|---|
+| `AGENTS.md` | Rules and repository map for AI agents |
+| `HANDOFF.md` | Current state, verification, blockers, and next action |
+| `DECISIONS.md` | Authoritative decisions and milestone scope |
+| `FUNCTIONAL-BRIEF.md` | Product behavior and capability contract |
+| `DESIGN-CONCEPT.md` | The sole active visual contract and approved Figma frame |
 
-## Files
+For a task, read `HANDOFF.md`, then `DECISIONS.md`, then only the relevant
+functional or visual brief. For visual work, `DESIGN-CONCEPT.md` is the active
+design contract.
 
-| File | Role | Status |
-|---|---|---|
-| `AGENTS.md` | Agent rules + project map | Rules |
-| `HANDOFF.md` | Current state + next action | State |
-| `DECISIONS.md` | Decision log: A1–A5 conflicts, B1–B10 gaps, C1–C19 milestone/scope clarifications | **Authoritative** |
-| `FUNCTIONAL-BRIEF.md` | Functional contract: screens, behaviour, data model, capability honesty (NOW/PARTIAL/GATED) | **Living** |
-| `DESIGN-CONCEPT.md` | Selected visual system: Zinc Mono Ledger, with approved Figma Practice reference | **Living** |
-| `tools/RUST-CLI.md` | Flag-only Rust validation CLI, local use and live-testing boundary | Complete |
+## Design direction
 
-## Repository layout (implemented scaffold)
+The only approved direction is **Zinc Mono Ledger**. Its dark Practice frame is
+the composition reference; the app opens to Practice. See
+[`DESIGN-CONCEPT.md`](DESIGN-CONCEPT.md) and decision C19. No other visual
+concept is an implementation target.
 
+## Repository layout
+
+```text
+crates/{core,http,parsers,captcha,crawl,runtime}  Rust workspace
+assets/corpus/                                    Offline problem corpus
+ui/                                               Flutter app
+ffig/                                             Generated Rust bridge
+tests/golden/                                     Parity fixtures
+tools/                                            Validation and CI scripts
 ```
-crates/{core,http,parsers,captcha,crawl,runtime}  # Rust workspace (codedeck-*)
-assets/corpus/                                    # bundled offline corpus
-ui/                                               # Flutter app (5 platforms)
-ffig/                                             # generated flutter_rust_bridge bindings
-tests/golden/                                     # captcha + parser + search fixtures
-tools/                                            # Python↔Rust parity + corpus tools
-FUNCTIONAL-BRIEF.md, DESIGN-CONCEPT.md            # product + visual contracts (repo root)
+
+## Local checks
+
+Flutter SDK: `/home/karthi/flutter/bin`.
+
+```sh
+tools/ci.sh rust
+tools/ci.sh python
+tools/ci.sh flutter
+tools/ci.sh ffig-freshness
 ```
 
-Baseline (verified): `cargo test --workspace` + `clippy -D warnings`;
-`cd ui && flutter test && flutter analyze && flutter build linux --debug`.
-Flutter SDK lives at `/home/karthi/flutter/bin` on this machine.
-
-## Key external sources (read-only)
-
-- `~/Projects/skillrack-cli` — current CLI + scraping core (`docs/` has per-area site notes).
-- `~/Projects/skillrack-solutions` — 938 statements + 1238 solutions; synced into the app.
-- `~/Projects/skillrack-captcha-solver` — deterministic bitmap captcha decoder.
-
-## Ground rules (already decided)
-
-- One source of truth: on disagreement, `DECISIONS.md` wins.
-- Watch/browser/Playwright: dropped on **every** platform.
-- UI: selected Zinc Mono Ledger per `DESIGN-CONCEPT.md` and Figma page 01 —
-  monochrome zinc structure, colour only for status. M10 is the approved first
-  Flutter integration slice. (The former `docs/` tree — design plans, milestone
-  evidence, audits, harness, research — was removed 2026-12-18 at maintainer
-  request and distilled into the two briefs above; summaries remain in
-  `HANDOFF.md` / `DECISIONS.md`.)
-- Execution is HTTP against the site's real editor; content works offline.
+The Linux UI loads the Rust bridge and searches the bundled corpus offline.
+Bridge loaders for other targets remain future work. Live account actions stay
+gated until their operation-specific implementation and approval exist.
