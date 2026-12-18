@@ -61,7 +61,11 @@ impl CorpusId {
     }
 
     fn new(value: String) -> Result<Self, ContentError> {
-        if value.trim().is_empty() || value.contains('/') || value.contains('\\') {
+        if value.is_empty()
+            || value.chars().any(char::is_whitespace)
+            || value.contains('/')
+            || value.contains('\\')
+        {
             return Err(ContentError::InvalidPath(value));
         }
         Ok(Self(value))
@@ -890,6 +894,18 @@ mod tests {
         assert_eq!(doc.program_id, None);
         assert_eq!(doc.metadata.chapter_title.as_deref(), Some("Python Basics"));
         assert_eq!(corpus.learn_unit_count(), 1);
+    }
+
+    #[test]
+    fn corpus_id_rejects_whitespace_and_path_separators() {
+        for value in ["", " ", "10 167", " 10167 ", "a/b", "a\\b", "a\tb"] {
+            assert!(
+                CorpusId::parse(value.to_owned()).is_err(),
+                "must reject {value:?}"
+            );
+        }
+        assert!(CorpusId::parse("10167".to_owned()).is_ok());
+        assert!(CorpusId::parse("l1-c-unit".to_owned()).is_ok());
     }
 
     #[test]

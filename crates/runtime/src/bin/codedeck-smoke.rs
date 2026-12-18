@@ -48,10 +48,10 @@ enum Operation {
 struct Options {
     operation: Option<Operation>,
     state_file: Option<String>,
-    content_root: String,
+    content_root: Option<String>,
     text: Option<String>,
-    page: u32,
-    page_size: u32,
+    page: Option<u32>,
+    page_size: Option<u32>,
 }
 
 #[derive(Debug)]
@@ -89,7 +89,14 @@ fn main() -> ExitCode {
 }
 
 fn run() -> Result<Value, CliError> {
-    let options = parse_args(std::env::args().skip(1))?;
+    let args = std::env::args_os()
+        .skip(1)
+        .map(|arg| {
+            arg.into_string()
+                .map_err(|_| CliError::usage("arguments must be valid UTF-8"))
+        })
+        .collect::<Result<Vec<String>, CliError>>()?;
+    let options = parse_args(args.into_iter())?;
     let operation = options
         .operation
         .ok_or_else(|| CliError::usage("select exactly one operation; use --help"))?;
@@ -102,7 +109,11 @@ fn run() -> Result<Value, CliError> {
     let state_file = options
         .state_file
         .ok_or_else(|| CliError::usage("--state-file is required for this operation"))?;
-    let api = ProductApi::open(options.content_root, state_file).map_err(api_error)?;
+    let api = ProductApi::open(
+        options.content_root.unwrap_or_else(|| ".".to_owned()),
+        state_file,
+    )
+    .map_err(api_error)?;
 
     match operation {
         Operation::Search(query) => {
@@ -111,8 +122,8 @@ fn run() -> Result<Value, CliError> {
                     query,
                     facets: SearchFacets::default(),
                     page: PageRequest {
-                        page: options.page as usize,
-                        page_size: options.page_size as usize,
+                        page: options.page.unwrap_or(0) as usize,
+                        page_size: options.page_size.unwrap_or(20) as usize,
                     },
                 })
                 .map_err(api_error)?;
@@ -169,10 +180,10 @@ fn parse_args(args: impl Iterator<Item = String>) -> Result<Options, CliError> {
     let mut options = Options {
         operation: None,
         state_file: None,
-        content_root: ".".to_owned(),
+        content_root: None,
         text: None,
-        page: 0,
-        page_size: 20,
+        page: None,
+        page_size: None,
     };
     let mut args = args;
 
@@ -182,11 +193,13 @@ fn parse_args(args: impl Iterator<Item = String>) -> Result<Options, CliError> {
             std::process::exit(0);
         }
         match flag.as_str() {
-            "--content-root" => options.content_root = value(&mut args, &flag)?,
-            "--state-file" => options.state_file = Some(value(&mut args, &flag)?),
-            "--text" => options.text = Some(value(&mut args, &flag)?),
-            "--page" => options.page = number(&mut args, &flag)?,
-            "--page-size" => options.page_size = number(&mut args, &flag)?,
+            "--content-root" => {
+                set_once(&mut options.content_root, value(&mut args, &flag)?, &flag)?
+            }
+            "--state-file" => set_once(&mut options.state_file, value(&mut args, &flag)?, &flag)?,
+            "--text" => set_once(&mut options.text, value(&mut args, &flag)?, &flag)?,
+            "--page" => set_once(&mut options.page, number(&mut args, &flag)?, &flag)?,
+            "--page-size" => set_once(&mut options.page_size, number(&mut args, &flag)?, &flag)?,
             "--search" => set_operation(&mut options, Operation::Search(value(&mut args, &flag)?))?,
             "--statement" => {
                 set_operation(&mut options, Operation::Statement(value(&mut args, &flag)?))?
@@ -219,15 +232,36 @@ fn parse_args(args: impl Iterator<Item = String>) -> Result<Options, CliError> {
             _ => return Err(CliError::usage(format!("unknown flag: {flag}"))),
         }
     }
-    if options.page_size == 0 {
+    if options.page_size == Some(0) {
         return Err(CliError::usage("--page-size must be greater than zero"));
+    }
+    if options.text.is_some() && !matches!(options.operation, Some(Operation::NoteSet(_))) {
+        return Err(CliError::usage(
+            "--text is only valid together with --note-set",
+        ));
+    }
+    if (options.page.is_some() || options.page_size.is_some())
+        && !matches!(options.operation, Some(Operation::Search(_)))
+    {
+        return Err(CliError::usage(
+            "--page and --page-size are only valid together with --search",
+        ));
     }
     Ok(options)
 }
 
+fn set_once<T>(slot: &mut Option<T>, new_value: T, flag: &str) -> Result<(), CliError> {
+    if slot.replace(new_value).is_some() {
+        return Err(CliError::usage(format!("{flag} may be given only once")));
+    }
+    Ok(())
+}
+
 fn value(args: &mut impl Iterator<Item = String>, flag: &str) -> Result<String, CliError> {
-    args.next()
-        .ok_or_else(|| CliError::usage(format!("{flag} requires a value")))
+    match args.next() {
+        Some(value) if !value.starts_with("--") => Ok(value),
+        _ => Err(CliError::usage(format!("{flag} requires a value"))),
+    }
 }
 
 fn number(args: &mut impl Iterator<Item = String>, flag: &str) -> Result<u32, CliError> {

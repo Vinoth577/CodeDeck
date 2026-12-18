@@ -35,6 +35,31 @@ reversible, but the examples use `/tmp` so they do not alter a user's app data.
 The CLI has no live mode. A future read-only live smoke tool needs a separately
 approved scope and a session adapter; it must not add run or submit operations.
 
+## Argument strictness and known limits
+
+The parser is deliberately strict so a smoke run cannot silently do something
+else than asked. All violations are `usage` errors on stderr with exit code 1:
+
+- Singleton flags (`--state-file`, `--content-root`, `--text`, `--page`,
+  `--page-size`) may be given only once; a second occurrence is an error, never
+  an overwrite.
+- `--text` is valid only with `--note-set`; `--page`/`--page-size` only with
+  `--search`. Orphan flags are errors, not ignored.
+- A flag value may not start with `--` (so `--search --bookmarks` is a missing
+  value, not a search for that string), and non-UTF-8 arguments are usage
+  errors instead of panics.
+- Corpus IDs containing whitespace (or `/`/`\\`, or empty) are invalid;
+  unknown-but-well-formed IDs return `{"value": null}` / `[]` for statement
+  and solutions lookups.
+- Malformed, empty, or unsupported-version state files are `state` errors;
+  error messages never contain file paths or stored contents.
+
+Known limit: state mutations are serialized within one process/store
+instance (C14), but two CLI processes writing the same state file at the same
+moment can lose one update (load-modify-replace race; no inter-process lock).
+Run state-writing CLI commands sequentially. This does not affect the app,
+where a single `ProductApi` instance owns the store.
+
 ## Verification performed
 
 - `cargo check -p codedeck-runtime --bin codedeck-smoke` — passed.
@@ -42,4 +67,16 @@ approved scope and a session adapter; it must not add run or submit operations.
 - `--help` displayed the documented flags.
 - Bundled-corpus search returned problem `10167`, and local bookmark add/list
   round-tripped through a temporary JSON file.
-- Workspace test totals are in `../docs/milestones/M9-VALIDATION.md`.
+- Edge-case battery (2026-12-18, offline `/tmp` harness, 111 invocations):
+  pagination bounds, empty/whitespace/unicode/overlong queries and IDs,
+  invalid and leap-year dates, duplicate/orphan/missing/flag-like values,
+  page-size 0/negative/float/overflow, non-UTF-8 argv, captcha
+  missing/dir/non-PNG/empty, and malformed/empty/wrong-version/read-only/
+  directory state files. Every case exited 0 or 1 (no panics), successes
+  printed only JSON to stdout, failures printed one-line
+  `{"code":...,"message":...}` JSON to stderr with no paths or stored data
+  leaked. The durable subset lives in `crates/runtime/tests/smoke_cli.rs`.
+- Workspace totals: 62 tests passing (`cargo test --workspace`), with
+  `cargo fmt --all -- --check` and
+  `cargo clippy --workspace --all-targets -- -D warnings` clean. Earlier
+  milestone totals are in `../docs/milestones/M9-VALIDATION.md`.
