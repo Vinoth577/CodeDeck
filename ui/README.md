@@ -11,4 +11,4 @@ flutter analyze
 flutter run -d linux
 ```
 
-Design tokens and screen specs live in `../ui-ux-plan.md` (§3–§6).
+Design tokens and screen specs live in `../../docs/design/ui-ux-plan.md` (§3–§6).

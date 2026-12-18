@@ -8,9 +8,9 @@ Execution is pure HTTP against the site's real editor; content works offline.
 
 1. `HANDOFF.md` — current state + next action only.
 2. `DECISIONS.md` — authoritative decisions (A: conflicts, B: gaps).
-3. `ui-ux-plan.md` — the one area doc for the task (tokens, screens, API).
-4. `README.md` index. Historical audit docs (`migration-blueprint.md`,
-   `red-team-*.md`) only when background is genuinely needed.
+3. `docs/design/ui-ux-plan.md` — the one area doc for the task (tokens, screens, API).
+4. `README.md` index. Historical audit docs (`docs/audits/migration-blueprint.md`,
+   `docs/audits/red-team-*.md`) only when background is genuinely needed.
 
 ## Golden rules
 
