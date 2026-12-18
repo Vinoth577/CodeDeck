@@ -1,25 +1,33 @@
 # HANDOFF — resume here in a fresh chat
 
 Read `AGENTS.md` (rules/map) first. This file = current state only.
-Updated: 2026-12-17 (M0–M8 backend milestone plan reconciled in DECISIONS.md
-Section C; UI frozen until approval; next = M0 after go-ahead. Earlier:
-project initiated with git repo, Rust workspace, Flutter Swiss Console baseline.)
+Updated: 2026-12-18 (M0–M9 and local Rust smoke CLI complete. UI remains frozen
+until explicit approval.)
 
 ## Where we are
 
 | Step | Area | Status | Doc |
 |---|---|---|---|
-| 0 | Planning corpus | done: index, A1–A5 + B1–B10 closed, Swiss Console UI/UX plan | `README.md`, `DECISIONS.md`, `ui-ux-plan.md` |
-| 1 | Project scaffold | done: git repo, 6-crate Rust workspace, Flutter UI (5 targets), bundled Geist + JetBrains Mono, tokens/theme/shell, tests green | `README.md`, `ui-ux-plan.md` §3–§5, §7.1 |
-| 2 | Phase 0 / M0 — baseline audit + golden fixtures/parity harness | **next** | `DECISIONS.md` Section C, `tests/golden/README.md` |
-| 3 | Issue breakdown / milestone plan | done as M0–M8 breakdown | `DECISIONS.md` Section C |
+| 0 | Planning corpus | done: index, A1–A5 + B1–B10 closed, Swiss Console UI/UX plan | `README.md`, `DECISIONS.md`, `docs/design/ui-ux-plan.md` |
+| 1 | Project scaffold | done: git repo, 6-crate Rust workspace, Flutter UI (5 targets), bundled Geist + JetBrains Mono, tokens/theme/shell, tests green | `README.md`, `docs/design/ui-ux-plan.md` §3–§5, §7.1 |
+| 2 | Phase 0 / M0 — baseline audit + golden fixtures/parity harness | done | `docs/milestones/M0-AUDIT.md`, `DECISIONS.md` Section C |
+| 3 | M1 — captcha core + golden corpus | done: 125/125 offline Python parity | `docs/milestones/M1-VALIDATION.md`, `tests/golden/captcha/README.md` |
+| 4 | Issue breakdown / milestone plan | done as M0–M8 breakdown | `DECISIONS.md` Section C |
+| 5 | M2 — shared HTML/text/partial-response parser port | done: 53/53 Python/Rust parity | `docs/milestones/M2-VALIDATION.md`, `tests/golden/parsers/README.md` |
+| 6 | M3 — HTTP + JSF execution core | done: mock-tested retries, POST safety, cookies, cancellation, forms, and paginator payloads | `docs/milestones/M3-VALIDATION.md`, `DECISIONS.md` C12 |
+| 7 | M4 — corpus, content search, and refresh | done: bundled corpus, typed content API, reviewed search fixtures, verified snapshot store | `docs/milestones/M4-VALIDATION.md`, `DECISIONS.md` C13 |
+| 8 | M5 — local state/storage + product models | done: JSON user-state repository, typed records/settings, streaks, and status-aware search | `docs/milestones/M5-VALIDATION.md`, `DECISIONS.md` C14 |
+| 9 | M6 — runtime/jobs + credential/session boundary | done: in-process cancellable job registry, typed event envelopes, zeroized credential abstraction and private desktop file backend | `docs/milestones/M6-VALIDATION.md`, `DECISIONS.md` C15 |
+| 10 | M7 — Product API/FFI boundary | done: opaque Rust ProductApi, typed safe errors, path-only captcha entry point, offline integration tests | `docs/milestones/M7-VALIDATION.md`, `DECISIONS.md` C16 |
+| 11 | M8 — packaging readiness / cross-platform checks | done on the Linux host: platform/dependency audit and Linux build; other OS builds remain CI/toolchain work | `docs/milestones/M8-VALIDATION.md`, `DECISIONS.md` C6 |
+| 12 | M9 — Flutter/Rust bridge foundation | done: pinned FRB 2.13.0 bindings and standalone analyzed `ffig/` package; no UI wiring | `docs/milestones/M9-VALIDATION.md`, `DECISIONS.md` C17 |
+| 13 | C18 — Rust validation CLI | done: flag-only local Product API smoke tool with JSON output; no network or credentials | `tools/RUST-CLI.md`, `DECISIONS.md` C18 |
 
-## Immediate next action
+## Next action
 
-Awaiting user go-ahead to start **M0 only**: baseline audit of the workspace and
-reference repos, then set up `tests/golden/` + `tools/` parity harness and report
-the M0 contract/acceptance checklist. Do not implement M1 until user confirms.
-Milestone definitions and scope reconciliation live in `DECISIONS.md` Section C.
+M0–M9 and the local Rust validation CLI are complete. The next step is app integration, which needs explicit
+approval to resume UI work under C3. Do not perform live site access or real
+submissions without operation-specific approval.
 
 ## Baseline commands (all verified 2026-12-17)
 
@@ -41,7 +49,10 @@ Milestone definitions and scope reconciliation live in `DECISIONS.md` Section C.
 - Source repos: `~/Projects/skillrack-cli`,
   `~/Projects/skillrack-solutions`, `~/Projects/skillrack-captcha-solver`.
 - Flutter 3.50.3 / Dart 3.14.3 at `/home/karthi/flutter/bin`; Rust 1.100.1.
-- CodeDeck is a git repo on `main`; scaffold only — no scraping logic yet.
+- CodeDeck is a git repo on `main`; M1 captcha, M2 shared parsers, M3 HTTP/JSF,
+  M4 corpus/search/refresh, M5 local state, M6 runtime/credentials, M7 Product
+  API, M8 Linux readiness checks, and M9 generated bridge foundation are
+  complete.
 
 ## Hard constraints
 
