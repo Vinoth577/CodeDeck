@@ -17,3 +17,24 @@ publish = false
 
 [workspace.dependencies]
 thiserror = "2"
+html-escape = "0.3.0"
+quick-xml = "0.41.0"
+regex = "1.13.2"
+serde_json = "1"
+serde = { version = "1", features = ["derive"] }
+tokio-util = { version = "0.7", features = ["rt"] }
+url = "2"
+sha2 = "0.10"
+flate2 = { version = "1", default-features = false, features = ["rust_backend"] }
+tar = "0.4"
+zeroize = { version = "1", features = ["serde"] }
+flutter_rust_bridge = "=2.13.0"
+
+[workspace.dependencies.reqwest]
+version = "0.12"
+default-features = false
+features = ["cookies", "rustls-tls"]
+
+[workspace.dependencies.tokio]
+version = "1"
+features = ["fs", "io-util", "macros", "net", "rt", "rt-multi-thread", "sync", "time"]
