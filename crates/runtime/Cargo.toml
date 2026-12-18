@@ -9,6 +9,7 @@ publish.workspace = true
 codedeck-core = { path = "../core" }
 codedeck-captcha = { path = "../captcha" }
 codedeck-http = { path = "../http" }
+flutter_rust_bridge.workspace = true
 flate2.workspace = true
 serde_json.workspace = true
 serde.workspace = true
@@ -19,3 +20,9 @@ tokio.workspace = true
 tokio-util.workspace = true
 url.workspace = true
 zeroize.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(frb_expand)"] }

@@ -1,0 +1,7 @@
+rust_input: crate::bridge
+rust_root: crates/runtime
+dart_output: ffig/lib/src/rust
+dart_root: ffig
+rust_output: crates/runtime/src/frb_generated.rs
+stop_on_error: true
+auto_upgrade_dependency: false

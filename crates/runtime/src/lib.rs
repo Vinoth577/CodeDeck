@@ -1,8 +1,13 @@
 //! Tokio runtime glue, cancellation tokens, jobs and the path provider trait.
 
-#![forbid(unsafe_code)]
+#![deny(unsafe_code)]
+
+#[allow(unsafe_code)]
+#[rustfmt::skip]
+mod frb_generated;
 
 mod api;
+pub mod bridge;
 mod content_store;
 mod credentials;
 mod jobs;

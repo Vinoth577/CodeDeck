@@ -1,0 +1,10 @@
+name: codedeck_ffig
+description: Generated Flutter Rust Bridge bindings for CodeDeck.
+publish_to: none
+version: 0.1.0
+
+environment:
+  sdk: ^3.14.3
+
+dependencies:
+  flutter_rust_bridge: 2.13.0
