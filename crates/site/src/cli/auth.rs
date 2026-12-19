@@ -81,7 +81,7 @@ pub async fn login(raw: &[String]) -> SiteResult<Value> {
 pub async fn logout(raw: &[String]) -> SiteResult<Value> {
     Options::parse(raw, &[])?;
     let removed_password = forget_password(None);
-    let removed_cookies = crate::client::clear_cookies();
+    let removed_cookies = crate::client::clear_cookies()?;
     let removed_username = forget_username()?;
     Ok(json!({
         "password_removed": removed_password,

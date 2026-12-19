@@ -389,6 +389,7 @@ fn default_path(path: &str) -> &str {
 }
 
 /// Clears the cached cookie file; returns whether it existed.
-pub fn clear_cookies() -> bool {
+pub fn clear_cookies() -> SiteResult<bool> {
     crate::config::forget_file(&cookies_path())
+        .map_err(|error| SiteError::io(format!("cannot remove cookies: {error}")))
 }

@@ -20,7 +20,11 @@ pub fn form_view_state(form: &JsfForm, code: ErrorCode) -> SiteResult<String> {
     form.view_state().map(str::to_owned).map_err(|_| {
         SiteError::new(
             code,
-            format!("form {:?} has no jakarta.faces.ViewState", form.id),
+            format!(
+                "form {:?} has no {}",
+                form.id,
+                codedeck_http::VIEWSTATE_FIELD
+            ),
         )
     })
 }

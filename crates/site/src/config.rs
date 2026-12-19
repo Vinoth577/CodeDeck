@@ -79,11 +79,11 @@ pub fn write_json_private(path: &Path, value: &Value) -> SiteResult<()> {
 }
 
 /// Removes a file if present; returns whether it existed.
-pub fn forget_file(path: &Path) -> bool {
+pub fn forget_file(path: &Path) -> std::io::Result<bool> {
     match fs::remove_file(path) {
-        Ok(()) => true,
-        Err(error) if error.kind() == std::io::ErrorKind::NotFound => false,
-        Err(_) => false,
+        Ok(()) => Ok(true),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(false),
+        Err(error) => Err(error),
     }
 }
 
