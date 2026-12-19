@@ -6,6 +6,7 @@ mod crawl;
 mod problems;
 mod reports;
 mod solver;
+mod target;
 
 use serde_json::{Map, Value, json};
 

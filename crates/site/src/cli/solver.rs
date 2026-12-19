@@ -1,8 +1,9 @@
 use serde_json::{Value, json};
 
 use crate::cli::args::{Options, Spec, flag, opt, usage};
+use crate::cli::target::parse_editor_target;
 use crate::cli::{connect_client, persist, to_value};
-use crate::solver::{CaptchaOptions, Editor, EditorTarget, RunSpec};
+use crate::solver::{CaptchaOptions, Editor, RunSpec};
 use crate::{ErrorCode, SiteClient, SiteError, SiteResult};
 
 const TARGET_SPECS: [Spec; 6] = [
@@ -37,26 +38,6 @@ fn spec_list(extra: &[Spec]) -> Vec<Spec> {
     specs
 }
 
-fn target(opts: &Options) -> SiteResult<EditorTarget> {
-    let level = opts.i32_req("--level")?;
-    let category = opts.usize_req("--category")?;
-    let track = opts.usize_req("--track")?;
-    let set_index = opts.usize_req("--set")?;
-    let problem = opts.usize_opt("--problem")?;
-    let program_id = opts.u64_opt("--program-id")?;
-    if problem.is_some() == program_id.is_some() {
-        return Err(usage("give exactly one of --problem or --program-id"));
-    }
-    Ok(EditorTarget {
-        level,
-        category,
-        track,
-        set_index,
-        problem,
-        program_id,
-    })
-}
-
 fn captcha_options<'a>(opts: &'a Options) -> SiteResult<CaptchaOptions<'a>> {
     let answer = match opts.value("--captcha") {
         Some(raw) => Some(raw.parse::<u32>().map_err(|_| {
@@ -74,7 +55,7 @@ fn captcha_options<'a>(opts: &'a Options) -> SiteResult<CaptchaOptions<'a>> {
 }
 
 async fn open(client: &SiteClient, opts: &Options) -> SiteResult<Editor> {
-    let target = target(opts)?;
+    let target = parse_editor_target(opts)?;
     let captcha = captcha_options(opts)?;
     crate::solver::open_editor(client, &target, &captcha).await
 }

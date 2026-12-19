@@ -3,33 +3,9 @@ use std::path::PathBuf;
 use serde_json::{Value, json};
 
 use crate::cli::args::{Options, flag, opt, usage};
+use crate::cli::target::{parse_path, parse_problem_selector};
 use crate::cli::{connect_client, persist, to_value};
 use crate::{ErrorCode, SiteError, SiteResult};
-
-struct PathArgs {
-    level: i32,
-    category: usize,
-    track: usize,
-    set_index: usize,
-}
-
-fn parse_path(opts: &Options) -> SiteResult<PathArgs> {
-    Ok(PathArgs {
-        level: opts.i32_req("--level")?,
-        category: opts.usize_req("--category")?,
-        track: opts.usize_req("--track")?,
-        set_index: opts.usize_req("--set")?,
-    })
-}
-
-fn parse_target(opts: &Options) -> SiteResult<(Option<usize>, Option<u64>)> {
-    let problem = opts.usize_opt("--problem")?;
-    let program_id = opts.u64_opt("--program-id")?;
-    if problem.is_some() == program_id.is_some() {
-        return Err(usage("give exactly one of --problem or --program-id"));
-    }
-    Ok((problem, program_id))
-}
 
 fn save_detail_captcha(
     detail: &crate::problems::ProblemDetail,
@@ -134,7 +110,7 @@ async fn show(raw: &[String]) -> SiteResult<Value> {
         ],
     )?;
     let path = parse_path(&opts)?;
-    let (problem, program_id) = parse_target(&opts)?;
+    let (problem, program_id) = parse_problem_selector(&opts)?;
     let client = connect_client().await?;
     let detail = crate::problems::get_problem_detail(
         &client,
