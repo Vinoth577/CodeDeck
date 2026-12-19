@@ -56,12 +56,8 @@ class CalendarDateCell extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = context.palette;
     final radius = BorderRadius.horizontal(
-      left: bandStart
-          ? const Radius.circular(CodeDeckRadius.control)
-          : Radius.zero,
-      right: bandEnd
-          ? const Radius.circular(CodeDeckRadius.control)
-          : Radius.zero,
+      left: bandStart ? const Radius.circular(999) : Radius.zero,
+      right: bandEnd ? const Radius.circular(999) : Radius.zero,
     );
     return Semantics(
       button: true,

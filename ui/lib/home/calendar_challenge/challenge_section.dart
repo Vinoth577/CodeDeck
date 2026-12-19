@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../design/tokens.dart';
 import 'calendar_challenge_card.dart';
+import 'calendar_challenge_glyph.dart';
 import 'challenge_content.dart';
 
 class ChallengeSection extends StatelessWidget {
@@ -46,7 +47,11 @@ class ChallengeSection extends StatelessWidget {
               ),
             ),
             if (challenge != null) ...[
-              Icon(Icons.schedule, color: palette.text3, size: 14),
+              CalendarChallengeGlyph(
+                kind: CalendarChallengeGlyphKind.clock,
+                color: palette.text3,
+                size: 14,
+              ),
               const SizedBox(width: CodeDeckSpace.xs),
               Text(
                 challenge!.countdown,

@@ -86,6 +86,10 @@ Updated: 2026-12-19.
   `/tmp/opencode/codedeck-preview/calendar_challenge_mobile.png`. The complete
   preview harness still reports the existing mobile `ContinuePracticeCard`
   16px overflow on the background previews; the new component previews pass.
+- Follow-up visual fix (2026-12-19): replaced the card's icon-font dependencies
+  with custom-painted glyphs, rounded connected activity bands into a pill, and
+  centered the challenge CTA label with its trailing arrow. `flutter analyze`
+  and `flutter test` pass; the component preview renders with visible glyphs.
 
 ## Next action
 

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../design/tokens.dart';
 import 'calendar_challenge_card.dart';
+import 'calendar_challenge_glyph.dart';
 
 class UnavailableChallengeContent extends StatelessWidget {
   const UnavailableChallengeContent({
@@ -25,7 +26,10 @@ class UnavailableChallengeContent extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Icon(Icons.cloud_off_outlined, color: palette.text3, size: 18),
+          CalendarChallengeGlyph(
+            kind: CalendarChallengeGlyphKind.cloudOff,
+            color: palette.text3,
+          ),
           const SizedBox(width: CodeDeckSpace.sm),
           Expanded(
             child: Text(
@@ -108,10 +112,8 @@ class AvailableChallengeContent extends StatelessWidget {
         Row(
           children: [
             Expanded(
-              child: FilledButton.icon(
+              child: FilledButton(
                 onPressed: onSolve,
-                icon: const Icon(Icons.arrow_forward, size: 16),
-                label: const Text('Solve Challenge'),
                 style: FilledButton.styleFrom(
                   backgroundColor: palette.primary,
                   foregroundColor: palette.onPrimary,
@@ -122,20 +124,35 @@ class AvailableChallengeContent extends StatelessWidget {
                     borderRadius: BorderRadius.circular(CodeDeckRadius.control),
                   ),
                 ),
+                child: SizedBox(
+                  height: CodeDeckLayout.controlHeightMobile - CodeDeckSpace.xl,
+                  child: Center(
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Text('Solve Challenge'),
+                        const SizedBox(width: CodeDeckSpace.sm),
+                        CalendarChallengeGlyph(
+                          kind: CalendarChallengeGlyphKind.arrowForward,
+                          color: palette.onPrimary,
+                          size: 16,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
               ),
             ),
             const SizedBox(width: CodeDeckSpace.sm),
             _ToggleAction(
-              icon: Icons.bookmark_outline,
-              selectedIcon: Icons.bookmark,
+              icon: CalendarChallengeGlyphKind.bookmark,
               selected: bookmarked,
               tooltip: 'Bookmark challenge',
               onPressed: onBookmark,
             ),
             const SizedBox(width: CodeDeckSpace.sm),
             _ToggleAction(
-              icon: Icons.star_outline,
-              selectedIcon: Icons.star,
+              icon: CalendarChallengeGlyphKind.star,
               selected: starred,
               tooltip: 'Star challenge',
               onPressed: onStar,
@@ -175,14 +192,12 @@ class _Badge extends StatelessWidget {
 class _ToggleAction extends StatelessWidget {
   const _ToggleAction({
     required this.icon,
-    required this.selectedIcon,
     required this.selected,
     required this.tooltip,
     required this.onPressed,
   });
 
-  final IconData icon;
-  final IconData selectedIcon;
+  final CalendarChallengeGlyphKind icon;
   final bool selected;
   final String tooltip;
   final VoidCallback onPressed;
@@ -193,7 +208,11 @@ class _ToggleAction extends StatelessWidget {
     return IconButton(
       tooltip: tooltip,
       onPressed: onPressed,
-      icon: Icon(selected ? selectedIcon : icon),
+      icon: CalendarChallengeGlyph(
+        kind: icon,
+        color: palette.text2,
+        filled: selected,
+      ),
       style: IconButton.styleFrom(
         foregroundColor: palette.text2,
         backgroundColor: palette.surfaceRaised,

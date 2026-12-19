@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../design/tokens.dart';
+import 'calendar_challenge_glyph.dart';
 import 'calendar_date_grid.dart';
 
 class CalendarMonthView extends StatelessWidget {
@@ -162,8 +163,16 @@ class _MonthControls extends StatelessWidget {
               fontWeight: FontWeight.w600,
             ),
           ),
-        _IconAction(icon: Icons.chevron_left, onPressed: onPrevious),
-        _IconAction(icon: Icons.chevron_right, onPressed: onNext),
+        _IconAction(
+          kind: CalendarChallengeGlyphKind.chevronLeft,
+          tooltip: 'Previous month',
+          onPressed: onPrevious,
+        ),
+        _IconAction(
+          kind: CalendarChallengeGlyphKind.chevronRight,
+          tooltip: 'Next month',
+          onPressed: onNext,
+        ),
       ],
     );
   }
@@ -192,18 +201,23 @@ List<DateTime> calendarMonthGrid(DateTime month) {
 }
 
 class _IconAction extends StatelessWidget {
-  const _IconAction({required this.icon, required this.onPressed});
+  const _IconAction({
+    required this.kind,
+    required this.tooltip,
+    required this.onPressed,
+  });
 
-  final IconData icon;
+  final CalendarChallengeGlyphKind kind;
+  final String tooltip;
   final VoidCallback onPressed;
 
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
     return IconButton(
-      tooltip: icon == Icons.chevron_left ? 'Previous month' : 'Next month',
+      tooltip: tooltip,
       onPressed: onPressed,
-      icon: Icon(icon, size: 20),
+      icon: CalendarChallengeGlyph(kind: kind, color: palette.text2, size: 20),
       color: palette.text2,
       visualDensity: VisualDensity.compact,
       constraints: const BoxConstraints.tightFor(width: 36, height: 36),
