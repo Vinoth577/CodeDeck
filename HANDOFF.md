@@ -142,8 +142,10 @@ Phase 2/3 refactor (see `DECISIONS.md` C24) progress (done/safe):
 - Live suite (`crates/site/tests/live_suite.rs`, opt-in via
   `CODDECK_LIVE_ACCOUNTS_FILE` + `--ignored`): logs into real verified accounts
   in parallel tasks (paced by the shared queue) and runs read-only probes
-  (identity, leaderboard, solved, medals, mcq stats, score analysis). First
-  full run: 56/58 accounts passed; 2 post-login failures under investigation.
+  (identity, leaderboard, solved, medals, mcq stats, score analysis). Final
+  full run: 58/58 accounts passed. Along the way: fixed identity parsing for
+  `NAME (DD.MM.YYYY)-ROLL@COLLEGE` / VEC-style rolls, and capped concurrency +
+  one login retry for site-side bounced logins.
 - H1 partial: `SiteClient::get_text/post_text` delegate to
   `codedeck_http::HttpClient` (shared queue/retry/coalescing) with cookie-header
   capture; raw reqwest get/post_form remain for session/login raw-response flows.
