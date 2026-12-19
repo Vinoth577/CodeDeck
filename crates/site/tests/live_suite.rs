@@ -4,7 +4,7 @@
 //! CI never logs in. Run them explicitly:
 //!
 //! ```sh
-//! CODDECK_LIVE_ACCOUNTS_FILE=~/Projects/skillrack-automations/data/verified/verified.json \
+//! CODDECK_LIVE_ACCOUNTS_FILE=/path/to/verified.json \
 //! CODDECK_LIVE_ACCOUNT_COUNT=3 \
 //!   cargo test -p codedeck-site --test live_suite -- --ignored --test-threads=1
 //! ```
@@ -254,13 +254,13 @@ async fn live_account_suite_parallel() {
 #[test]
 fn password_normalisation_strips_country_code_and_spaces() {
     let account = VerifiedAccount {
-        reg: "113224041083".to_owned(),
-        phone: "+91 63744 20636".to_owned(),
+        reg: "123456789012".to_owned(),
+        phone: "+91 98765 43210".to_owned(),
         login_id: None,
     };
-    assert_eq!(account.username(), "113224041083@vec");
-    assert_eq!(account.password(), "6374420636");
-    assert_eq!(account.label(), "113***083");
+    assert_eq!(account.username(), "123456789012@vec");
+    assert_eq!(account.password(), "9876543210");
+    assert_eq!(account.label(), "123***012");
     let ten_digits = VerifiedAccount {
         reg: "25vec061".to_owned(),
         phone: "98765 43210".to_owned(),
