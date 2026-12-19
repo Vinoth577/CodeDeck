@@ -138,7 +138,12 @@ Phase 2/3 refactor (see `DECISIONS.md` C24) progress (done/safe):
 - Language matcher shared (`71670ed`).
 - Mock-transport tests (`crates/site/tests/live_flows.rs`): leaderboard/medals
   read+pagination, solved GET+POST, problem-list nav chain + pagination POST,
-  score-analysis GET.
+  score-analysis GET, code-report paging POST.
+- Live suite (`crates/site/tests/live_suite.rs`, opt-in via
+  `CODDECK_LIVE_ACCOUNTS_FILE` + `--ignored`): logs into real verified accounts
+  in parallel tasks (paced by the shared queue) and runs read-only probes
+  (identity, leaderboard, solved, medals, mcq stats, score analysis). First
+  full run: 56/58 accounts passed; 2 post-login failures under investigation.
 - H1 partial: `SiteClient::get_text/post_text` delegate to
   `codedeck_http::HttpClient` (shared queue/retry/coalescing) with cookie-header
   capture; raw reqwest get/post_form remain for session/login raw-response flows.
