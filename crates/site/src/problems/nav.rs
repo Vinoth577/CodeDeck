@@ -3,7 +3,7 @@ use codedeck_http::{PaginatorRequest, paginator_payload};
 use crate::client::SiteClient;
 use crate::forms::{button_payload, find_form_with_field};
 use crate::partial::{partial_updates_checked, update_value, viewstate_of_partial};
-use crate::problems::models::{CODE_PROGRAM_PATH, GROUP_PATH, VALID_LEVELS};
+use crate::problems::models::{CODE_PROGRAM_PATH, GROUP_PATH};
 use crate::problems::parse::{level_url, parse_categories, parse_sets, parse_tracks};
 use crate::{ErrorCode, SiteError, SiteResult};
 
@@ -36,19 +36,9 @@ pub async fn post_button(
     client.post_text(&target, &data, what, code).await
 }
 
-fn require_level(level: i32) -> SiteResult<()> {
-    if VALID_LEVELS.contains(&level) {
-        Ok(())
-    } else {
-        Err(SiteError::problems(format!(
-            "invalid level {level} (expected one of {VALID_LEVELS:?})"
-        )))
-    }
-}
-
 /// Category-level HTML for a level (level 1 maps to the tutorial catalogue).
 pub async fn category_html(client: &SiteClient, level: i32) -> SiteResult<String> {
-    require_level(level)?;
+    crate::problems::models::validate_level(level)?;
     if level == 1 {
         let path = format!("{GROUP_PATH}?gt=CODETUTOR");
         return get_html(client, &path, "level 1 (tutorials)").await;

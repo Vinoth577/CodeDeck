@@ -294,12 +294,7 @@ fn decode_captcha_png(src: &str) -> Option<Option<Vec<u8>>> {
 
 /// Returns the level path for a valid level number.
 pub fn level_url(level: i32) -> crate::SiteResult<String> {
-    if !crate::problems::models::VALID_LEVELS.contains(&level) {
-        return Err(crate::SiteError::problems(format!(
-            "invalid level {level} (expected one of {:?})",
-            crate::problems::models::VALID_LEVELS
-        )));
-    }
+    crate::problems::models::validate_level(level)?;
     if level == 1 {
         Ok("/faces/candidate/lev1.xhtml".to_owned())
     } else {

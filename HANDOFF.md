@@ -75,10 +75,11 @@ done: a new `codedeck-fs` crate (`crates/fs`, `write_private_atomic`)
 now owns the atomic private JSON/credential/state writes, replacing the
 duplicated implementations in `crates/site/src/config.rs`,
 `crates/runtime/src/credentials.rs`, and `crates/runtime/src/state_store.rs`.
-Remaining Phase 2: level path mapping, CLI target parsing, `set_field`,
-credential stores behind `runtime::CredentialStore`, collapse
-`SiteClient` onto the `codedeck_http` client+queue, and a single
-problem-page walk iterator.
+Remaining Phase 2: level path mapping (level validation is now unified
+via `problems::models::validate_level`; the level-1 path mapping still
+differs per flow), CLI target parsing, `set_field`, credential stores
+behind `runtime::CredentialStore`, collapse `SiteClient` onto the
+`codedeck_http` client+queue, and a single problem-page walk iterator.
 Then Phase 3: mock-transport tests first, structural re-architecture of
 the still-oversized files/functions, and finally the Python frontend
 package that invokes the `codedeck-skillrack` binary and owns

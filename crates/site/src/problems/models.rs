@@ -3,10 +3,23 @@ use std::sync::LazyLock;
 use regex::Regex;
 use serde::Serialize;
 
+use crate::{SiteError, SiteResult};
+
 pub const TRACKS_HOME_PATH: &str = "/faces/candidate/trackshome.xhtml";
 pub const GROUP_PATH: &str = "/faces/candidate/codeprogramgroup.xhtml";
 pub const CODE_PROGRAM_PATH: &str = "/faces/candidate/codeprogram.xhtml";
 pub const VALID_LEVELS: [i32; 6] = [1, 2, 3, 4, 5, 6];
+
+/// Validates a level number against `VALID_LEVELS`.
+pub fn validate_level(level: i32) -> SiteResult<()> {
+    if VALID_LEVELS.contains(&level) {
+        Ok(())
+    } else {
+        Err(SiteError::problems(format!(
+            "invalid level {level} (expected one of {VALID_LEVELS:?})"
+        )))
+    }
+}
 
 pub static CATEGORY_BUTTON_RE: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"^pkglistform:cttbl:(\d+):j_id_41$").expect("category button regex")
@@ -94,4 +107,22 @@ pub struct ProblemDetail {
     pub captcha_present: bool,
     #[serde(skip)]
     pub captcha_png: Option<Vec<u8>>,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn validate_level_accepts_known_levels() {
+        for level in VALID_LEVELS {
+            assert!(validate_level(level).is_ok());
+        }
+    }
+
+    #[test]
+    fn validate_level_rejects_unknown_levels() {
+        assert!(validate_level(0).is_err());
+        assert!(validate_level(7).is_err());
+    }
 }
