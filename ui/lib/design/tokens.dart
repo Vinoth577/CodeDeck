@@ -22,6 +22,9 @@ class CodeDeckPalette {
     required this.primary,
     required this.onPrimary,
     required this.pass,
+    required this.progressEasy,
+    required this.progressMedium,
+    required this.progressHard,
     required this.streak,
     required this.fail,
     required this.info,
@@ -47,6 +50,9 @@ class CodeDeckPalette {
   final Color primary;
   final Color onPrimary;
   final Color pass;
+  final Color progressEasy;
+  final Color progressMedium;
+  final Color progressHard;
   final Color streak;
   final Color fail;
   final Color info;
@@ -69,6 +75,9 @@ class CodeDeckPalette {
     primary: Color(0xFFFAFAFA),
     onPrimary: Color(0xFF09090B),
     pass: Color(0xFF22C55E),
+    progressEasy: Color(0xFF245B49),
+    progressMedium: Color(0xFF294775),
+    progressHard: Color(0xFF7C4A21),
     streak: Color(0xFFFBBF24),
     fail: Color(0xFFEF4444),
     info: Color(0xFF38BDF8),
@@ -92,6 +101,9 @@ class CodeDeckPalette {
     primary: Color(0xFF18181B),
     onPrimary: Color(0xFFFAFAFA),
     pass: Color(0xFF16A34A),
+    progressEasy: Color(0xFF245B49),
+    progressMedium: Color(0xFF294775),
+    progressHard: Color(0xFF7C4A21),
     streak: Color(0xFFD97706),
     fail: Color(0xFFDC2626),
     info: Color(0xFF0284C7),

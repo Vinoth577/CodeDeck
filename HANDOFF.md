@@ -69,8 +69,9 @@ Updated: 2026-12-19.
   this step; the updated screen still needs widget-test and visual review.
 - Stats component slice (2026-12-19): added an importable `StatsCard` under
   `ui/lib/home/stats/`, with desktop/mobile layouts and nullable metric inputs;
-  it is intentionally not wired into Home. `flutter analyze` and `flutter test`
-  pass. Standalone Stats previews render at
+  it is intentionally not wired into Home. The populated preview uses
+  test-only values and the requested difficulty colors are documented tokens.
+  `flutter analyze` and `flutter test` pass. Standalone Stats previews render at
   `/tmp/opencode/codedeck-preview/stats_desktop.png` and
   `/tmp/opencode/codedeck-preview/stats_mobile.png`. The full preview harness
   still fails on the existing mobile `ContinuePracticeCard` 16px overflow;

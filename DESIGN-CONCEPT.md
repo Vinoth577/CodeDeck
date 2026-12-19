@@ -35,6 +35,9 @@ system changes.
 | Muted text | `#71717A` | `#71717A` | Metadata and disabled states |
 | Primary action | `#FAFAFA` | `#18181B` | Inverted monochrome action fill |
 | Pass | `#22C55E` | `#16A34A` | Passed or solved state |
+| Easy progress | `#245B49` | `#245B49` | Easy segment in the Home solved breakdown bar |
+| Medium progress | `#294775` | `#294775` | Medium segment in the Home solved breakdown bar |
+| Hard progress | `#7C4A21` | `#7C4A21` | Hard segment in the Home solved breakdown bar |
 | Streak | `#FBBF24` | `#D97706` | Streak and attempted state |
 | Failure | `#EF4444` | `#DC2626` | Failed or destructive state |
 | Information | `#38BDF8` | `#0284C7` | Network or sync state |

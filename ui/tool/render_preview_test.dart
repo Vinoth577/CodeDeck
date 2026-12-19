@@ -9,6 +9,17 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+const _previewStats = StatsSnapshot(
+  solved: 24,
+  attempted: 38,
+  accuracy: 63.2,
+  easySolved: 12,
+  mediumSolved: 8,
+  hardSolved: 4,
+  attemptedThisWeek: 3,
+  accuracyChange: 2.4,
+);
+
 Future<void> _render(
   WidgetTester tester, {
   required String name,
@@ -69,7 +80,10 @@ Future<void> _renderStats(
           body: Center(
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(16),
-              child: SizedBox(width: size.width - 32, child: const StatsCard()),
+              child: SizedBox(
+                width: size.width - 32,
+                child: const StatsCard(stats: _previewStats),
+              ),
             ),
           ),
         ),

@@ -101,9 +101,9 @@ class StatsSolvedBar extends StatelessWidget {
       );
     }
     final colors = [
-      context.palette.pass,
-      context.palette.info,
-      context.palette.streak,
+      context.palette.progressEasy,
+      context.palette.progressMedium,
+      context.palette.progressHard,
     ];
     return ClipRRect(
       borderRadius: BorderRadius.circular(CodeDeckRadius.control),
