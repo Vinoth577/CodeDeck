@@ -153,10 +153,16 @@ Phase 2/3 refactor (see `DECISIONS.md` C24) progress (done/safe):
 - H2 intentionally not forced: `site::credentials` keeps skillrack-cli-compatible
   format (C23); `runtime::CredentialStore` is a different secret-store abstraction.
 
-Remaining (safe follow-ups): more solver/stats POST mock coverage, M12 JSF id
-constant sweep, oversized file/function splits (crawl/solver/stats/client), and
-then the Python frontend package that invokes `codedeck-skillrack`. Keep
-uncommitted M10 Home UI / UI specs / `rough_drafts_ui/` untouched.
+Mock coverage is now complete for the main flows (17 tests in
+`live_flows.rs`): leaderboard/medals read+pagination, solved, problem nav +
+pagination, score analysis, code-report paging, solver run (terminal + poll) and
+save, expired-view and session-expiry detection, MCQ detail and time analysis
+POSTs. Workspace total: 109 tests.
+
+Remaining (safe follow-ups): M12 JSF id constant sweep, oversized file/function
+splits (learn/solver/stats/profile), and then the Python frontend package that
+invokes `codedeck-skillrack`. Keep uncommitted M10 Home UI / UI specs /
+`rough_drafts_ui/` untouched.
 
 ## Sources of truth
 
