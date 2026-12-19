@@ -116,6 +116,9 @@ Updated: 2026-12-19.
   avoid phone-width overflow. `flutter analyze`, `flutter test`, and the full
   preview render suite pass; Home captures are included in the background
   previews under `/tmp/opencode/codedeck-preview/`.
+- Full-app preview font fix (2026-12-20): the background preview helper now
+  loads bundled Geist and JetBrains Mono before rendering, so Home captures
+  show readable text. Preview suite, `flutter analyze`, and `flutter test` pass.
 
 ## Next action
 

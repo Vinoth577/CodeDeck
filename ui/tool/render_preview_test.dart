@@ -47,6 +47,7 @@ Future<void> _render(
   required Brightness brightness,
   required String directory,
 }) async {
+  await _loadPreviewFonts();
   tester.view.devicePixelRatio = pixelRatio;
   tester.view.physicalSize = size * pixelRatio;
   addTearDown(tester.view.reset);
