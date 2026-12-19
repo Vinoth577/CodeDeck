@@ -119,6 +119,12 @@ Updated: 2026-12-19.
 - Full-app preview font fix (2026-12-20): the background preview helper now
   loads bundled Geist and JetBrains Mono before rendering, so Home captures
   show readable text. Preview suite, `flutter analyze`, and `flutter test` pass.
+- Home desktop split follow-up (2026-12-20): changed the desktop columns from
+  65/35 to 70/30 to give stats and practice panels more width. Updated the Home
+  layout spec; mobile stack is unchanged. `flutter analyze`, `flutter test`,
+  and the preview suite pass. Refreshed captures:
+  `/tmp/opencode/codedeck-preview/background_desktop_dark.png` and
+  `/tmp/opencode/codedeck-preview/background_phone_dark.png`.
 
 ## Next action
 

@@ -39,7 +39,7 @@ class HomeContentLayout extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Expanded(
-            flex: 65,
+          flex: 70,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -59,7 +59,7 @@ class HomeContentLayout extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 16),
-          Expanded(flex: 35, child: calendarChallenge),
+          Expanded(flex: 30, child: calendarChallenge),
         ],
       ),
     );
