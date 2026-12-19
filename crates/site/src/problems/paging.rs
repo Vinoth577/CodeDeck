@@ -211,3 +211,14 @@ pub async fn list_problem_page(
         .map(|item| item.items.clone())
         .ok_or_else(|| SiteError::problems(format!("page {page} out of range")))
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn paginator_info_parses_rows_and_count() {
+        let html = "PrimeFaces.cw(\"DataTable\",{paginator:{rows:20,rowCount:55}})";
+        assert_eq!(paginator_info(html), Some((20, 55)));
+    }
+}
