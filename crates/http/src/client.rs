@@ -43,6 +43,7 @@ pub struct HttpResponse {
     status: StatusCode,
     headers: HeaderMap,
     body: Vec<u8>,
+    url: Url,
 }
 
 impl HttpResponse {
@@ -59,6 +60,11 @@ impl HttpResponse {
     #[must_use]
     pub fn body(&self) -> &[u8] {
         &self.body
+    }
+
+    #[must_use]
+    pub fn url(&self) -> &Url {
+        &self.url
     }
 
     /// Decodes the body as UTF-8, returning a typed error for invalid bytes.
@@ -192,6 +198,7 @@ async fn read_response(
 ) -> Result<HttpResponse, HttpError> {
     let status = response.status();
     let headers = response.headers().clone();
+    let url = response.url().clone();
     let body = tokio::select! {
         () = cancellation.cancelled() => return Err(HttpError::Cancelled),
         body = response.bytes() => body.map_err(|error| HttpError::Transport(error.to_string()))?,
@@ -200,6 +207,7 @@ async fn read_response(
         status,
         headers,
         body: body.to_vec(),
+        url,
     })
 }
 
