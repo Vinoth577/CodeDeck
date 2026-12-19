@@ -10,8 +10,9 @@
 //! ```
 //!
 //! Optional: `CODDECK_LIVE_ACCOUNT_FILTER` keeps accounts whose `reg` contains
-//! that text (handy to re-check one account), and `CODDECK_LIVE_ACCOUNT_COUNT`
-//! takes a number or `all`.
+//! that text (handy to re-check one account), `CODDECK_LIVE_ACCOUNT_COUNT`
+//! takes a number or `all`, and `CODDECK_LIVE_CONCURRENCY` caps how many
+//! accounts are in flight at once (default 4).
 //!
 //! Credentials are read at runtime from an external JSON file and are never
 //! printed, logged or committed. Every account request goes through the shared
@@ -22,6 +23,8 @@
 //! medals summary. Nothing is submitted or mutated.
 
 use std::path::PathBuf;
+use std::sync::Arc;
+use std::time::Duration;
 
 use codedeck_site::{
     BoardKind, SiteClient, SolvedKind, fetch_board, fetch_mcq_list, fetch_medals,
@@ -149,7 +152,7 @@ async fn exercise_account(account: VerifiedAccount) -> Result<(), String> {
             break;
         }
         if attempt < 2 {
-            tokio::time::sleep(std::time::Duration::from_secs(2)).await;
+            tokio::time::sleep(Duration::from_secs(2)).await;
         }
     }
     if !authenticated {
@@ -185,6 +188,20 @@ async fn exercise_account(account: VerifiedAccount) -> Result<(), String> {
     Ok(())
 }
 
+/// Logs in once more with a fresh client when the site bounced an accepted login.
+async fn exercise_with_login_retry(account: VerifiedAccount) -> Result<(), String> {
+    match exercise_account(account.clone()).await {
+        Ok(()) => Ok(()),
+        Err(message) if message.contains("session is not authenticated") => {
+            tokio::time::sleep(Duration::from_secs(2)).await;
+            exercise_account(account)
+                .await
+                .map_err(|second| format!("{message}; retry: {second}"))
+        }
+        Err(message) => Err(message),
+    }
+}
+
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 #[ignore = "live SkillRack suite; set CODDECK_LIVE_ACCOUNTS_FILE and pass --ignored"]
 async fn live_account_suite_parallel() {
@@ -193,11 +210,23 @@ async fn live_account_suite_parallel() {
         return;
     };
     assert!(!accounts.is_empty(), "no usable accounts in the file");
+    let concurrency = std::env::var("CODDECK_LIVE_CONCURRENCY")
+        .ok()
+        .and_then(|value| value.parse::<usize>().ok())
+        .unwrap_or(4)
+        .max(1);
+    let permits = Arc::new(tokio::sync::Semaphore::new(concurrency));
 
     let mut tasks = JoinSet::new();
     for account in accounts {
         let label = account.label();
-        tasks.spawn(async move { (label, exercise_account(account).await) });
+        let permits = permits.clone();
+        tasks.spawn(async move {
+            let permit = permits.acquire_owned().await.expect("semaphore");
+            let result = exercise_with_login_retry(account).await;
+            drop(permit);
+            (label, result)
+        });
     }
 
     let mut failures = Vec::new();
