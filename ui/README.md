@@ -2,9 +2,9 @@
 
 Flutter app for CodeDeck (Windows, Linux, macOS, Android, iOS).
 
-**Current state:** fresh UI foundation only — Zinc Mono Ledger design tokens,
-theme, and the single app-wide background (`lib/design/background.dart`). No
-screens, navigation, or bridge wiring exist yet.
+**Current state:** Zinc Mono Ledger foundation plus the first responsive Home
+slice (shell, navigation, header, stats, streak calendar, challenge state, and
+continue-practice empty state). Challenge data and other pages are not wired.
 
 Run from this directory with the Flutter SDK on `PATH` (`/home/karthi/flutter/bin`)
 or via the full path:
@@ -26,6 +26,5 @@ PREVIEW_DIR=/tmp/codedeck-preview flutter test tool/render_preview_test.dart
 
 Contracts: `../../FUNCTIONAL-BRIEF.md` (screens/routes),
 `../../DESIGN-CONCEPT.md` (Zinc Mono Ledger tokens, background, typography),
-`../../DECISIONS.md` (C19–C21, M10). Fonts are bundled under `assets/fonts/`
-(Geist, JetBrains Mono, OFL licenses). Bridge wiring remains future work; the
-current slice is the background layer only.
+`../../DECISIONS.md` (C19–C22, M10). Fonts are bundled under `assets/fonts/`
+(Geist, JetBrains Mono, OFL licenses). Bridge wiring remains future work.

@@ -1,14 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'design/background.dart';
 import 'design/theme.dart';
+import 'home/home_page.dart';
 
 /// CodeDeck application root.
 class CodeDeckApp extends StatelessWidget {
   const CodeDeckApp({this.brightness = Brightness.dark, super.key});
 
-  /// Appearance override. The approved Practice reference is dark; settings
-  /// (`system` / `light` / `dark`, C14) will drive this once screens land.
+  /// Appearance override; settings (`system` / `light` / `dark`, C14) will
+  /// drive this after settings are connected.
   final Brightness brightness;
 
   @override
@@ -21,20 +21,7 @@ class CodeDeckApp extends StatelessWidget {
       themeMode: brightness == Brightness.dark
           ? ThemeMode.dark
           : ThemeMode.light,
-      home: const CodeDeckCanvas(),
-    );
-  }
-}
-
-/// The app background alone; screens will mount their content above it.
-class CodeDeckCanvas extends StatelessWidget {
-  const CodeDeckCanvas({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return const Scaffold(
-      backgroundColor: Colors.transparent,
-      body: CodeDeckBackground(child: SizedBox.expand()),
+      home: const CodeDeckHomePage(),
     );
   }
 }

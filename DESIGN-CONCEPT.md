@@ -122,9 +122,9 @@ remain the visual rules.
 
 - Visual direction and tokens: this file and `DECISIONS.md` C19.
 - Approved composition: the linked Figma Practice frame above.
-- Implementation status: the fresh `ui/` Flutter app currently holds the design
-  tokens, theme, and the app-wide background layer only; screens are not
-  implemented yet. The next UI slice is the shell and Home, per C22.
+- Implementation status: `ui/` has the design foundation and the first Home
+  slice (responsive app shell, Home cards, and navigation shell). Challenge
+  data and other pages are not implemented.
 - Verify the rendered Practice screen against the Figma frame when Practice is
   implemented, and review Home against C22 and this system. Bridge integration
   alone does not mean the design is implemented. Record visual review as

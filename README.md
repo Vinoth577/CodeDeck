@@ -35,9 +35,9 @@ tests/golden/                                     Parity fixtures
 tools/                                            Validation and CI scripts
 ```
 
-The fresh Flutter `ui/` foundation is under `ui/`; it currently contains the
-design system and shared background. The next slice is the app shell and Home
-only, per `DECISIONS.md` C22.
+The fresh Flutter `ui/` foundation and first Home slice are under `ui/`.
+Challenge data and other pages are not implemented yet; see `HANDOFF.md` for
+the current state.
 
 ## Local checks
 

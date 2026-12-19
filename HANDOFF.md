@@ -16,13 +16,13 @@ Updated: 2026-12-19.
   `tools/ci.sh ffig` runs `dart pub get` and `dart analyze` on it.
 - Rust backend crates, `assets/corpus/bundle.json`, golden fixtures, the local
   validation CLI, and bridge generation remain intact.
-- A fresh `ui/` foundation is checked in (2026-12-19): Zinc Mono Ledger
-  tokens, theme, bundled Geist + JetBrains Mono fonts, and the single app-wide
-  background (`lib/design/background.dart`: canvas + 32px/128px ledger grid).
-  No screens, navigation, bridge wiring, or platform scaffolds beyond Linux
-  exist yet. `tools/ci.sh ui` and the `ui` CI job now run pub get, format,
-  analyze, and tests (12 passing, including token-table/design-doc sync and
-  raster checks for 1x/2x hairlines).
+- The fresh `ui/` foundation includes Zinc Mono Ledger tokens, theme, bundled
+  Geist + JetBrains Mono fonts, and the single app-wide background
+  (`lib/design/background.dart`: canvas + 32px/128px ledger grid).
+- The first Home UI slice is implemented: responsive app shell, foldable
+  desktop rail, compact header, Home stats/continue panels, combined weekly
+  calendar + challenge card, and icon-only mobile navigation. Challenge data
+  and live activity are not connected; placeholders communicate that state.
 - Fresh UI work follows `FUNCTIONAL-BRIEF.md` (screens/routes),
   `DESIGN-CONCEPT.md` (Zinc Mono Ledger + Background, C19), and Section C scope
   (C20/C21).
@@ -40,16 +40,16 @@ Updated: 2026-12-19.
 - `tools/ci.sh ui` passed on 2026-12-19: pub get, format check, analyze clean,
   12 tests. `flutter build linux --debug` succeeded; the live Linux app was
   captured at 1440x900 dark and matched the rendered background.
-- Visual review: background only, pending approval before screens are built.
+- After Home implementation: Dart format completed, `flutter analyze` passed,
+  and `flutter build linux --debug` succeeded. Flutter tests were not run in
+  this step; the updated screen still needs widget-test and visual review.
 
 ## Next action
 
-Build the persistent app shell and Home screen only, following the composition
-and responsive behavior in `DECISIONS.md` C22 and the visual system in
-`DESIGN-CONCEPT.md`. Keep the seven-day calendar and Today's Challenge in one
-card; date-specific challenges remain unavailable until implemented. Do not
-implement other pages in this slice or perform live site access or real
-submissions without operation-specific approval.
+Review the Home rendering at desktop and phone widths and add Home-specific
+widget coverage. Keep other pages out of scope until the Home slice is reviewed.
+Do not perform live site access or real submissions without operation-specific
+approval.
 
 ## Sources of truth
 
