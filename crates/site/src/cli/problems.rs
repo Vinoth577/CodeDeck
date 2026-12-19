@@ -136,12 +136,7 @@ async fn show(raw: &[String]) -> SiteResult<Value> {
 
 async fn solved(raw: &[String]) -> SiteResult<Value> {
     let opts = Options::parse(raw, &[opt("--type")])?;
-    let kind = opts.value("--type").unwrap_or("tracks");
-    if kind != "tracks" && kind != "tutorials" && kind != "tests" {
-        return Err(usage(format!(
-            "option --type must be tracks, tutorials or tests (got {kind:?})"
-        )));
-    }
+    let kind = crate::problems::SolvedKind::parse(opts.value("--type").unwrap_or("tracks"))?;
     let client = connect_client().await?;
     let result = crate::problems::fetch_solved(&client, kind).await?;
     persist(&client);

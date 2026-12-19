@@ -81,12 +81,7 @@ pub async fn leaderboards(raw: &[String]) -> SiteResult<Value> {
         raw,
         &[opt("--type"), opt("--page"), flag("--all"), opt("--rows")],
     )?;
-    let board = opts.value("--type").unwrap_or("code");
-    if board != "code" && board != "mcq" {
-        return Err(usage(format!(
-            "option --type must be code or mcq (got {board:?})"
-        )));
-    }
+    let board = crate::leaderboards::BoardKind::parse(opts.value("--type").unwrap_or("code"))?;
     let page = if opts.has("--all") {
         None
     } else {

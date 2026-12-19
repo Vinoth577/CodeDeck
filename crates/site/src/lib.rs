@@ -26,7 +26,9 @@ pub use credentials::{
     backend_name, forget_password, forget_username, get_password, remember_username,
     saved_username, store_password,
 };
-pub use leaderboards::{BoardResult, LeaderEntry, fetch_board, note_from_html, parse_rows};
+pub use leaderboards::{
+    BoardKind, BoardResult, LeaderEntry, fetch_board, note_from_html, parse_rows,
+};
 pub use medals::{
     BranchMedal, MedalCounts, MedalsResult, StudentMedal, TeamMedal, fetch_medals,
     find_filter_field, parse_student_rows, parse_summary, row_count_of, rows_per_page_of,

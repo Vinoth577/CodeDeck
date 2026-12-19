@@ -38,15 +38,41 @@ pub struct BoardResult {
     pub pages_fetched: usize,
 }
 
-fn board_url(board: &str) -> SiteResult<&'static str> {
-    match board {
-        "code" => Ok("/faces/candidate/leaderboardtest.xhtml?RT=codetest"),
-        "mcq" => Ok("/faces/candidate/leaderboardmcq.xhtml?RT=CUMULATIVESCORE"),
-        _ => Err(SiteError::new(
-            ErrorCode::Leaderboard,
-            format!("unknown board {board:?} (expected code or mcq)"),
-        )),
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum BoardKind {
+    Code,
+    Mcq,
+}
+
+impl BoardKind {
+    pub fn parse(raw: &str) -> SiteResult<Self> {
+        match raw {
+            "code" => Ok(Self::Code),
+            "mcq" => Ok(Self::Mcq),
+            _ => Err(SiteError::new(
+                ErrorCode::Usage,
+                format!("option --type must be code or mcq (got {raw:?})"),
+            )),
+        }
     }
+
+    fn path(self) -> &'static str {
+        match self {
+            Self::Code => "/faces/candidate/leaderboardtest.xhtml?RT=codetest",
+            Self::Mcq => "/faces/candidate/leaderboardmcq.xhtml?RT=CUMULATIVESCORE",
+        }
+    }
+
+    fn as_str(self) -> &'static str {
+        match self {
+            Self::Code => "code",
+            Self::Mcq => "mcq",
+        }
+    }
+}
+
+fn board_url(board: BoardKind) -> &'static str {
+    board.path()
 }
 
 /// Parses leaderboard rows from one page/fragment.
@@ -178,12 +204,12 @@ async fn fetch_all_pages(
 /// Fetches one board page (0-based) or every page when `page` is `None`.
 pub async fn fetch_board(
     client: &SiteClient,
-    board: &str,
+    board: BoardKind,
     page: Option<usize>,
     rows_per_page: usize,
 ) -> SiteResult<BoardResult> {
-    let url = board_url(board)?;
-    let first_html = get_html(client, url, &format!("leaderboard {board}")).await?;
+    let url = board_url(board);
+    let first_html = get_html(client, url, &format!("leaderboard {}", board.as_str())).await?;
     let Some(form) = find_form_with_field(&first_html, codedeck_http::VIEWSTATE_FIELD) else {
         return Err(SiteError::new(
             ErrorCode::Leaderboard,
@@ -195,7 +221,7 @@ pub async fn fetch_board(
         .map_err(|error| SiteError::new(ErrorCode::Leaderboard, error.to_string()))?
         .to_owned();
     let mut result = BoardResult {
-        board: board.to_owned(),
+        board: board.as_str().to_owned(),
         note: note_from_html(&first_html),
         entries: Vec::new(),
         pages_fetched: 0,

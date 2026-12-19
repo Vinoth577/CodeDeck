@@ -16,4 +16,4 @@ pub use api::{
 pub use crawl::crawl_catalogue;
 pub use learn::harvest_completed;
 pub use models::ProblemDetail;
-pub use solved::fetch_solved;
+pub use solved::{SolvedKind, fetch_solved};

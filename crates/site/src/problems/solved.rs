@@ -67,19 +67,46 @@ pub fn parse_solved(html: &str) -> (Option<u64>, Vec<SolvedRow>) {
     (total, rows)
 }
 
-/// Fetches solved counts for tracks, tutorials, or tests (read-only Show post).
-pub async fn fetch_solved(client: &SiteClient, kind: &str) -> SiteResult<SolvedList> {
-    let code = match kind {
-        "tracks" => "tr",
-        "tutorials" => "co",
-        "tests" => "te",
-        _ => {
-            return Err(SiteError::new(
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum SolvedKind {
+    Tracks,
+    Tutorials,
+    Tests,
+}
+
+impl SolvedKind {
+    pub fn parse(raw: &str) -> SiteResult<Self> {
+        match raw {
+            "tracks" => Ok(Self::Tracks),
+            "tutorials" => Ok(Self::Tutorials),
+            "tests" => Ok(Self::Tests),
+            _ => Err(SiteError::new(
                 ErrorCode::Usage,
-                format!("unknown solved type {kind:?} (expected tracks, tutorials or tests)"),
-            ));
+                format!("unknown solved type {raw:?} (expected tracks, tutorials or tests)"),
+            )),
         }
-    };
+    }
+
+    fn code(self) -> &'static str {
+        match self {
+            Self::Tracks => "tr",
+            Self::Tutorials => "co",
+            Self::Tests => "te",
+        }
+    }
+
+    fn as_str(self) -> &'static str {
+        match self {
+            Self::Tracks => "tracks",
+            Self::Tutorials => "tutorials",
+            Self::Tests => "tests",
+        }
+    }
+}
+
+/// Fetches solved counts for tracks, tutorials, or tests (read-only Show post).
+pub async fn fetch_solved(client: &SiteClient, kind: SolvedKind) -> SiteResult<SolvedList> {
+    let code = kind.code();
     let page = get_html(client, VIEW_SOLVED_PATH, "view-solved page").await?;
     let Some(form) = find_form_with_field(&page, SELECTOR_FIELD) else {
         return Err(SiteError::problems("view-solved selector form not found"));
@@ -95,13 +122,13 @@ pub async fn fetch_solved(client: &SiteClient, kind: &str) -> SiteResult<SolvedL
         .post_text(
             VIEW_SOLVED_PATH,
             &data,
-            &format!("view-solved {kind}"),
+            &format!("view-solved {}", kind.as_str()),
             ErrorCode::Problems,
         )
         .await?;
     let (total, rows) = parse_solved(&html);
     Ok(SolvedList {
-        kind: kind.to_owned(),
+        kind: kind.as_str().to_owned(),
         total,
         rows,
     })
