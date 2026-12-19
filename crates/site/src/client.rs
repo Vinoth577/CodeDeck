@@ -54,6 +54,7 @@ struct CookiesFile {
 pub struct SiteClient {
     http: Client,
     no_redirect: Client,
+    api: codedeck_http::HttpClient,
     jar: Arc<Jar>,
     base_url: Url,
     cookies: Mutex<Vec<CookieRecord>>,
@@ -75,9 +76,13 @@ impl SiteClient {
         } else {
             codedeck_http::RequestQueue::global()
         };
+        let api =
+            codedeck_http::HttpClient::with_cookie_store_and_queue(jar.clone(), queue.clone())
+                .map_err(|error| map_http_error(error, "HTTP client setup failed"))?;
         Ok(Self {
             http,
             no_redirect,
+            api,
             jar,
             base_url,
             cookies: Mutex::new(Vec::new()),
@@ -193,8 +198,14 @@ impl SiteClient {
         what: &str,
         code: ErrorCode,
     ) -> SiteResult<String> {
-        let response = self.get(path_or_url).await?;
-        check_response(response, what, code).await
+        let url = self.resolve(path_or_url)?;
+        let response = self
+            .api
+            .get(url, &CancellationToken::new())
+            .await
+            .map_err(|error| map_http_error(error, "GET request failed"))?;
+        self.capture_cookie_headers(response.url(), response.headers());
+        check_http_response(response, what, code)
     }
 
     /// POST form fields and validate a domain response, returning its body text.
@@ -205,16 +216,31 @@ impl SiteClient {
         what: &str,
         code: ErrorCode,
     ) -> SiteResult<String> {
-        let response = self.post_form(path_or_url, fields).await?;
-        check_response(response, what, code).await
+        let url = self.resolve(path_or_url)?;
+        let response = self
+            .api
+            .post_form(url, fields, &CancellationToken::new())
+            .await
+            .map_err(|error| map_http_error(error, "POST request failed"))?;
+        self.capture_cookie_headers(response.url(), response.headers());
+        check_http_response(response, what, code)
     }
 
-    /// Reads a raw response body without status/domain validation.
-    pub(crate) async fn response_text(response: Response) -> SiteResult<String> {
-        response
-            .text()
-            .await
-            .map_err(|error| map_http_error(error, "reading response failed"))
+    fn capture_cookie_headers(&self, url: &Url, headers: &reqwest::header::HeaderMap) {
+        let host = url.host_str().unwrap_or("").to_owned();
+        let mut records = self
+            .cookies
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        for value in headers.get_all(reqwest::header::SET_COOKIE).iter() {
+            let Ok(text) = value.to_str() else {
+                continue;
+            };
+            let Some(record) = parse_set_cookie(text, &host) else {
+                continue;
+            };
+            upsert_cookie(&mut records, record);
+        }
     }
 
     fn capture_cookies(&self, response: &Response) {
@@ -277,6 +303,11 @@ impl SiteClient {
         self.http = build_http(self.jar.clone(), Policy::limited(10))?;
         self.no_redirect = build_http(self.jar.clone(), Policy::none())?;
         self.queue = codedeck_http::RequestQueue::global();
+        self.api = codedeck_http::HttpClient::with_cookie_store_and_queue(
+            self.jar.clone(),
+            self.queue.clone(),
+        )
+        .map_err(|error| map_http_error(error, "HTTP client setup failed"))?;
         let loaded = load_cookies_from_file(&self.jar, &self.base_url)?;
         *self
             .cookies
@@ -303,28 +334,39 @@ fn build_http(jar: Arc<Jar>, policy: Policy) -> SiteResult<Client> {
         .map_err(|error| map_http_error(error, "HTTP client setup failed"))
 }
 
-pub async fn check_response(response: Response, what: &str, code: ErrorCode) -> SiteResult<String> {
+fn check_http_response(
+    response: codedeck_http::HttpResponse,
+    what: &str,
+    code: ErrorCode,
+) -> SiteResult<String> {
     let expired_view = response.url().path().contains(VIEW_EXPIRE_PATH);
-    let status = response.status();
     if expired_view {
         return Err(SiteError::new(
             code,
             format!("{what}: the site expired the view (stale ViewState) -- retry"),
         ));
     }
-    if status != StatusCode::OK {
+    if response.status() != StatusCode::OK {
         return Err(SiteError::new(
             code,
-            format!("{what}: HTTP {}", status.as_u16()),
+            format!("{what}: HTTP {}", response.status().as_u16()),
         ));
     }
-    let text = SiteClient::response_text(response).await?;
+    let text = response
+        .text()
+        .map_err(|error| SiteError::network(format!("reading response failed: {error}")))?
+        .to_owned();
+    validate_response_text(&text, response.url(), what, code)?;
+    Ok(text)
+}
+
+fn validate_response_text(text: &str, _url: &Url, _what: &str, _code: ErrorCode) -> SiteResult<()> {
     if text.contains("name=\"j_password\"") && !text.contains("Logout") {
         return Err(SiteError::auth(
             "session expired -- run 'codedeck-skillrack login'",
         ));
     }
-    Ok(text)
+    Ok(())
 }
 
 async fn sleep_backoff(attempt: usize) {
@@ -386,6 +428,57 @@ fn load_cookies_from_file(jar: &Jar, base_url: &Url) -> SiteResult<Vec<CookieRec
 
 fn default_path(path: &str) -> &str {
     if path.is_empty() { "/" } else { path }
+}
+
+fn upsert_cookie(records: &mut Vec<CookieRecord>, record: CookieRecord) {
+    if let Some(existing) = records.iter_mut().find(|item| {
+        item.name == record.name && item.domain == record.domain && item.path == record.path
+    }) {
+        *existing = record;
+    } else {
+        records.push(record);
+    }
+}
+
+fn parse_set_cookie(header: &str, default_host: &str) -> Option<CookieRecord> {
+    let mut parts = header.split(';');
+    let pair = parts.next()?.trim();
+    let (name, value) = pair.split_once('=')?;
+    let name = name.trim();
+    if name.is_empty() {
+        return None;
+    }
+    let mut domain = default_host.to_owned();
+    let mut path = "/".to_owned();
+    let mut secure = false;
+    for part in parts {
+        let part = part.trim();
+        if part.eq_ignore_ascii_case("secure") {
+            secure = true;
+            continue;
+        }
+        let Some((key, raw)) = part.split_once('=') else {
+            continue;
+        };
+        match key.trim().to_ascii_lowercase().as_str() {
+            "domain" => {
+                let cleaned = raw.trim().trim_start_matches('.').to_owned();
+                if !cleaned.is_empty() {
+                    domain = cleaned;
+                }
+            }
+            "path" if !raw.trim().is_empty() => path = raw.trim().to_owned(),
+            _ => {}
+        }
+    }
+    Some(CookieRecord {
+        name: name.to_owned(),
+        value: value.to_owned(),
+        domain,
+        path,
+        secure,
+        expires: None,
+    })
 }
 
 /// Clears the cached cookie file; returns whether it existed.

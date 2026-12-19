@@ -97,6 +97,17 @@ impl HttpClient {
         Self::with_components(cookie_store, RequestQueue::global(), RetryPolicy::default())
     }
 
+    /// Builds a client with a caller-owned cookie store and queue.
+    pub fn with_cookie_store_and_queue<C>(
+        cookie_store: Arc<C>,
+        queue: Arc<RequestQueue>,
+    ) -> Result<Self, HttpError>
+    where
+        C: CookieStore + 'static,
+    {
+        Self::with_components(cookie_store, queue, RetryPolicy::default())
+    }
+
     /// Builds a client with injected queue and retry policy for tests and hosts.
     pub(crate) fn with_components<C>(
         cookie_store: Arc<C>,
