@@ -40,7 +40,7 @@ pub use problems::parse::{
 };
 #[cfg(any(test, feature = "testing"))]
 pub use problems::solved::parse_solved;
-pub use problems::{SolvedKind, fetch_solved, list_problems};
+pub use problems::{SolvedKind, fetch_solved, list_problem_page, list_problems};
 pub use profile::{
     Certificate, ProfileInfo, ResumeInfo, fetch_resume, load_profile, parse_profile, parse_resume,
     unlock_profile,

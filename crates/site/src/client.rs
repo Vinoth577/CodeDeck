@@ -62,21 +62,26 @@ pub struct SiteClient {
 
 impl SiteClient {
     /// Builds a fresh client pointed at `base_url` (or the default www host).
-    pub fn new(base_url: Option<&str>) -> SiteResult<Self> {
-        let base = base_url.unwrap_or(BASE_URL);
+    pub fn new(base_url_override: Option<&str>) -> SiteResult<Self> {
+        let base = base_url_override.unwrap_or(BASE_URL);
         let base_url = Url::parse(base).map_err(|error| {
             SiteError::new(ErrorCode::Config, format!("invalid base URL: {error}"))
         })?;
         let jar = Arc::new(Jar::default());
         let http = build_http(jar.clone(), Policy::limited(10))?;
         let no_redirect = build_http(jar.clone(), Policy::none())?;
+        let queue = if base_url_override.is_some() {
+            codedeck_http::RequestQueue::immediate()
+        } else {
+            codedeck_http::RequestQueue::global()
+        };
         Ok(Self {
             http,
             no_redirect,
             jar,
             base_url,
             cookies: Mutex::new(Vec::new()),
-            queue: codedeck_http::RequestQueue::global(),
+            queue,
         })
     }
 

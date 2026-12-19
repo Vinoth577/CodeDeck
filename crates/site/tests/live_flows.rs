@@ -158,6 +158,63 @@ async fn fetch_board_all_pages_posts_over_mock_http() {
 }
 
 #[tokio::test]
+async fn list_problem_page_posts_pagination_over_mock_http() {
+    let list_page1 = r#"
+<form id="pcform" method="post" action="/faces/candidate/codeprogram.xhtml">
+<div id="pctbl:0:j_id_5p" class="ui-card ui-widget">
+  <b>Problem A (Id-1001)</b><br>
+  Solved By <span class="ui label circular">10</span> Users<br>
+  <button id="pctbl:0:j_id_5w" name="pctbl:0:j_id_5w" type="submit"><span>Solve</span></button>
+</div>
+<script>PrimeFaces.cw("DataGrid","wg",{id:"pctbl",paginator:{id:"pctbl_paginator",rows:1,rowCount:2}});</script>
+<input type="hidden" name="pcform_SUBMIT" value="1">
+<input type="hidden" name="jakarta.faces.ViewState" value="VS-LIST-1">
+</form>
+"#;
+    let page2_rows = r#"<div id="pctbl:0:j_id_5p" class="ui-card ui-widget">
+  <b>Problem B (Id-1002)</b><br>
+  Solved By <span class="ui label circular">20</span> Users<br>
+  <button id="pctbl:0:j_id_5w" name="pctbl:0:j_id_5w" type="submit"><span>Solve</span></button>
+</div>"#;
+    let server = mock(vec![
+        (
+            "GET".to_owned(),
+            "/faces/candidate/codeprogramgroup.xhtml?gt=CODETRACK&lev=2".to_owned(),
+            fixtures::CATEGORIES_HTML.to_owned(),
+        ),
+        (
+            "POST".to_owned(),
+            "/faces/candidate/codeprogramgroup.xhtml".to_owned(),
+            fixtures::TRACKS_HTML.to_owned(),
+        ),
+        (
+            "POST".to_owned(),
+            "/faces/candidate/codeprogramgroup.xhtml".to_owned(),
+            fixtures::SETS_HTML.to_owned(),
+        ),
+        (
+            "POST".to_owned(),
+            "/faces/candidate/codeprogram.xhtml".to_owned(),
+            list_page1.to_owned(),
+        ),
+        (
+            "POST".to_owned(),
+            "/faces/candidate/codeprogram.xhtml".to_owned(),
+            partial_table_update("pctbl", page2_rows, "VS-LIST-2"),
+        ),
+    ])
+    .await;
+    let client = SiteClient::new(Some(&server.base)).expect("client");
+    let problems = codedeck_site::list_problem_page(&client, 2, 0, 0, 0, 1)
+        .await
+        .expect("problems");
+    assert_eq!(problems.len(), 1);
+    assert_eq!(problems[0].title, "Problem B");
+    assert_eq!(problems[0].program_id, Some(1002));
+    server.handle.await.expect("server");
+}
+
+#[tokio::test]
 async fn list_problems_mock_http_walks_nav_chain() {
     // level 2: GET categories, POST category -> tracks, POST track -> sets, POST set -> list
     let server = mock(vec![
