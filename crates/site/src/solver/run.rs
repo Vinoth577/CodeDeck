@@ -1,6 +1,4 @@
-use std::collections::BTreeMap;
 use std::sync::LazyLock;
-use std::time::{Duration, Instant};
 
 use codedeck_parsers::{find_poll_id, is_success, is_terminal, result_text};
 use regex::Regex;
@@ -10,6 +8,7 @@ use crate::forms::set_field;
 use crate::partial::{partial_updates_checked, update_value};
 use crate::solver::models::{Editor, RunResult};
 use crate::solver::payload::{apply_view_state, form_values, pf_list, post_partial, post_snapshot};
+use crate::solver::poll::{PollSpec, poll_run};
 use crate::{SiteError, SiteResult};
 
 const DEFAULT_POLL_ID: &str = "j_id_9c";
@@ -118,7 +117,7 @@ async fn run_overrides(
     Ok(overrides)
 }
 
-async fn post_run(
+pub(super) async fn post_run(
     client: &SiteClient,
     editor: &mut Editor,
     overrides: &[(String, String)],
@@ -190,57 +189,6 @@ async fn start_run(
         "run",
     )
     .await
-}
-
-struct PollSpec<'a> {
-    overrides: &'a [(String, String)],
-    poll_id: &'a str,
-    initial_text: String,
-    timeout_s: f64,
-    poll_interval_s: f64,
-    custom: bool,
-}
-
-async fn poll_run(
-    client: &SiteClient,
-    editor: &mut Editor,
-    spec: PollSpec<'_>,
-) -> SiteResult<RunResult> {
-    let mut polls = 0usize;
-    let mut last_text = spec.initial_text;
-    let deadline = Instant::now() + Duration::from_secs_f64(spec.timeout_s.max(0.0));
-    while Instant::now() < deadline {
-        tokio::time::sleep(Duration::from_secs_f64(spec.poll_interval_s.max(0.0))).await;
-        let mut poll_overrides = spec.overrides.to_vec();
-        let poll_id = spec.poll_id;
-        set_field(&mut poll_overrides, poll_id, poll_id);
-        let (_xml, text) = post_run(
-            client,
-            editor,
-            &poll_overrides,
-            poll_id,
-            poll_id,
-            "progresspanel hintsoln",
-            "run poll",
-        )
-        .await?;
-        last_text = text;
-        polls += 1;
-        if is_terminal(&last_text) {
-            return Ok(RunResult {
-                text: last_text.clone(),
-                success: is_success(&last_text),
-                custom: spec.custom,
-                polls,
-            });
-        }
-    }
-    Ok(RunResult {
-        text: last_text,
-        success: None,
-        custom: spec.custom,
-        polls,
-    })
 }
 
 /// Inputs for one Run request (real evaluation or custom test).
@@ -334,54 +282,4 @@ pub async fn save_solution(
     apply_view_state(editor, &xml)?;
     let updates = parse_updates(&xml)?;
     Ok(result_text(&updates))
-}
-
-fn match_language_value(editor: &Editor, lang: &str) -> Option<String> {
-    for option in &editor.languages {
-        if lang == option.value || lang.eq_ignore_ascii_case(&option.label) {
-            return Some(option.value.clone());
-        }
-    }
-    let lowered = lang.to_ascii_lowercase();
-    for option in &editor.languages {
-        if option.label.to_ascii_lowercase().starts_with(&lowered) {
-            return Some(option.value.clone());
-        }
-    }
-    None
-}
-
-/// Resolves a language hint (value or label prefix) to an editor option value.
-#[must_use]
-pub fn resolve_language(editor: &Editor, lang: Option<&str>) -> Option<String> {
-    let Some(lang) = lang else {
-        return editor.selected_language.clone();
-    };
-    Some(match_language_value(editor, lang).unwrap_or_else(|| lang.to_owned()))
-}
-
-/// Filters the editor's View Solution code by a language hint.
-#[must_use]
-pub fn solutions_for(editor: &Editor, lang: Option<&str>) -> BTreeMap<String, String> {
-    let Some(lang) = lang else {
-        return editor.solutions.clone();
-    };
-    let value = match_language_value(editor, lang).unwrap_or_else(|| lang.to_owned());
-    let wanted_source = editor
-        .languages
-        .iter()
-        .find(|option| option.value == value)
-        .map(|option| option.label.clone())
-        .unwrap_or_else(|| lang.to_owned());
-    let wanted = wanted_source
-        .split_whitespace()
-        .next()
-        .unwrap_or(&wanted_source)
-        .to_ascii_lowercase();
-    editor
-        .solutions
-        .iter()
-        .filter(|(key, _)| key.to_ascii_lowercase() == wanted)
-        .map(|(key, value)| (key.clone(), value.clone()))
-        .collect()
 }

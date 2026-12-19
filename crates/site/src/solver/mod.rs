@@ -2,10 +2,13 @@
 
 pub mod editor;
 pub mod entry;
+mod lang;
 pub mod models;
 pub mod payload;
+mod poll;
 pub mod run;
 
 pub use entry::{CaptchaOptions, EditorTarget, open_editor};
+pub use lang::{resolve_language, solutions_for};
 pub use models::Editor;
-pub use run::{RunSpec, resolve_language, run_solution, save_solution, solutions_for};
+pub use run::{RunSpec, run_solution, save_solution};
