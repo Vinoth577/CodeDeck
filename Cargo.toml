@@ -7,6 +7,7 @@ members = [
     "crates/captcha",
     "crates/crawl",
     "crates/runtime",
+    "crates/site",
 ]
 
 [workspace.package]
@@ -29,6 +30,7 @@ flate2 = { version = "1", default-features = false, features = ["rust_backend"] 
 tar = "0.4"
 zeroize = { version = "1", features = ["serde"] }
 flutter_rust_bridge = "=2.13.0"
+base64 = "0.22"
 
 [workspace.dependencies.reqwest]
 version = "0.12"

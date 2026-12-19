@@ -9,6 +9,13 @@ Updated: 2026-12-19.
 
 - M0–M9, the local Rust validation CLI, and the Linux bridge startup are
   complete.
+- New `codedeck-site` crate (C23) adds the live Rust SkillRack backend and a
+  non-interactive, flag-only JSON CLI (`codedeck-skillrack`) covering
+  auth/session, profile, problem browsing/crawl/solved/units, solver
+  editor/save/run/solution, stats, leaderboards, and Team Medals.
+- Offline parser/editor/CLI tests were ported from the reference fixtures
+  (`crates/site/tests/offline_parsers.rs`, `offline_editors.rs`,
+  `cli_args.rs`).
 - The Flutter UI was removed for a fresh start per `DECISIONS.md` C21: `ui/`
   (implementation, platform scaffolds, fonts/assets, tests, bridge smoke tool)
   and the UI navigation-scope sensor are deleted.
@@ -46,10 +53,11 @@ Updated: 2026-12-19.
 
 ## Next action
 
-Review the Home rendering at desktop and phone widths and add Home-specific
-widget coverage. Keep other pages out of scope until the Home slice is reviewed.
-Do not perform live site access or real submissions without operation-specific
-approval.
+Split the still-oversized backend files (client, solver run/entry, stats
+parsers, problems parse/learn, medals parse, profile, cli solver) to respect
+the file ceiling, then build the Python frontend package that invokes the
+`codedeck-skillrack` binary and owns InquirerPy/fuzzy interaction and
+formatting. Keep the uncommitted M10 Home UI untouched.
 
 ## Sources of truth
 

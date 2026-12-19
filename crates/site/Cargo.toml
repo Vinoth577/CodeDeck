@@ -1,0 +1,39 @@
+[package]
+name = "codedeck-site"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lib]
+name = "codedeck_site"
+path = "src/lib.rs"
+
+[[bin]]
+name = "codedeck-skillrack"
+path = "src/bin/codedeck-skillrack.rs"
+
+[dependencies]
+base64.workspace = true
+codedeck-captcha = { path = "../captcha" }
+codedeck-http = { path = "../http" }
+codedeck-parsers = { path = "../parsers" }
+regex.workspace = true
+reqwest.workspace = true
+serde.workspace = true
+sha2.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tokio-util.workspace = true
+url.workspace = true
+zeroize.workspace = true
+
+[target.'cfg(target_os = "linux")'.dependencies]
+keyring = { version = "3.6.3", default-features = false, features = ["sync-secret-service", "crypto-rust"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+keyring = { version = "3.6.3", default-features = false, features = ["apple-native"] }
+
+[target.'cfg(target_os = "windows")'.dependencies]
+keyring = { version = "3.6.3", default-features = false, features = ["windows-native"] }
