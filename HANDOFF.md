@@ -79,21 +79,23 @@ Updated: 2026-12-19.
 
 ## Next action
 
-Phase 2 of the post-audit refactor (see `DECISIONS.md` C24), first step
-done: a new `codedeck-fs` crate (`crates/fs`, `write_private_atomic`)
-now owns the atomic private JSON/credential/state writes, replacing the
-duplicated implementations in `crates/site/src/config.rs`,
-`crates/runtime/src/credentials.rs`, and `crates/runtime/src/state_store.rs`.
-Remaining Phase 2: level path mapping (level validation is now unified
-via `problems::models::validate_level`; the level-1 path mapping still
-differs per flow), credential stores
-behind `runtime::CredentialStore`, collapse `SiteClient` onto the
-`codedeck_http` client+queue, and a single problem-page walk iterator.
-Then Phase 3: mock-transport tests first, structural re-architecture of
-the still-oversized files/functions, and finally the Python frontend
-package that invokes the `codedeck-skillrack` binary and owns
-InquirerPy/fuzzy interaction and formatting. Keep the uncommitted M10
-Home UI untouched.
+Phase 2/3 refactor (see `DECISIONS.md` C24) progress:
+- Phase 1 safe deletions (`d271f45`).
+- Shared atomic writes via `codedeck-fs` (`eb46951`).
+- `expand_home`/time unified (`2f4e82b`, `b8068b1`).
+- Level validation unified (`91e4ad6`); level-1 path difference preserved.
+- CLI target parsing unified (`fad3620`), `set_field` unified (`55a1459`).
+- Session probe merged (`ae6872b`), solved/board selectors typed (`dbd5830`).
+- Language matcher shared (`71670ed`).
+- Mock-transport tests started (`crates/site/tests/live_flows.rs`, loopback
+  leaderboard + medals read flows).
+
+Next: extend mock coverage (paging/solver/stats/medals pagination POSTs),
+then unify credential stores behind `runtime::CredentialStore`, collapse
+`SiteClient` onto `codedeck_http` client+queue, add a single problem-page
+walk iterator, and split oversized files/functions. Finally build the Python
+frontend package that invokes `codedeck-skillrack`. Keep uncommitted M10 Home
+UI / UI specs untouched.
 
 ## Sources of truth
 

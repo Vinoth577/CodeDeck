@@ -1,0 +1,106 @@
+mod fixtures;
+
+use codedeck_site::{BoardKind, SiteClient, fetch_board, fetch_medals};
+use tokio::io::{AsyncReadExt, AsyncWriteExt};
+use tokio::net::TcpListener;
+
+struct Mock {
+    base: String,
+    handle: tokio::task::JoinHandle<()>,
+}
+
+async fn mock(responses: Vec<(String, String, String)>) -> Mock {
+    let listener = TcpListener::bind("127.0.0.1:0").await.expect("bind");
+    let addr = listener.local_addr().expect("addr");
+    let base = format!("http://{addr}");
+    let handle = tokio::spawn(async move {
+        for (method, path, body) in responses {
+            let (mut stream, _) = listener.accept().await.expect("accept");
+            let mut req = Vec::new();
+            let mut buf = [0_u8; 1024];
+            loop {
+                let n = stream.read(&mut buf).await.expect("read");
+                if n == 0 {
+                    break;
+                }
+                req.extend_from_slice(&buf[..n]);
+                if req.windows(4).any(|w| w == b"\r\n\r\n") {
+                    if let Some(len) = content_length(&req) {
+                        let body_start = header_end(&req).unwrap_or(req.len());
+                        if req.len() >= body_start + len {
+                            break;
+                        }
+                    } else {
+                        break;
+                    }
+                }
+            }
+            let text = String::from_utf8_lossy(&req);
+            let first = text.lines().next().unwrap_or("");
+            assert!(
+                first.starts_with(&format!("{method} {path} ")),
+                "expected {method} {path}, got {first}"
+            );
+            let resp = format!(
+                "HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
+                body.len(),
+                body
+            );
+            stream.write_all(resp.as_bytes()).await.expect("write");
+        }
+    });
+    Mock { base, handle }
+}
+
+fn header_end(req: &[u8]) -> Option<usize> {
+    req.windows(4).position(|w| w == b"\r\n\r\n").map(|p| p + 4)
+}
+
+fn content_length(req: &[u8]) -> Option<usize> {
+    let text = String::from_utf8_lossy(req);
+    for line in text.lines() {
+        let lower = line.to_ascii_lowercase();
+        if let Some(value) = lower.strip_prefix("content-length:") {
+            return value.trim().parse().ok();
+        }
+    }
+    None
+}
+
+#[tokio::test]
+async fn fetch_board_single_page_over_mock_http() {
+    let server = mock(vec![(
+        "GET".to_owned(),
+        "/faces/candidate/leaderboardtest.xhtml?RT=codetest".to_owned(),
+        fixtures::BOARD_PAGE_HTML.to_owned(),
+    )])
+    .await;
+    let client = SiteClient::new(Some(&server.base)).expect("client");
+    let board = fetch_board(&client, BoardKind::Code, Some(0), 100)
+        .await
+        .expect("board");
+    assert_eq!(board.board, "code");
+    assert_eq!(board.pages_fetched, 1);
+    assert_eq!(board.entries.len(), 2);
+    assert_eq!(board.entries[0].name, "USER ONE");
+    server.handle.await.expect("server");
+}
+
+#[tokio::test]
+async fn fetch_medals_summary_over_mock_http() {
+    let server = mock(vec![(
+        "GET".to_owned(),
+        "/faces/ui/reputation.xhtml".to_owned(),
+        fixtures::MEDALS_PAGE_HTML.to_owned(),
+    )])
+    .await;
+    let client = SiteClient::new(Some(&server.base)).expect("client");
+    let medals = fetch_medals(&client, None, false, None, 50)
+        .await
+        .expect("medals");
+    assert_eq!(medals.own.gold, 1);
+    assert_eq!(medals.own.silver, 2);
+    assert_eq!(medals.own.bronze, 95);
+    assert!(medals.students.is_empty());
+    server.handle.await.expect("server");
+}
