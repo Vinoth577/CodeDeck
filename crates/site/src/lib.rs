@@ -54,7 +54,7 @@ pub use stats::parse::{
     parse_code_rows, parse_code_summary, parse_mcq_detail, parse_mcq_list, parse_score_analysis,
     parse_time_rows,
 };
-pub use stats::{fetch_code_reports, fetch_mcq_list, fetch_score_analysis};
+pub use stats::{fetch_code_reports, fetch_mcq_detail, fetch_mcq_list, fetch_score_analysis};
 
 use serde_json::Value;
 

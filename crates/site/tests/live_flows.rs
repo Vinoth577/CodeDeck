@@ -2,7 +2,8 @@ mod fixtures;
 
 use codedeck_site::{
     BoardKind, ErrorCode, RunSpec, SiteClient, SolvedKind, fetch_board, fetch_code_reports,
-    fetch_medals, fetch_score_analysis, fetch_solved, parse_editor, run_solution, save_solution,
+    fetch_mcq_detail, fetch_medals, fetch_score_analysis, fetch_solved, parse_editor, run_solution,
+    save_solution,
 };
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpListener;
@@ -68,6 +69,33 @@ fn content_length(req: &[u8]) -> Option<usize> {
         }
     }
     None
+}
+
+#[tokio::test]
+async fn fetch_mcq_detail_posts_over_mock_http() {
+    let server = mock(vec![
+        (
+            "GET".to_owned(),
+            "/faces/candidate/reportcenter.xhtml".to_owned(),
+            fixtures::MCQ_LIST_HTML.to_owned(),
+        ),
+        (
+            "POST".to_owned(),
+            "/faces/candidate/reportcenter.xhtml".to_owned(),
+            fixtures::MCQ_DETAIL_HTML.to_owned(),
+        ),
+    ])
+    .await;
+    let client = SiteClient::new(Some(&server.base)).expect("client");
+    let detail = fetch_mcq_detail(&client, 0).await.expect("detail");
+    assert!(
+        detail
+            .summary_lines
+            .iter()
+            .any(|line| line.contains("Percentage Score"))
+    );
+    assert!(!detail.questions.is_empty());
+    server.handle.await.expect("server");
 }
 
 #[tokio::test]
