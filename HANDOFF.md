@@ -16,6 +16,8 @@ Updated: 2026-12-19.
 - Offline parser/editor/CLI tests were ported from the reference fixtures
   (`crates/site/tests/offline_parsers.rs`, `offline_editors.rs`,
   `cli_args.rs`).
+- `profile` now defaults to `show`; `--help`/`-h` anywhere prints the
+  top-level usage JSON.
 - The Flutter UI was removed for a fresh start per `DECISIONS.md` C21: `ui/`
   (implementation, platform scaffolds, fonts/assets, tests, bridge smoke tool)
   and the UI navigation-scope sensor are deleted.

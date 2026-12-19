@@ -55,18 +55,25 @@ fn print_error(error: &SiteError) {
 }
 
 async fn dispatch(raw: &[String]) -> SiteResult<Value> {
+    if raw.iter().any(|arg| arg == "--help" || arg == "-h") {
+        return Ok(json!({"usage": USAGE}));
+    }
     let Some(command) = raw.first() else {
         return Err(args::usage(format!("missing command\n{USAGE}")));
     };
     let rest = &raw[1..];
     match command.as_str() {
-        "--help" | "-h" | "help" => Ok(json!({"usage": USAGE})),
+        "profile" => {
+            if rest.is_empty() {
+                return auth::profile(&["show".to_owned()]).await;
+            }
+            auth::profile(rest).await
+        }
         "--version" | "version" => Ok(json!({"version": env!("CARGO_PKG_VERSION")})),
         "login" => auth::login(rest).await,
         "logout" => auth::logout(rest).await,
         "status" => auth::status(rest).await,
         "whoami" => auth::whoami(rest).await,
-        "profile" => auth::profile(rest).await,
         "problems" => problems::dispatch(rest).await,
         "stats" => reports::stats(rest).await,
         "leaderboards" => reports::leaderboards(rest).await,
