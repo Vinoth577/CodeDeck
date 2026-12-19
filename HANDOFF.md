@@ -102,7 +102,7 @@ Updated: 2026-12-19.
 
 ## Next action
 
-Phase 2/3 refactor (see `DECISIONS.md` C24) progress:
+Phase 2/3 refactor (see `DECISIONS.md` C24) progress (done/safe):
 - Phase 1 safe deletions (`d271f45`).
 - Shared atomic writes via `codedeck-fs` (`eb46951`).
 - `expand_home`/time unified (`2f4e82b`, `b8068b1`).
@@ -110,19 +110,20 @@ Phase 2/3 refactor (see `DECISIONS.md` C24) progress:
 - CLI target parsing unified (`fad3620`), `set_field` unified (`55a1459`).
 - Session probe merged (`ae6872b`), solved/board selectors typed (`dbd5830`).
 - Language matcher shared (`71670ed`).
-- Mock-transport tests started (`crates/site/tests/live_flows.rs`, loopback
-  leaderboard/medals read+pagination, solved GET+POST, problem-list nav chain
-  + pagination POST, score-analysis GET).
-- `SiteClient` uses shared `codedeck_http::RequestQueue` pacing; mock clients
-  use an immediate queue. `codedeck_http::HttpClient` gained no-redirect POST /
-  response URL / immediate queue for future collapse (H1 still partial).
+- Mock-transport tests (`crates/site/tests/live_flows.rs`): leaderboard/medals
+  read+pagination, solved GET+POST, problem-list nav chain + pagination POST,
+  score-analysis GET.
+- H1 partial: `SiteClient::get_text/post_text` delegate to
+  `codedeck_http::HttpClient` (shared queue/retry/coalescing) with cookie-header
+  capture; raw reqwest get/post_form remain for session/login raw-response flows.
+- H4 done: problem paging is a single-walk `ProblemPages` iterator.
+- H2 intentionally not forced: `site::credentials` keeps skillrack-cli-compatible
+  format (C23); `runtime::CredentialStore` is a different secret-store abstraction.
 
-Next: extend mock coverage (paging/solver/stats/medals pagination POSTs),
-then unify credential stores behind `runtime::CredentialStore`, collapse
-`SiteClient` onto `codedeck_http` client+queue, add a single problem-page
-walk iterator, and split oversized files/functions. Finally build the Python
-frontend package that invokes `codedeck-skillrack`. Keep uncommitted M10 Home
-UI / UI specs untouched.
+Remaining (safe follow-ups): more solver/stats POST mock coverage, M12 JSF id
+constant sweep, oversized file/function splits (crawl/solver/stats/client), and
+then the Python frontend package that invokes `codedeck-skillrack`. Keep
+uncommitted M10 Home UI / UI specs / `rough_drafts_ui/` untouched.
 
 ## Sources of truth
 
