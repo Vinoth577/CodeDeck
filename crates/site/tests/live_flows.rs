@@ -1,8 +1,8 @@
 mod fixtures;
 
 use codedeck_site::{
-    BoardKind, RunSpec, SiteClient, SolvedKind, fetch_board, fetch_code_reports, fetch_medals,
-    fetch_score_analysis, fetch_solved, parse_editor, run_solution, save_solution,
+    BoardKind, ErrorCode, RunSpec, SiteClient, SolvedKind, fetch_board, fetch_code_reports,
+    fetch_medals, fetch_score_analysis, fetch_solved, parse_editor, run_solution, save_solution,
 };
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpListener;
@@ -68,6 +68,67 @@ fn content_length(req: &[u8]) -> Option<usize> {
         }
     }
     None
+}
+
+#[tokio::test]
+async fn get_text_rejects_expired_view_over_mock_http() {
+    let server = mock(vec![(
+        "GET".to_owned(),
+        "/viewexpire.xhtml".to_owned(),
+        "<html><body>view expired</body></html>".to_owned(),
+    )])
+    .await;
+    let client = SiteClient::new(Some(&server.base)).expect("client");
+    let error = client
+        .get_text("/viewexpire.xhtml", "problem page", ErrorCode::Problems)
+        .await
+        .expect_err("expired view must fail");
+    assert_eq!(error.code, ErrorCode::Problems);
+    assert!(error.message.contains("expired the view"));
+    server.handle.await.expect("server");
+}
+
+#[tokio::test]
+async fn get_text_rejects_expired_session_over_mock_http() {
+    let server = mock(vec![(
+        "GET".to_owned(),
+        "/faces/candidate/codeprogram.xhtml".to_owned(),
+        "<form><input type=\"password\" name=\"j_password\"></form>".to_owned(),
+    )])
+    .await;
+    let client = SiteClient::new(Some(&server.base)).expect("client");
+    let error = client
+        .get_text(
+            "/faces/candidate/codeprogram.xhtml",
+            "problem page",
+            ErrorCode::Problems,
+        )
+        .await
+        .expect_err("expired session must fail");
+    assert_eq!(error.code, ErrorCode::Auth);
+    assert!(error.message.contains("session expired"));
+    server.handle.await.expect("server");
+}
+
+#[tokio::test]
+async fn get_text_accepts_logged_in_page_over_mock_http() {
+    let server = mock(vec![(
+        "GET".to_owned(),
+        "/faces/candidate/codeprogram.xhtml".to_owned(),
+        "<html><body>Logout</body></html>".to_owned(),
+    )])
+    .await;
+    let client = SiteClient::new(Some(&server.base)).expect("client");
+    let text = client
+        .get_text(
+            "/faces/candidate/codeprogram.xhtml",
+            "problem page",
+            ErrorCode::Problems,
+        )
+        .await
+        .expect("logged-in page");
+    assert!(text.contains("Logout"));
+    server.handle.await.expect("server");
 }
 
 #[tokio::test]
