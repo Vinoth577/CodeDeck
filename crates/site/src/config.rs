@@ -1,7 +1,5 @@
 use std::fs;
-use std::io::Write;
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicU64, Ordering};
 
 use serde_json::{Map, Value};
 
@@ -9,8 +7,6 @@ use crate::{SiteError, SiteResult};
 
 pub const APP_DIR_NAME: &str = "skillrack";
 const MAX_JSON_BYTES: u64 = 8 * 1024 * 1024;
-
-static NEXT_TEMP: AtomicU64 = AtomicU64::new(1);
 
 /// Platform-specific SkillRack config root, honoring `SKILLRACK_CONFIG_DIR`.
 #[must_use]
@@ -76,63 +72,10 @@ pub fn read_json_object(path: &Path) -> Map<String, Value> {
 
 /// Atomically writes a JSON value with owner-only permissions on Unix.
 pub fn write_json_private(path: &Path, value: &Value) -> SiteResult<()> {
-    let parent = path
-        .parent()
-        .ok_or_else(|| SiteError::io("target path has no parent directory"))?;
-    fs::create_dir_all(parent)
-        .map_err(|error| SiteError::io(format!("cannot create {}: {error}", parent.display())))?;
-    restrict_dir(parent);
-    let sequence = NEXT_TEMP.fetch_add(1, Ordering::Relaxed);
-    let temp = parent.join(format!(".tmp-{}-{sequence}.json", std::process::id()));
     let text = serde_json::to_vec_pretty(value)
         .map_err(|error| SiteError::io(format!("cannot encode JSON: {error}")))?;
-    let outcome = write_private_file(&temp, &text).and_then(|()| {
-        fs::rename(&temp, path)
-            .map_err(|error| SiteError::io(format!("cannot replace {}: {error}", path.display())))
-    });
-    if outcome.is_err() {
-        let _ = fs::remove_file(&temp);
-    }
-    outcome
-}
-
-fn write_private_file(path: &Path, bytes: &[u8]) -> SiteResult<()> {
-    let mut options = fs::OpenOptions::new();
-    options.write(true).create(true).truncate(true);
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::OpenOptionsExt;
-        options.mode(0o600);
-    }
-    let mut file = options
-        .open(path)
-        .map_err(|error| SiteError::io(format!("cannot write {}: {error}", path.display())))?;
-    file.write_all(bytes)
-        .map_err(|error| SiteError::io(format!("cannot write {}: {error}", path.display())))?;
-    file.sync_all()
-        .map_err(|error| SiteError::io(format!("cannot flush {}: {error}", path.display())))?;
-    restrict_file(path);
-    Ok(())
-}
-
-fn restrict_dir(path: &Path) {
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::PermissionsExt;
-        let _ = fs::set_permissions(path, fs::Permissions::from_mode(0o700));
-    }
-    #[cfg(not(unix))]
-    let _ = path;
-}
-
-fn restrict_file(path: &Path) {
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::PermissionsExt;
-        let _ = fs::set_permissions(path, fs::Permissions::from_mode(0o600));
-    }
-    #[cfg(not(unix))]
-    let _ = path;
+    codedeck_fs::write_private_atomic(path, &text)
+        .map_err(|error| SiteError::io(format!("cannot write {}: {error}", path.display())))
 }
 
 /// Removes a file if present; returns whether it existed.

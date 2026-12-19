@@ -1,7 +1,5 @@
-use std::fs::{self, OpenOptions};
-use std::io::Write;
-use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::fs;
+use std::path::PathBuf;
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::{SystemTime, UNIX_EPOCH};
 
@@ -9,8 +7,6 @@ use codedeck_core::{
     Attempt, Corpus, CorpusId, Draft, LocalDate, NewAttempt, Page, SearchRequest, SiteStatus,
     StateError, StateMutation, StateRepository, UserState,
 };
-
-static NEXT_TEMP_ID: AtomicU64 = AtomicU64::new(1);
 
 struct StoreInner {
     path: PathBuf,
@@ -181,32 +177,8 @@ impl JsonStateStore {
         state.validate()?;
         let bytes = serde_json::to_vec_pretty(state)
             .map_err(|error| StateError::Encoding(error.to_string()))?;
-        let parent = self
-            .inner
-            .path
-            .parent()
-            .filter(|path| !path.as_os_str().is_empty());
-        if let Some(parent) = parent {
-            fs::create_dir_all(parent).map_err(|error| StateError::Storage(error.to_string()))?;
-        }
-        let file_name = self
-            .inner
-            .path
-            .file_name()
-            .ok_or_else(|| StateError::Storage("state path has no file name".to_owned()))?
-            .to_string_lossy();
-        let parent = parent.unwrap_or_else(|| Path::new("."));
-        let temporary_path = parent.join(format!(
-            ".{file_name}.{}.{}.tmp",
-            std::process::id(),
-            NEXT_TEMP_ID.fetch_add(1, Ordering::Relaxed)
-        ));
-        let write_result = write_new_file(&temporary_path, &bytes)
-            .and_then(|()| fs::rename(&temporary_path, &self.inner.path));
-        if write_result.is_err() {
-            let _ = fs::remove_file(&temporary_path);
-        }
-        write_result.map_err(|error| StateError::Storage(error.to_string()))
+        codedeck_fs::write_private_atomic(&self.inner.path, &bytes)
+            .map_err(|error| StateError::Storage(error.to_string()))
     }
 }
 
@@ -291,17 +263,13 @@ fn now_ms() -> Result<u64, StateError> {
         .map_err(|_| StateError::Storage("system timestamp exceeds u64 milliseconds".to_owned()))
 }
 
-fn write_new_file(path: &Path, bytes: &[u8]) -> Result<(), std::io::Error> {
-    let mut file = OpenOptions::new().write(true).create_new(true).open(path)?;
-    file.write_all(bytes)?;
-    file.sync_all()?;
-    Ok(())
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
     use codedeck_core::{Appearance, SearchFacets, SiteStateFilter};
+    use std::sync::atomic::{AtomicU64, Ordering};
+
+    static NEXT_TEMP_ID: AtomicU64 = AtomicU64::new(1);
 
     fn temporary_file() -> PathBuf {
         std::env::temp_dir().join(format!(

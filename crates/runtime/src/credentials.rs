@@ -2,13 +2,9 @@
 use std::collections::BTreeSet;
 use std::fmt::{Debug, Formatter};
 #[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
-use std::fs::{self, OpenOptions};
-#[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
-use std::io::Write;
+use std::fs;
 #[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
 use std::path::{Path, PathBuf};
-#[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
-use std::sync::atomic::{AtomicU64, Ordering};
 #[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
 use std::sync::{Arc, Mutex};
 
@@ -16,7 +12,6 @@ use serde::{Deserialize, Serialize};
 use zeroize::Zeroizing;
 
 #[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
-static NEXT_TEMP_ID: AtomicU64 = AtomicU64::new(1);
 const CREDENTIAL_SCHEMA_VERSION: u32 = 1;
 const MAX_SECRET_BYTES: usize = 512 * 1024;
 
@@ -297,31 +292,7 @@ fn validate_document(document: &CredentialDocument) -> Result<(), CredentialErro
 
 #[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
 fn write_document(path: &Path, bytes: &[u8]) -> Result<(), CredentialError> {
-    if let Some(parent) = path
-        .parent()
-        .filter(|parent| !parent.as_os_str().is_empty())
-    {
-        fs::create_dir_all(parent).map_err(|_| CredentialError::Storage)?;
-    }
-    let parent = path
-        .parent()
-        .filter(|parent| !parent.as_os_str().is_empty())
-        .unwrap_or_else(|| Path::new("."));
-    let file_name = path
-        .file_name()
-        .ok_or(CredentialError::Storage)?
-        .to_string_lossy();
-    let temp_path = parent.join(format!(
-        ".{file_name}.{}.{}.tmp",
-        std::process::id(),
-        NEXT_TEMP_ID.fetch_add(1, Ordering::Relaxed)
-    ));
-    let write_result =
-        write_private_file(&temp_path, bytes).and_then(|()| fs::rename(&temp_path, path));
-    if write_result.is_err() {
-        let _ = fs::remove_file(temp_path);
-    }
-    write_result.map_err(|_| CredentialError::Storage)
+    codedeck_fs::write_private_atomic(path, bytes).map_err(|_| CredentialError::Storage)
 }
 
 #[cfg(all(unix, any(target_os = "linux", target_os = "macos")))]
@@ -339,31 +310,15 @@ fn ensure_private_permissions(_: &std::fs::Metadata) -> Result<(), CredentialErr
     Ok(())
 }
 
-#[cfg(all(unix, any(target_os = "linux", target_os = "macos")))]
-fn write_private_file(path: &Path, bytes: &[u8]) -> Result<(), std::io::Error> {
-    use std::os::unix::fs::OpenOptionsExt;
-    let mut file = OpenOptions::new()
-        .write(true)
-        .create_new(true)
-        .mode(0o600)
-        .open(path)?;
-    file.write_all(bytes)?;
-    file.sync_all()
-}
-
-#[cfg(target_os = "windows")]
-fn write_private_file(path: &Path, bytes: &[u8]) -> Result<(), std::io::Error> {
-    let mut file = OpenOptions::new().write(true).create_new(true).open(path)?;
-    file.write_all(bytes)?;
-    file.sync_all()
-}
-
 #[cfg(all(
     test,
     any(target_os = "linux", target_os = "macos", target_os = "windows")
 ))]
 mod tests {
     use super::*;
+    use std::sync::atomic::{AtomicU64, Ordering};
+
+    static NEXT_TEMP_ID: AtomicU64 = AtomicU64::new(1);
 
     fn temp_path() -> PathBuf {
         std::env::temp_dir().join(format!(

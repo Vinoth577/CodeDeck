@@ -19,6 +19,7 @@ path = "src/bin/codedeck-skillrack.rs"
 [dependencies]
 base64.workspace = true
 codedeck-captcha = { path = "../captcha" }
+codedeck-fs = { path = "../fs" }
 codedeck-http = { path = "../http" }
 codedeck-parsers = { path = "../parsers" }
 regex.workspace = true

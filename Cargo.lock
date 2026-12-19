@@ -373,6 +373,10 @@ name = "codedeck-crawl"
 version = "0.1.0"
 
 [[package]]
+name = "codedeck-fs"
+version = "0.1.0"
+
+[[package]]
 name = "codedeck-http"
 version = "0.1.0"
 dependencies = [
@@ -400,6 +404,7 @@ version = "0.1.0"
 dependencies = [
  "codedeck-captcha",
  "codedeck-core",
+ "codedeck-fs",
  "codedeck-http",
  "flate2",
  "flutter_rust_bridge",
@@ -420,6 +425,7 @@ version = "0.1.0"
 dependencies = [
  "base64 0.22.1",
  "codedeck-captcha",
+ "codedeck-fs",
  "codedeck-http",
  "codedeck-parsers",
  "codedeck-site",

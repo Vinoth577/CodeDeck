@@ -8,6 +8,7 @@ publish.workspace = true
 [dependencies]
 codedeck-core = { path = "../core" }
 codedeck-captcha = { path = "../captcha" }
+codedeck-fs = { path = "../fs" }
 codedeck-http = { path = "../http" }
 flutter_rust_bridge.workspace = true
 flate2.workspace = true

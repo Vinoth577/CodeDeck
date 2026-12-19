@@ -2,6 +2,7 @@
 resolver = "3"
 members = [
     "crates/core",
+    "crates/fs",
     "crates/http",
     "crates/parsers",
     "crates/captcha",

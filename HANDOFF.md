@@ -70,11 +70,15 @@ Updated: 2026-12-19.
 
 ## Next action
 
-Phase 2 of the post-audit refactor (see `DECISIONS.md` C24): deduplicate
-shared atomic JSON writes, `expand_home`/`home_dir`, time formatting,
-level path mapping, CLI target parsing, and `set_field`; unify credential
-stores behind `runtime::CredentialStore`; collapse `SiteClient` onto the
-`codedeck_http` client+queue; add a single problem-page walk iterator.
+Phase 2 of the post-audit refactor (see `DECISIONS.md` C24), first step
+done: a new `codedeck-fs` crate (`crates/fs`, `write_private_atomic`)
+now owns the atomic private JSON/credential/state writes, replacing the
+duplicated implementations in `crates/site/src/config.rs`,
+`crates/runtime/src/credentials.rs`, and `crates/runtime/src/state_store.rs`.
+Remaining Phase 2: `expand_home`/`home_dir`, time formatting, level
+path mapping, CLI target parsing, `set_field`, credential stores behind
+`runtime::CredentialStore`, collapse `SiteClient` onto the
+`codedeck_http` client+queue, and a single problem-page walk iterator.
 Then Phase 3: mock-transport tests first, structural re-architecture of
 the still-oversized files/functions, and finally the Python frontend
 package that invokes the `codedeck-skillrack` binary and owns
