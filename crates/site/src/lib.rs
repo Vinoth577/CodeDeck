@@ -29,6 +29,7 @@ pub use credentials::{
 pub use leaderboards::{
     BoardKind, BoardResult, LeaderEntry, fetch_board, note_from_html, parse_rows,
 };
+
 pub use medals::{
     BranchMedal, MedalCounts, MedalsResult, StudentMedal, TeamMedal, fetch_medals,
     find_filter_field, parse_student_rows, parse_summary, row_count_of, rows_per_page_of,
@@ -39,6 +40,7 @@ pub use problems::parse::{
 };
 #[cfg(any(test, feature = "testing"))]
 pub use problems::solved::parse_solved;
+pub use problems::{SolvedKind, fetch_solved};
 pub use profile::{
     Certificate, ProfileInfo, ResumeInfo, fetch_resume, load_profile, parse_profile, parse_resume,
     unlock_profile,

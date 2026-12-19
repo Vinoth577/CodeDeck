@@ -1,6 +1,6 @@
 mod fixtures;
 
-use codedeck_site::{BoardKind, SiteClient, fetch_board, fetch_medals};
+use codedeck_site::{BoardKind, SiteClient, SolvedKind, fetch_board, fetch_medals, fetch_solved};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpListener;
 
@@ -102,5 +102,31 @@ async fn fetch_medals_summary_over_mock_http() {
     assert_eq!(medals.own.silver, 2);
     assert_eq!(medals.own.bronze, 95);
     assert!(medals.students.is_empty());
+    server.handle.await.expect("server");
+}
+
+#[tokio::test]
+async fn fetch_solved_posts_over_mock_http() {
+    let server = mock(vec![
+        (
+            "GET".to_owned(),
+            "/faces/candidate/viewsolved.xhtml".to_owned(),
+            fixtures::SOLVED_PAGE_HTML.to_owned(),
+        ),
+        (
+            "POST".to_owned(),
+            "/faces/candidate/viewsolved.xhtml".to_owned(),
+            fixtures::SOLVED_TRACKS_HTML.to_owned(),
+        ),
+    ])
+    .await;
+    let client = SiteClient::new(Some(&server.base)).expect("client");
+    let solved = fetch_solved(&client, SolvedKind::Tracks)
+        .await
+        .expect("solved");
+    assert_eq!(solved.kind, "tracks");
+    assert_eq!(solved.total, Some(121));
+    assert_eq!(solved.rows.len(), 2);
+    assert_eq!(solved.rows[0].title, "Backtracking SET - 001");
     server.handle.await.expect("server");
 }
