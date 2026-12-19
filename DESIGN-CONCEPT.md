@@ -99,14 +99,33 @@ earlier Linux Practice screen was removed with the UI for a fresh start
 unimplemented native bridge loaders on Windows, macOS, Android, and iOS must be
 presented clearly.
 
+## Home composition
+
+The user's rough Home draft is the approved composition reference; apply this
+visual system to it rather than copying its rough spacing or typography.
+`DECISIONS.md` C22 owns the exact Home layout and responsive behavior. Keep the
+calendar and Today's Challenge together in one card, calendar first and the
+challenge below a clear divider. The streak area shows the seven-day activity
+row; before the first attempt, use the empty-state message, then replace it
+with the ember and active-day count once activity exists. Stats use three
+aligned measures (solved, attempted, accuracy) and must use supported data
+only. Continue Practice has a useful first-run empty state.
+
+The Home header contains the app name and compact search. Do not add a “Home /
+Today” heading. Use a foldable desktop navigation rail with profile controls
+at its bottom; at narrow/mobile widths use icon-only bottom navigation. The
+first UI slice implements the shell and Home only. These are layout rules;
+the Zinc Mono Ledger tokens, typography, borders, and shared background above
+remain the visual rules.
+
 ## Source of truth and implementation check
 
 - Visual direction and tokens: this file and `DECISIONS.md` C19.
 - Approved composition: the linked Figma Practice frame above.
 - Implementation status: the fresh `ui/` Flutter app currently holds the design
   tokens, theme, and the app-wide background layer only; screens are not
-  implemented yet.
-- When the fresh UI exists, verify it uses these tokens and compare the rendered
-  Practice screen with the Figma frame. Bridge integration alone does not mean
-  the design is implemented. Record visual review as pending when a reliable
-  rendered capture is unavailable.
+  implemented yet. The next UI slice is the shell and Home, per C22.
+- Verify the rendered Practice screen against the Figma frame when Practice is
+  implemented, and review Home against C22 and this system. Bridge integration
+  alone does not mean the design is implemented. Record visual review as
+  pending when a reliable rendered capture is unavailable.

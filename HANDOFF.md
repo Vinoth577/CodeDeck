@@ -44,10 +44,12 @@ Updated: 2026-12-19.
 
 ## Next action
 
-Build the persistent app shell on `CodeDeckBackground` (sidebar/top bar/footer
-from the approved Practice frame, responsive to touch), then the Practice
-screen, per `FUNCTIONAL-BRIEF.md` and `DECISIONS.md` C19–C21. Do not perform
-live site access or real submissions without operation-specific approval.
+Build the persistent app shell and Home screen only, following the composition
+and responsive behavior in `DECISIONS.md` C22 and the visual system in
+`DESIGN-CONCEPT.md`. Keep the seven-day calendar and Today's Challenge in one
+card; date-specific challenges remain unavailable until implemented. Do not
+implement other pages in this slice or perform live site access or real
+submissions without operation-specific approval.
 
 ## Sources of truth
 

@@ -20,10 +20,10 @@ design contract.
 
 ## Design direction
 
-The only approved direction is **Zinc Mono Ledger**. Its dark Practice frame is
-the composition reference; the app opens to Practice. See
-[`DESIGN-CONCEPT.md`](DESIGN-CONCEPT.md) and decision C19. No other visual
-concept is an implementation target.
+The only approved visual direction is **Zinc Mono Ledger**. The dark Practice
+frame is its approved Figma reference. Home composition follows the user's
+rough draft as captured in decision C22. See [`DESIGN-CONCEPT.md`](DESIGN-CONCEPT.md)
+and `DECISIONS.md`; no other visual concept is an implementation target.
 
 ## Repository layout
 
@@ -35,8 +35,9 @@ tests/golden/                                     Parity fixtures
 tools/                                            Validation and CI scripts
 ```
 
-The previous Flutter `ui/` app was removed for a fresh UI start
-(`DECISIONS.md` C21); recreate the UI under `ui/` from the contracts above.
+The fresh Flutter `ui/` foundation is under `ui/`; it currently contains the
+design system and shared background. The next slice is the app shell and Home
+only, per `DECISIONS.md` C22.
 
 ## Local checks
 
@@ -50,6 +51,6 @@ tools/ci.sh ffig
 tools/ci.sh ffig-freshness
 ```
 
-The generated Rust bridge in `ffig/` remains checked in and analyzed. No
-Flutter UI is currently present. Live account actions stay gated until their
-operation-specific implementation and approval exist.
+The generated Rust bridge in `ffig/` remains checked in and analyzed. Live
+account actions stay gated until their operation-specific implementation and
+approval exist.

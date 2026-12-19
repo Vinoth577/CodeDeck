@@ -205,6 +205,15 @@ problems from weak categories (derived from attempts). States: brand-new user
 challenge today, streak 0 (encouraging, no shame copy), offline (local
 sections still render; live actions disabled with reason).
 
+The user-approved Home composition and responsive shell are defined by
+`DECISIONS.md` C22 and styled by `DESIGN-CONCEPT.md`. Keep the seven-day
+calendar above Today's Challenge in the same clearly divided card. Selecting a
+date opens that date's challenge when available. Until challenge data and
+date-specific navigation are implemented, show an honest unavailable/empty
+state; do not invent challenges or account data. The page has no “Home / Today”
+title. In the first UI slice, Home and the app shell are in scope; other pages
+are not.
+
 ### 6.3 Practice (browse/search)
 The problem list. Local fuzzy search (offline-first), facet filters (§4),
 sort, paginated results. Each row: title, user status (word, §3.3), level,
