@@ -336,12 +336,7 @@ pub async fn save_solution(
     Ok(result_text(&updates))
 }
 
-/// Resolves a language hint (value or label prefix) to an editor option value.
-#[must_use]
-pub fn resolve_language(editor: &Editor, lang: Option<&str>) -> Option<String> {
-    let Some(lang) = lang else {
-        return editor.selected_language.clone();
-    };
+fn match_language_value(editor: &Editor, lang: &str) -> Option<String> {
     for option in &editor.languages {
         if lang == option.value || lang.eq_ignore_ascii_case(&option.label) {
             return Some(option.value.clone());
@@ -353,7 +348,16 @@ pub fn resolve_language(editor: &Editor, lang: Option<&str>) -> Option<String> {
             return Some(option.value.clone());
         }
     }
-    Some(lang.to_owned())
+    None
+}
+
+/// Resolves a language hint (value or label prefix) to an editor option value.
+#[must_use]
+pub fn resolve_language(editor: &Editor, lang: Option<&str>) -> Option<String> {
+    let Some(lang) = lang else {
+        return editor.selected_language.clone();
+    };
+    Some(match_language_value(editor, lang).unwrap_or_else(|| lang.to_owned()))
 }
 
 /// Filters the editor's View Solution code by a language hint.
@@ -362,22 +366,13 @@ pub fn solutions_for(editor: &Editor, lang: Option<&str>) -> BTreeMap<String, St
     let Some(lang) = lang else {
         return editor.solutions.clone();
     };
-    let mut value = lang.to_owned();
-    for option in &editor.languages {
-        let lower_lang = lang.to_ascii_lowercase();
-        let lower_label = option.label.to_ascii_lowercase();
-        if lang == option.value || lower_lang == lower_label || lower_label.starts_with(&lower_lang)
-        {
-            value = option.value.clone();
-            break;
-        }
-    }
-    let label = editor
+    let value = match_language_value(editor, lang).unwrap_or_else(|| lang.to_owned());
+    let wanted_source = editor
         .languages
         .iter()
         .find(|option| option.value == value)
-        .map(|option| option.label.clone());
-    let wanted_source = label.unwrap_or_else(|| lang.to_owned());
+        .map(|option| option.label.clone())
+        .unwrap_or_else(|| lang.to_owned());
     let wanted = wanted_source
         .split_whitespace()
         .next()
