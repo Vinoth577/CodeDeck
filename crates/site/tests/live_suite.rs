@@ -1,0 +1,176 @@
+//! Opt-in live suite against real SkillRack accounts.
+//!
+//! These tests are `#[ignore]`d so the default `cargo test` stays offline and
+//! CI never logs in. Run them explicitly:
+//!
+//! ```sh
+//! CODDECK_LIVE_ACCOUNTS_FILE=~/Projects/skillrack-automations/data/verified/verified.json \
+//! CODDECK_LIVE_ACCOUNT_COUNT=3 \
+//!   cargo test -p codedeck-site --test live_suite -- --ignored --test-threads=1
+//! ```
+//!
+//! Credentials are read at runtime from an external JSON file and are never
+//! printed, logged or committed. Every account request goes through the shared
+//! global `RequestQueue` (1 request/second), so "parallel" account tasks
+//! overlap network latency but never exceed the polite site rate.
+//!
+//! Read-only only: login, identity, leaderboard page, solved-tracks page and
+//! medals summary. Nothing is submitted or mutated.
+
+use std::path::PathBuf;
+
+use codedeck_site::{
+    BoardKind, SiteClient, SolvedKind, fetch_board, fetch_medals, fetch_solved, identify,
+    is_authenticated, login,
+};
+use serde::Deserialize;
+use tokio::task::JoinSet;
+
+#[derive(Clone, Deserialize)]
+struct VerifiedAccount {
+    reg: String,
+    phone: String,
+    #[serde(default)]
+    login_id: Option<String>,
+}
+
+impl VerifiedAccount {
+    /// Login id is the stored one, else the college suffix SkillRack uses.
+    fn username(&self) -> String {
+        match self.login_id.as_deref() {
+            Some(id) if !id.trim().is_empty() => id.trim().to_owned(),
+            _ => format!("{}@vec", self.reg.trim()),
+        }
+    }
+
+    /// Password is the phone number digits, without spaces or the +91 prefix.
+    fn password(&self) -> String {
+        let digits: String = self.phone.chars().filter(char::is_ascii_digit).collect();
+        match digits.strip_prefix("91") {
+            Some(rest) if digits.len() > 10 => rest.to_owned(),
+            _ => digits,
+        }
+    }
+
+    /// Non-secret label for messages: enough to find the account, not enough to use it.
+    fn label(&self) -> String {
+        let prefix: String = self.reg.chars().take(3).collect();
+        format!("{prefix}***")
+    }
+}
+
+fn accounts_file() -> Option<PathBuf> {
+    std::env::var_os("CODDECK_LIVE_ACCOUNTS_FILE").map(PathBuf::from)
+}
+
+fn account_count(total: usize) -> usize {
+    let Ok(raw) = std::env::var("CODDECK_LIVE_ACCOUNT_COUNT") else {
+        return 3.min(total);
+    };
+    if raw.trim().eq_ignore_ascii_case("all") {
+        return total;
+    }
+    raw.trim()
+        .parse::<usize>()
+        .map(|count| count.min(total))
+        .unwrap_or(3)
+}
+
+/// Loads and samples the verified accounts; returns `None` when not configured.
+fn load_accounts() -> Option<Vec<VerifiedAccount>> {
+    let path = accounts_file()?;
+    let text = std::fs::read_to_string(&path)
+        .unwrap_or_else(|error| panic!("cannot read accounts file {}: {error}", path.display()));
+    let mut accounts: Vec<VerifiedAccount> = serde_json::from_str(&text)
+        .unwrap_or_else(|error| panic!("accounts file is not the expected JSON: {error}"));
+    accounts.retain(|account| !account.reg.trim().is_empty() && !account.password().is_empty());
+    let count = account_count(accounts.len());
+    accounts.truncate(count);
+    Some(accounts)
+}
+
+/// One account: login (never retried on rejection) then read-only probes.
+async fn exercise_account(account: VerifiedAccount) -> Result<(), String> {
+    let client = SiteClient::new(None).map_err(|error| format!("client: {}", error.message))?;
+    login(&client, &account.username(), &account.password())
+        .await
+        .map_err(|error| format!("login: {}", error.message))?;
+    if !is_authenticated(&client).await {
+        return Err("login accepted but session is not authenticated".to_owned());
+    }
+    let identity = identify(&client)
+        .await
+        .ok_or_else(|| "identity missing from authenticated page".to_owned())?;
+    if !identity.username.eq_ignore_ascii_case(account.reg.trim()) {
+        return Err(format!(
+            "identity mismatch: page user does not match account {}",
+            account.label()
+        ));
+    }
+    fetch_board(&client, BoardKind::Code, Some(0), 20)
+        .await
+        .map_err(|error| format!("leaderboard: {}", error.message))?;
+    fetch_solved(&client, SolvedKind::Tracks)
+        .await
+        .map_err(|error| format!("solved: {}", error.message))?;
+    fetch_medals(&client, None, false, None, 50)
+        .await
+        .map_err(|error| format!("medals: {}", error.message))?;
+    Ok(())
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+#[ignore = "live SkillRack suite; set CODDECK_LIVE_ACCOUNTS_FILE and pass --ignored"]
+async fn live_account_suite_parallel() {
+    let Some(accounts) = load_accounts() else {
+        eprintln!("CODDECK_LIVE_ACCOUNTS_FILE not set; skipping live suite");
+        return;
+    };
+    assert!(!accounts.is_empty(), "no usable accounts in the file");
+
+    let mut tasks = JoinSet::new();
+    for account in accounts {
+        let label = account.label();
+        tasks.spawn(async move { (label, exercise_account(account).await) });
+    }
+
+    let mut failures = Vec::new();
+    let mut passed = 0usize;
+    while let Some(joined) = tasks.join_next().await {
+        match joined {
+            Ok((label, Ok(()))) => {
+                passed += 1;
+                eprintln!("account {label}: ok");
+            }
+            Ok((label, Err(message))) => failures.push(format!("account {label}: {message}")),
+            Err(error) => failures.push(format!("account task panicked: {error}")),
+        }
+    }
+    assert!(
+        failures.is_empty(),
+        "{passed} accounts passed, {} failed:\n{}",
+        failures.len(),
+        failures.join("\n")
+    );
+    eprintln!("live suite: all {passed} accounts passed");
+}
+
+/// Guards the credential helpers without touching the network or the file.
+#[test]
+fn password_normalisation_strips_country_code_and_spaces() {
+    let account = VerifiedAccount {
+        reg: "113224041083".to_owned(),
+        phone: "+91 63744 20636".to_owned(),
+        login_id: None,
+    };
+    assert_eq!(account.username(), "113224041083@vec");
+    assert_eq!(account.password(), "6374420636");
+    assert_eq!(account.label(), "113***");
+    let ten_digits = VerifiedAccount {
+        reg: "25vec061".to_owned(),
+        phone: "98765 43210".to_owned(),
+        login_id: Some("25vec061@vec".to_owned()),
+    };
+    assert_eq!(ten_digits.password(), "9876543210");
+    assert_eq!(ten_digits.username(), "25vec061@vec");
+}
