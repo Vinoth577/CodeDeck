@@ -20,8 +20,8 @@
 use std::path::PathBuf;
 
 use codedeck_site::{
-    BoardKind, SiteClient, SolvedKind, fetch_board, fetch_medals, fetch_solved, identify,
-    is_authenticated, login,
+    BoardKind, SiteClient, SolvedKind, fetch_board, fetch_mcq_list, fetch_medals,
+    fetch_score_analysis, fetch_solved, identify, is_authenticated, login,
 };
 use serde::Deserialize;
 use tokio::task::JoinSet;
@@ -54,8 +54,17 @@ impl VerifiedAccount {
 
     /// Non-secret label for messages: enough to find the account, not enough to use it.
     fn label(&self) -> String {
-        let prefix: String = self.reg.chars().take(3).collect();
-        format!("{prefix}***")
+        let reg = self.reg.trim();
+        let prefix: String = reg.chars().take(3).collect();
+        let suffix: String = reg
+            .chars()
+            .rev()
+            .take(3)
+            .collect::<Vec<_>>()
+            .into_iter()
+            .rev()
+            .collect();
+        format!("{prefix}***{suffix}")
     }
 }
 
@@ -116,6 +125,12 @@ async fn exercise_account(account: VerifiedAccount) -> Result<(), String> {
     fetch_medals(&client, None, false, None, 50)
         .await
         .map_err(|error| format!("medals: {}", error.message))?;
+    fetch_mcq_list(&client)
+        .await
+        .map_err(|error| format!("mcq stats: {}", error.message))?;
+    fetch_score_analysis(&client)
+        .await
+        .map_err(|error| format!("score stats: {}", error.message))?;
     Ok(())
 }
 
@@ -165,7 +180,7 @@ fn password_normalisation_strips_country_code_and_spaces() {
     };
     assert_eq!(account.username(), "113224041083@vec");
     assert_eq!(account.password(), "6374420636");
-    assert_eq!(account.label(), "113***");
+    assert_eq!(account.label(), "113***083");
     let ten_digits = VerifiedAccount {
         reg: "25vec061".to_owned(),
         phone: "98765 43210".to_owned(),
