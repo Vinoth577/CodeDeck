@@ -159,10 +159,17 @@ pagination, score analysis, code-report paging, solver run (terminal + poll) and
 save, expired-view and session-expiry detection, MCQ detail and time analysis
 POSTs. Workspace total: 109 tests.
 
-Remaining (safe follow-ups): M12 JSF id constant sweep, oversized file/function
-splits (learn/solver/stats/profile), and then the Python frontend package that
-invokes `codedeck-skillrack`. Keep uncommitted M10 Home UI / UI specs /
-`rough_drafts_ui/` untouched.
+Also done: M12 JSF partial-field constants live in `codedeck_http`
+(`PARTIAL_AJAX/SOURCE/EXECUTE/RENDER/BEHAVIOR_EVENT`, `submit_field`);
+oversized files split for learn, solver run (poll/lang), stats parse
+(score/time) and profile; the Python frontend package is in `frontend/`
+(invokes the CLI, InquirerPy/fuzzy prompts, renders JSON; 9 offline tests via
+`tools/ci.sh python`).
+
+Remaining (optional): solver custom-test toggle mock coverage, M14 medals
+out-of-range page behavior (deliberate change), and any further live-suite
+extension. Keep uncommitted M10 Home UI / UI specs / `rough_drafts_ui/`
+untouched.
 
 ## Sources of truth
 

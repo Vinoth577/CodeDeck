@@ -70,8 +70,9 @@ One map per audience: `AGENTS.md` (agents), `README.md` (humans),
 
 ## Architecture (short)
 
-- Monorepo: `crates/{core,http,parsers,captcha,crawl,runtime}`, future `ui/`
-  (Flutter; removed for fresh start per C21), `ffig/` (generated bindings),
+- Monorepo: `crates/{core,http,parsers,captcha,crawl,runtime,site,fs}`, future
+  `ui/` (Flutter; removed for fresh start per C21), `frontend/` (Python
+  companion for the `codedeck-skillrack` CLI), `ffig/` (generated bindings),
   `tests/golden/`, `tools/` (parity harness).
 - Three planes: **content** (local corpus + HTTPS refresh), **execution** (HTTP
   JSF flow to the site editor), **captcha** (bitmap decoder, path-only across FFI).
