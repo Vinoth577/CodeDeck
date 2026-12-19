@@ -76,6 +76,16 @@ Updated: 2026-12-19.
   `/tmp/opencode/codedeck-preview/stats_mobile.png`. The full preview harness
   still fails on the existing mobile `ContinuePracticeCard` 16px overflow;
   the Stats captures pass individually.
+- Standalone calendar/challenge component slice (2026-12-19): added an
+  importable monthly `CalendarChallengeCard` under
+  `ui/lib/home/calendar_challenge/`; it is not wired into Home. Dates, active
+  count, challenge content, difficulty label, countdown, state, and callbacks
+  are inputs. Empty challenge state has a retry action. `flutter analyze` and
+  `flutter test` pass. Calendar/challenge renders are at
+  `/tmp/opencode/codedeck-preview/calendar_challenge_desktop.png` and
+  `/tmp/opencode/codedeck-preview/calendar_challenge_mobile.png`. The complete
+  preview harness still reports the existing mobile `ContinuePracticeCard`
+  16px overflow on the background previews; the new component previews pass.
 
 ## Next action
 

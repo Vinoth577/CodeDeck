@@ -9,6 +9,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'calendar_challenge_preview.dart';
+
 const _previewStats = StatsSnapshot(
   solved: 24,
   attempted: 38,
@@ -182,6 +184,26 @@ void main() {
       tester,
       name: 'stats_mobile.png',
       size: const Size(390, 600),
+      pixelRatio: 2,
+      directory: directory,
+    );
+  });
+
+  testWidgets('calendar challenge desktop preview', (tester) async {
+    await renderCalendarChallenge(
+      tester,
+      name: 'calendar_challenge_desktop.png',
+      size: const Size(720, 760),
+      pixelRatio: 1,
+      directory: directory,
+    );
+  });
+
+  testWidgets('calendar challenge mobile preview', (tester) async {
+    await renderCalendarChallenge(
+      tester,
+      name: 'calendar_challenge_mobile.png',
+      size: const Size(390, 844),
       pixelRatio: 2,
       directory: directory,
     );
