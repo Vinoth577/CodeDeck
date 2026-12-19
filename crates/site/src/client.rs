@@ -356,11 +356,11 @@ fn check_http_response(
         .text()
         .map_err(|error| SiteError::network(format!("reading response failed: {error}")))?
         .to_owned();
-    validate_response_text(&text, response.url(), what, code)?;
+    validate_response_text(&text)?;
     Ok(text)
 }
 
-fn validate_response_text(text: &str, _url: &Url, _what: &str, _code: ErrorCode) -> SiteResult<()> {
+fn validate_response_text(text: &str) -> SiteResult<()> {
     if text.contains("name=\"j_password\"") && !text.contains("Logout") {
         return Err(SiteError::auth(
             "session expired -- run 'codedeck-skillrack login'",
