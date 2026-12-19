@@ -4,6 +4,7 @@ import '../design/background.dart';
 import '../design/tokens.dart';
 import 'app_shell.dart';
 import 'challenge_calendar_card.dart';
+import 'continue_practice/continue_practice_card.dart';
 import 'home_cards.dart';
 import 'home_header.dart';
 
@@ -116,7 +117,7 @@ class _StackedHome extends StatelessWidget {
         const SizedBox(height: 16),
         const ChallengeCalendarCard(),
         const SizedBox(height: 16),
-        ContinuePracticeCard(onBrowse: onBrowse),
+        ContinuePracticeCard(attempts: const [], onBrowse: onBrowse),
       ],
     );
   }
@@ -138,7 +139,7 @@ class _DesktopHome extends StatelessWidget {
             children: [
               const HomeStatsCard(),
               const SizedBox(height: 16),
-              ContinuePracticeCard(onBrowse: onBrowse),
+              ContinuePracticeCard(attempts: const [], onBrowse: onBrowse),
             ],
           ),
         ),

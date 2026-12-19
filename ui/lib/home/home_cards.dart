@@ -101,49 +101,6 @@ class _MetricTile extends StatelessWidget {
   }
 }
 
-class ContinuePracticeCard extends StatelessWidget {
-  const ContinuePracticeCard({required this.onBrowse, super.key});
-
-  final VoidCallback onBrowse;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.palette;
-    return HomePanel(
-      title: 'CONTINUE PRACTICE',
-      child: SizedBox(
-        height: 166,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(Icons.terminal, color: palette.text3, size: 28),
-            const SizedBox(height: 10),
-            Text(
-              'No recent attempts',
-              style: TextStyle(
-                color: palette.text,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              'Your latest problem will appear here after your first run.',
-              textAlign: TextAlign.center,
-              style: TextStyle(color: palette.text2, fontSize: 13),
-            ),
-            const SizedBox(height: 14),
-            OutlinedButton.icon(
-              onPressed: onBrowse,
-              icon: const Icon(Icons.arrow_forward, size: 16),
-              label: const Text('Browse problems'),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 class HomePanel extends StatelessWidget {
   const HomePanel({required this.title, required this.child, super.key});
 

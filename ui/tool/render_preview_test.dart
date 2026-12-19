@@ -5,6 +5,7 @@ import 'package:codedeck/app.dart';
 import 'package:codedeck/design/theme.dart';
 import 'package:codedeck/home/stats/stats_card.dart';
 import 'package:codedeck/home/streak/streak_card.dart';
+import 'package:codedeck/home/continue_practice/continue_practice_card.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -269,6 +270,26 @@ void main() {
     );
   });
 
+  testWidgets('continue practice desktop preview', (tester) async {
+    await _renderContinuePractice(
+      tester,
+      name: 'continue_practice_desktop.png',
+      size: const Size(720, 320),
+      pixelRatio: 1,
+      directory: directory,
+    );
+  });
+
+  testWidgets('continue practice mobile preview', (tester) async {
+    await _renderContinuePractice(
+      tester,
+      name: 'continue_practice_mobile.png',
+      size: const Size(390, 340),
+      pixelRatio: 2,
+      directory: directory,
+    );
+  });
+
   testWidgets('calendar challenge desktop preview', (tester) async {
     await renderCalendarChallenge(
       tester,
@@ -288,4 +309,68 @@ void main() {
       directory: directory,
     );
   });
+}
+
+Future<void> _renderContinuePractice(
+  WidgetTester tester, {
+  required String name,
+  required Size size,
+  required double pixelRatio,
+  required String directory,
+}) async {
+  await _loadPreviewFonts();
+  tester.view.devicePixelRatio = pixelRatio;
+  tester.view.physicalSize = size * pixelRatio;
+  addTearDown(tester.view.reset);
+  final key = GlobalKey();
+  await tester.pumpWidget(
+    RepaintBoundary(
+      key: key,
+      child: MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: buildCodeDeckTheme(Brightness.dark),
+        home: Scaffold(
+          body: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(16),
+              child: SizedBox(
+                width: size.width - 32,
+                child: ContinuePracticeCard(
+                  attempts: [
+                    ContinuePracticeAttempt(
+                      problemNumber: '042',
+                      title: 'Merge Intervals',
+                      difficulty: 'Medium',
+                      relativeTime: '14m ago',
+                    ),
+                    ContinuePracticeAttempt(
+                      problemNumber: '017',
+                      title: 'Two Sum',
+                      difficulty: 'Easy',
+                      relativeTime: 'Yesterday',
+                    ),
+                  ],
+                  onBrowse: () {},
+                  onResume: (_) {},
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+  await tester.pump();
+  final boundary =
+      key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+  final data = await tester.runAsync<ByteData>(() async {
+    final image = await boundary.toImage(pixelRatio: pixelRatio);
+    final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+    image.dispose();
+    return bytes!;
+  });
+  final file = File('$directory/$name');
+  file.parent.createSync(recursive: true);
+  file.writeAsBytesSync(data!.buffer.asUint8List());
+  stdout.writeln('preview: ${file.path}');
 }
