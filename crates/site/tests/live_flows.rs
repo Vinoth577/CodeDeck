@@ -1,8 +1,8 @@
 mod fixtures;
 
 use codedeck_site::{
-    BoardKind, SiteClient, SolvedKind, fetch_board, fetch_medals, fetch_score_analysis,
-    fetch_solved,
+    BoardKind, SiteClient, SolvedKind, fetch_board, fetch_code_reports, fetch_medals,
+    fetch_score_analysis, fetch_solved,
 };
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpListener;
@@ -68,6 +68,38 @@ fn content_length(req: &[u8]) -> Option<usize> {
         }
     }
     None
+}
+
+#[tokio::test]
+async fn fetch_code_reports_pages_over_mock_http() {
+    let page2 = "<div>SECOND TEST</div><div>(ScheduleId- 789)(Id-012)</div>\
+<div>2-Jan-2026 08:00</div><div>to</div><div>2-Jan-2026 16:00</div>";
+    let server = mock(vec![
+        (
+            "GET".to_owned(),
+            "/faces/candidate/codereportcenter.xhtml".to_owned(),
+            fixtures::CODE_PAGE_HTML.to_owned(),
+        ),
+        (
+            "POST".to_owned(),
+            "/faces/candidate/codereportcenter.xhtml".to_owned(),
+            partial_table_update("tbl", page2, "VS-CODE-2"),
+        ),
+        (
+            "POST".to_owned(),
+            "/faces/candidate/codereportcenter.xhtml".to_owned(),
+            partial_table_update("tbl", "", "VS-CODE-3"),
+        ),
+    ])
+    .await;
+    let client = SiteClient::new(Some(&server.base)).expect("client");
+    let rows = fetch_code_reports(&client).await.expect("reports");
+    assert_eq!(rows.len(), 2);
+    assert_eq!(rows[0].name, "FAKE CODE TEST");
+    assert_eq!(rows[1].name, "SECOND TEST");
+    assert_eq!(rows[1].schedule_id, "789");
+    assert_eq!(rows[1].test_id, "012");
+    server.handle.await.expect("server");
 }
 
 #[tokio::test]
