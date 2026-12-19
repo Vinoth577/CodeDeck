@@ -24,6 +24,8 @@ Updated: 2026-12-19.
 - No external design assets or UI libraries were needed; Geist and JetBrains
   Mono are already bundled.
 - Repository audit found one active visual brief and no old design exports.
+- The historical UI/UX plan is archived at `docs/design/archive/ui-ux-plan.md`;
+  current product and visual briefs remain authoritative.
 
 ## Why the old screen appeared
 
