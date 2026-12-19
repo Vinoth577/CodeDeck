@@ -2,8 +2,8 @@ mod fixtures;
 
 use codedeck_site::{
     BoardKind, ErrorCode, RunSpec, SiteClient, SolvedKind, fetch_board, fetch_code_reports,
-    fetch_mcq_detail, fetch_medals, fetch_score_analysis, fetch_solved, parse_editor, run_solution,
-    save_solution,
+    fetch_mcq_detail, fetch_medals, fetch_score_analysis, fetch_solved, fetch_time_questions,
+    parse_editor, run_solution, save_solution,
 };
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpListener;
@@ -95,6 +95,30 @@ async fn fetch_mcq_detail_posts_over_mock_http() {
             .any(|line| line.contains("Percentage Score"))
     );
     assert!(!detail.questions.is_empty());
+    server.handle.await.expect("server");
+}
+
+#[tokio::test]
+async fn fetch_time_rows_posts_over_mock_http() {
+    let server = mock(vec![
+        (
+            "GET".to_owned(),
+            "/faces/candidate/timeanalysis.xhtml".to_owned(),
+            fixtures::TIME_HTML.to_owned(),
+        ),
+        (
+            "POST".to_owned(),
+            "/faces/candidate/timeanalysis.xhtml".to_owned(),
+            fixtures::TIME_HTML.to_owned(),
+        ),
+    ])
+    .await;
+    let client = SiteClient::new(Some(&server.base)).expect("client");
+    let rows = fetch_time_questions(&client, "0", "30", "0")
+        .await
+        .expect("time rows");
+    assert_eq!(rows.len(), 1);
+    assert_eq!(rows[0].topic, "Topic A");
     server.handle.await.expect("server");
 }
 
