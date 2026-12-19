@@ -67,6 +67,14 @@ Updated: 2026-12-19.
 - After Home implementation: Dart format completed, `flutter analyze` passed,
   and `flutter build linux --debug` succeeded. Flutter tests were not run in
   this step; the updated screen still needs widget-test and visual review.
+- Stats component slice (2026-12-19): added an importable `StatsCard` under
+  `ui/lib/home/stats/`, with desktop/mobile layouts and nullable metric inputs;
+  it is intentionally not wired into Home. `flutter analyze` and `flutter test`
+  pass. Standalone Stats previews render at
+  `/tmp/opencode/codedeck-preview/stats_desktop.png` and
+  `/tmp/opencode/codedeck-preview/stats_mobile.png`. The full preview harness
+  still fails on the existing mobile `ContinuePracticeCard` 16px overflow;
+  the Stats captures pass individually.
 
 ## Next action
 
