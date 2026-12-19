@@ -11,7 +11,10 @@ use crate::credentials::{get_password, saved_username};
 use crate::{ErrorCode, SiteError, SiteResult};
 
 static IDENTITY_RE: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"([A-Z][A-Z0-9 .&'-]{1,60}?)-(\d{6,})@([A-Za-z]{2,})")
+    // Tolerates an optional "(DD.MM.YYYY)" after the name, case differences and
+    // alphanumeric rolls, so header variants like
+    // "NAME (01.02.2005)-113224041144@vec" still yield name/roll/college.
+    Regex::new(r"(?i)([A-Z][A-Z0-9 .&'-]{1,60}?)(?:\s*\([0-9.]+\))?-([0-9A-Z]{6,})@([A-Z]{2,})")
         .expect("static identity regex is valid")
 });
 
@@ -231,4 +234,26 @@ pub fn storage_snapshot() -> serde_json::Value {
         "credential_store": crate::credentials::backend_name(),
         "password_stored": has_password,
     })
+}
+
+#[cfg(test)]
+mod identity_tests {
+    use super::parse_account;
+
+    #[test]
+    fn parses_classic_header_identity() {
+        let account = parse_account("TEST USER-123456@vec").expect("identity");
+        assert_eq!(account.username, "123456");
+        assert_eq!(account.name.as_deref(), Some("TEST USER"));
+        assert_eq!(account.login_id.as_deref(), Some("123456@vec"));
+    }
+
+    #[test]
+    fn parses_identity_with_date_and_vec_roll() {
+        let account =
+            parse_account("SOME STUDENT NAME (01.02.2005)-25VEC061@VEC").expect("identity");
+        assert_eq!(account.username, "25VEC061");
+        assert_eq!(account.name.as_deref(), Some("SOME STUDENT NAME"));
+        assert_eq!(account.login_id.as_deref(), Some("25VEC061@VEC"));
+    }
 }
