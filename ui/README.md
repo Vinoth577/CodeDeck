@@ -28,3 +28,5 @@ Contracts: `../../FUNCTIONAL-BRIEF.md` (screens/routes),
 `../../DESIGN-CONCEPT.md` (Zinc Mono Ledger tokens, background, typography),
 `../../DECISIONS.md` (C19–C22, M10). Fonts are bundled under `assets/fonts/`
 (Geist, JetBrains Mono, OFL licenses). Bridge wiring remains future work.
+
+Per-screen UX/behavior specs and AI prompt templates: [`specs/README.md`](specs/README.md).
