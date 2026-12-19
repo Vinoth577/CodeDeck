@@ -98,8 +98,18 @@ fn load_accounts() -> Option<Vec<VerifiedAccount>> {
         .unwrap_or_else(|error| panic!("accounts file is not the expected JSON: {error}"));
     accounts.retain(|account| !account.reg.trim().is_empty() && !account.password().is_empty());
     if let Ok(filter) = std::env::var("CODDECK_LIVE_ACCOUNT_FILTER") {
-        let filter = filter.trim().to_owned();
-        accounts.retain(|account| account.reg.contains(&filter));
+        // Comma-separated tokens; each matches the full reg or the masked label.
+        let filters: Vec<String> = filter
+            .split(',')
+            .map(|token| token.trim().to_owned())
+            .filter(|token| !token.is_empty())
+            .collect();
+        accounts.retain(|account| {
+            let label = account.label();
+            filters
+                .iter()
+                .any(|token| account.reg.contains(token) || label.contains(token))
+        });
     }
     let count = account_count(accounts.len());
     accounts.truncate(count);
@@ -130,7 +140,19 @@ async fn exercise_account(account: VerifiedAccount) -> Result<(), String> {
     login(&client, &account.username(), &account.password())
         .await
         .map_err(|error| format!("login: {}", error.message))?;
-    if !is_authenticated(&client).await {
+    // The site occasionally serves a non-authenticated page right after login;
+    // a couple of re-checks distinguish that from a restricted account.
+    let mut authenticated = false;
+    for attempt in 0..3 {
+        if is_authenticated(&client).await {
+            authenticated = true;
+            break;
+        }
+        if attempt < 2 {
+            tokio::time::sleep(std::time::Duration::from_secs(2)).await;
+        }
+    }
+    if !authenticated {
         let detail = session_detail(&client).await;
         return Err(format!(
             "login accepted but session is not authenticated: {detail}"
