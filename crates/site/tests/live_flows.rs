@@ -115,6 +115,42 @@ fn partial_table_update(table_id: &str, rows_html: &str, view_state: &str) -> St
 }
 
 #[tokio::test]
+async fn list_problems_mock_http_walks_nav_chain() {
+    // level 2: GET categories, POST category -> tracks, POST track -> sets, POST set -> list
+    let server = mock(vec![
+        (
+            "GET".to_owned(),
+            "/faces/candidate/codeprogramgroup.xhtml?gt=CODETRACK&lev=2".to_owned(),
+            fixtures::CATEGORIES_HTML.to_owned(),
+        ),
+        (
+            "POST".to_owned(),
+            "/faces/candidate/codeprogramgroup.xhtml".to_owned(),
+            fixtures::TRACKS_HTML.to_owned(),
+        ),
+        (
+            "POST".to_owned(),
+            "/faces/candidate/codeprogramgroup.xhtml".to_owned(),
+            fixtures::SETS_HTML.to_owned(),
+        ),
+        (
+            "POST".to_owned(),
+            "/faces/candidate/codeprogram.xhtml".to_owned(),
+            fixtures::LIST_HTML.to_owned(),
+        ),
+    ])
+    .await;
+    let client = SiteClient::new(Some(&server.base)).expect("client");
+    let problems = codedeck_site::list_problems(&client, 2, 0, 0, 0, None)
+        .await
+        .expect("problems");
+    assert_eq!(problems.len(), 2);
+    assert_eq!(problems[0].title, "Recursive Function - print1ToN");
+    assert_eq!(problems[0].program_id, Some(9862));
+    server.handle.await.expect("server");
+}
+
+#[tokio::test]
 async fn fetch_medals_students_page_posts_over_mock_http() {
     let rows = "<tr data-ri=\"0\"><td>PAGE USER\nCSE\n999</td><td><table class=\"ui-noborder\"><tbody><tr><td>1/10</td><td>2</td><td>3</td><td>4</td><td>5</td></tr></tbody></table></td></tr>";
     let server = mock(vec![
