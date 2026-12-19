@@ -115,6 +115,32 @@ fn partial_table_update(table_id: &str, rows_html: &str, view_state: &str) -> St
 }
 
 #[tokio::test]
+async fn fetch_board_all_pages_posts_over_mock_http() {
+    let page2 = "<table><tbody><tr data-ri=\"0\"><td>USER THREE</td><td>CSE</td><td>333</td><td><span>5</span></td></tr></tbody></table>";
+    let server = mock(vec![
+        (
+            "GET".to_owned(),
+            "/faces/candidate/leaderboardtest.xhtml?RT=codetest".to_owned(),
+            fixtures::BOARD_PAGE_HTML.to_owned(),
+        ),
+        (
+            "POST".to_owned(),
+            "/faces/candidate/leaderboardtest.xhtml?RT=codetest".to_owned(),
+            partial_table_update("statustbl", page2, "VS-BOARD-2"),
+        ),
+    ])
+    .await;
+    let client = SiteClient::new(Some(&server.base)).expect("client");
+    let board = fetch_board(&client, BoardKind::Code, None, 2)
+        .await
+        .expect("board");
+    assert_eq!(board.pages_fetched, 2);
+    assert_eq!(board.entries.len(), 3);
+    assert_eq!(board.entries[2].name, "USER THREE");
+    server.handle.await.expect("server");
+}
+
+#[tokio::test]
 async fn list_problems_mock_http_walks_nav_chain() {
     // level 2: GET categories, POST category -> tracks, POST track -> sets, POST set -> list
     let server = mock(vec![
