@@ -1,6 +1,9 @@
 mod fixtures;
 
-use codedeck_site::{BoardKind, SiteClient, SolvedKind, fetch_board, fetch_medals, fetch_solved};
+use codedeck_site::{
+    BoardKind, SiteClient, SolvedKind, fetch_board, fetch_medals, fetch_score_analysis,
+    fetch_solved, list_problems,
+};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpListener;
 
@@ -65,6 +68,20 @@ fn content_length(req: &[u8]) -> Option<usize> {
         }
     }
     None
+}
+
+#[tokio::test]
+async fn fetch_score_analysis_over_mock_http() {
+    let server = mock(vec![(
+        "GET".to_owned(),
+        "/faces/candidate/scoreanalysis.xhtml".to_owned(),
+        fixtures::SCORE_HTML.to_owned(),
+    )])
+    .await;
+    let client = SiteClient::new(Some(&server.base)).expect("client");
+    let score = fetch_score_analysis(&client).await.expect("score");
+    assert!(!score.topics.is_empty());
+    server.handle.await.expect("server");
 }
 
 #[tokio::test]

@@ -48,6 +48,7 @@ pub use profile::{
 pub use session::{Account, authenticate, ensure_session, identify, is_authenticated, login};
 #[cfg(any(test, feature = "testing"))]
 pub use solver::editor::{find_txtcode, parse_editor, snapshot_config};
+pub use stats::fetch_score_analysis;
 #[cfg(any(test, feature = "testing"))]
 pub use stats::parse::{
     parse_code_rows, parse_code_summary, parse_mcq_detail, parse_mcq_list, parse_score_analysis,
