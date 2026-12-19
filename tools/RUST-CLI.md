@@ -32,8 +32,12 @@ file.
 
 Each invocation accepts exactly one operation. State writes are local and
 reversible, but the examples use `/tmp` so they do not alter a user's app data.
-The CLI has no live mode. A future read-only live smoke tool needs a separately
-approved scope and a session adapter; it must not add run or submit operations.
+The skillrack CLI (`crates/site`) has an opt-in, read-only live suite
+(`crates/site/tests/live_suite.rs`) that logs into real accounts supplied at
+runtime via `CODDECK_LIVE_ACCOUNTS_FILE` and runs read-only probes (identity,
+leaderboard, solved list, medals, stats). It is `#[ignore]`d, never runs in CI,
+prints no credentials and adds no run or submit operations:
+`cargo test -p codedeck-site --test live_suite -- --ignored`.
 
 ## Argument strictness and known limits
 
@@ -76,7 +80,7 @@ where a single `ProductApi` instance owns the store.
   printed only JSON to stdout, failures printed one-line
   `{"code":...,"message":...}` JSON to stderr with no paths or stored data
   leaked. The durable subset lives in `crates/runtime/tests/smoke_cli.rs`.
-- Workspace totals: 62 tests passing (`cargo test --workspace`), with
+- Workspace totals: 101 tests passing (`cargo test --workspace`), with
   `cargo fmt --all -- --check` and
   `cargo clippy --workspace --all-targets -- -D warnings` clean. Earlier
   milestone totals and the bridge receipt are summarized in `../HANDOFF.md`
