@@ -85,7 +85,7 @@ duplicated implementations in `crates/site/src/config.rs`,
 `crates/runtime/src/credentials.rs`, and `crates/runtime/src/state_store.rs`.
 Remaining Phase 2: level path mapping (level validation is now unified
 via `problems::models::validate_level`; the level-1 path mapping still
-differs per flow), `set_field`, credential stores
+differs per flow), credential stores
 behind `runtime::CredentialStore`, collapse `SiteClient` onto the
 `codedeck_http` client+queue, and a single problem-page walk iterator.
 Then Phase 3: mock-transport tests first, structural re-architecture of

@@ -7,7 +7,9 @@ mod form;
 mod queue;
 
 pub use client::{CookieStore, HttpClient, HttpResponse, RetryPolicy};
-pub use form::{FormField, JsfForm, PaginatorRequest, VIEWSTATE_FIELD, paginator_payload, pf_list};
+pub use form::{
+    FormField, JsfForm, PaginatorRequest, VIEWSTATE_FIELD, paginator_payload, pf_list, set_field,
+};
 pub use queue::{RateLimitConfig, RequestQueue};
 
 use thiserror::Error;

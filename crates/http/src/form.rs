@@ -261,7 +261,8 @@ fn control_value(document: &HtmlDocument, node: &HtmlNode, id: usize) -> String 
     }
 }
 
-fn set_field(fields: &mut Vec<(String, String)>, name: &str, value: &str) {
+/// Inserts or replaces one form field in a payload list.
+pub fn set_field(fields: &mut Vec<(String, String)>, name: &str, value: &str) {
     if let Some((_, existing)) = fields.iter_mut().find(|(key, _)| key == name) {
         *existing = value.to_owned();
     } else {

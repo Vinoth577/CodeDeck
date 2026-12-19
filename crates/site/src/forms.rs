@@ -53,9 +53,5 @@ pub fn button_payload(
 
 /// Inserts or replaces one form field in a payload list.
 pub fn set_field(fields: &mut Vec<(String, String)>, name: &str, value: &str) {
-    if let Some((_, existing)) = fields.iter_mut().find(|(key, _)| key == name) {
-        *existing = value.to_owned();
-    } else {
-        fields.push((name.to_owned(), value.to_owned()));
-    }
+    codedeck_http::set_field(fields, name, value);
 }
