@@ -90,6 +90,15 @@ Updated: 2026-12-19.
   with custom-painted glyphs, rounded connected activity bands into a pill, and
   centered the challenge CTA label with its trailing arrow. `flutter analyze`
   and `flutter test` pass; the component preview renders with visible glyphs.
+- Reusable StreakCard slice (2026-12-20): added `ui/lib/home/streak/` with
+  caller-provided streak metrics and seven day states, custom flame/check
+  glyphs, explicit unknown metrics, and a first-run message with an inactive
+  strip. The status pill is omitted per the component spec. Added widget tests
+  and desktop/mobile preview captures. `flutter analyze` and `flutter test`
+  pass. The requested full preview test still reports the existing 16px
+  mobile `ContinuePracticeCard` overflow in both background previews; the new
+  Streak captures pass at `/tmp/opencode/codedeck-preview/streak_desktop.png`
+  and `/tmp/opencode/codedeck-preview/streak_mobile.png`.
 
 ## Next action
 
