@@ -9,6 +9,10 @@
 //!   cargo test -p codedeck-site --test live_suite -- --ignored --test-threads=1
 //! ```
 //!
+//! Optional: `CODDECK_LIVE_ACCOUNT_FILTER` keeps accounts whose `reg` contains
+//! that text (handy to re-check one account), and `CODDECK_LIVE_ACCOUNT_COUNT`
+//! takes a number or `all`.
+//!
 //! Credentials are read at runtime from an external JSON file and are never
 //! printed, logged or committed. Every account request goes through the shared
 //! global `RequestQueue` (1 request/second), so "parallel" account tasks
@@ -93,9 +97,31 @@ fn load_accounts() -> Option<Vec<VerifiedAccount>> {
     let mut accounts: Vec<VerifiedAccount> = serde_json::from_str(&text)
         .unwrap_or_else(|error| panic!("accounts file is not the expected JSON: {error}"));
     accounts.retain(|account| !account.reg.trim().is_empty() && !account.password().is_empty());
+    if let Ok(filter) = std::env::var("CODDECK_LIVE_ACCOUNT_FILTER") {
+        let filter = filter.trim().to_owned();
+        accounts.retain(|account| account.reg.contains(&filter));
+    }
     let count = account_count(accounts.len());
     accounts.truncate(count);
     Some(accounts)
+}
+
+/// Non-secret description of the current session state for failure messages.
+async fn session_detail(client: &SiteClient) -> String {
+    match client.get("/faces/ui/profile.xhtml").await {
+        Ok(response) => {
+            let status = response.status().as_u16();
+            let path = response.url().path().to_owned();
+            let text = response.text().await.unwrap_or_default();
+            format!(
+                "home HTTP {status} at {path} (login form: {}, logout: {}, password gate: {})",
+                text.contains("name=\"j_password\""),
+                text.contains("Logout"),
+                text.contains("Your Current Password"),
+            )
+        }
+        Err(error) => format!("home fetch failed: {}", error.message),
+    }
 }
 
 /// One account: login (never retried on rejection) then read-only probes.
@@ -105,7 +131,10 @@ async fn exercise_account(account: VerifiedAccount) -> Result<(), String> {
         .await
         .map_err(|error| format!("login: {}", error.message))?;
     if !is_authenticated(&client).await {
-        return Err("login accepted but session is not authenticated".to_owned());
+        let detail = session_detail(&client).await;
+        return Err(format!(
+            "login accepted but session is not authenticated: {detail}"
+        ));
     }
     let identity = identify(&client)
         .await
