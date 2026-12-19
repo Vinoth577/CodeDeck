@@ -16,8 +16,6 @@ tar -C "$repo_root" \
     --exclude='./target' \
     --exclude='./logs' \
     --exclude='./.ruff_cache' \
-    --exclude='./ui/build' \
-    --exclude='./ui/.dart_tool' \
     --exclude='*/__pycache__' \
     -cf - . | tar -C "$tmp_dir" -xf -
 

@@ -16,35 +16,22 @@ run_python() {
     python3 tools/parity.py audit
 }
 
-resolve_flutter() {
-    if [[ -n "${FLUTTER_BIN:-}" ]]; then
-        printf '%s\n' "$FLUTTER_BIN"
-    elif command -v flutter >/dev/null 2>&1; then
-        command -v flutter
-    elif [[ -x "$HOME/flutter/bin/flutter" ]]; then
-        printf '%s\n' "$HOME/flutter/bin/flutter"
+resolve_dart() {
+    if [[ -n "${DART_BIN:-}" ]]; then
+        printf '%s\n' "$DART_BIN"
+    elif command -v dart >/dev/null 2>&1; then
+        command -v dart
+    elif [[ -x "$HOME/flutter/bin/dart" ]]; then
+        printf '%s\n' "$HOME/flutter/bin/dart"
     else
-        echo "flutter not found; set FLUTTER_BIN" >&2
+        echo "dart not found; set DART_BIN" >&2
         return 1
     fi
 }
 
-run_flutter() {
-    local flutter_bin dart_bin
-    flutter_bin="$(resolve_flutter)"
-    dart_bin="$(dirname "$flutter_bin")/dart"
-
-    python3 tools/check_ui_navigation_scope.py
-
-    (
-        cd ui
-        "$flutter_bin" pub get
-        "$flutter_bin" test
-        "$flutter_bin" analyze
-        "$flutter_bin" build linux --debug
-        "$dart_bin" run tool/bridge_smoke.dart \
-            build/linux/x64/debug/bundle/lib/libcodedeck_runtime.so
-    )
+run_ffig() {
+    local dart_bin
+    dart_bin="$(resolve_dart)"
 
     (
         cd ffig
@@ -64,8 +51,8 @@ case "${1:-all}" in
     python)
         run_python
         ;;
-    flutter)
-        run_flutter
+    ffig)
+        run_ffig
         ;;
     ffig-freshness)
         run_ffig_freshness
@@ -73,11 +60,11 @@ case "${1:-all}" in
     all)
         run_rust
         run_python
-        run_flutter
+        run_ffig
         run_ffig_freshness
         ;;
     *)
-        echo "usage: $0 [rust|python|flutter|ffig-freshness|all]" >&2
+        echo "usage: $0 [rust|python|ffig|ffig-freshness|all]" >&2
         exit 2
         ;;
 esac

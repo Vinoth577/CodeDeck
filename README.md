@@ -30,23 +30,26 @@ concept is an implementation target.
 ```text
 crates/{core,http,parsers,captcha,crawl,runtime}  Rust workspace
 assets/corpus/                                    Offline problem corpus
-ui/                                               Flutter app
 ffig/                                             Generated Rust bridge
 tests/golden/                                     Parity fixtures
 tools/                                            Validation and CI scripts
 ```
 
+The previous Flutter `ui/` app was removed for a fresh UI start
+(`DECISIONS.md` C21); recreate the UI under `ui/` from the contracts above.
+
 ## Local checks
 
-Flutter SDK: `/home/karthi/flutter/bin`.
+Dart (from the Flutter SDK at `/home/karthi/flutter/bin`) is required for the
+bridge check.
 
 ```sh
 tools/ci.sh rust
 tools/ci.sh python
-tools/ci.sh flutter
+tools/ci.sh ffig
 tools/ci.sh ffig-freshness
 ```
 
-The Linux UI loads the Rust bridge and searches the bundled corpus offline.
-Bridge loaders for other targets remain future work. Live account actions stay
-gated until their operation-specific implementation and approval exist.
+The generated Rust bridge in `ffig/` remains checked in and analyzed. No
+Flutter UI is currently present. Live account actions stay gated until their
+operation-specific implementation and approval exist.

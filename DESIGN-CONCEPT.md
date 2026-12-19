@@ -16,8 +16,8 @@ meaningful state only.
 
 ## Tokens
 
-These values match `ui/lib/design/tokens.dart` and are the source for Flutter UI
-colors. Update both this table and the code tokens together if the approved
+These values are the source for Flutter UI colors. Update both this table and
+the code tokens together when the fresh UI is implemented and the approved
 system changes.
 
 | Token | Dark | Light | Use |
@@ -45,8 +45,8 @@ shadows.
 ## Type, spacing, and shape
 
 - **Fonts:** Geist for body and explanatory text; JetBrains Mono for screen
-  titles, problem titles, IDs, numbers, metadata, and compact controls. Both are
-  already bundled under `ui/`; do not download replacements.
+  titles, problem titles, IDs, numbers, metadata, and compact controls. Bundle
+  both with the fresh Flutter UI under `ui/`; do not download replacements.
 - **Scale:** 4px spacing base; 8px controls, 12px grouped panels, and 16px
   dialogs/sheets. Keep text at 11px or larger.
 - **Corners:** 8px controls, 12px panels, 16px dialogs/sheets; status chips may
@@ -77,20 +77,18 @@ that are absent from that brief.
 
 Do not invent sample account data. Until account sync exists, show site status
 as `unknown`; until jobs and streaks are connected, state that honestly. The
-Linux Practice screen currently searches the bundled corpus offline. Native
-bridge loading on Windows, macOS, Android, and iOS remains unimplemented; the
-UI must present that limitation clearly.
+earlier Linux Practice screen was removed with the UI for a fresh start
+(`DECISIONS.md` C21); when rebuilt, offline local-corpus search and the
+unimplemented native bridge loaders on Windows, macOS, Android, and iOS must be
+presented clearly.
 
 ## Source of truth and implementation check
 
 - Visual direction and tokens: this file and `DECISIONS.md` C19.
 - Approved composition: the linked Figma Practice frame above.
-- Implemented Flutter tokens: `ui/lib/design/tokens.dart` and
-  `ui/lib/design/theme.dart`.
-- Practice launch screen and layout: `ui/lib/shell/app_shell.dart` and
-  `ui/lib/screens/practice_screen.dart`.
-
-Bridge integration alone does not mean the design is implemented. Verify the
-selected launch destination in code, then compare the rendered Practice screen
-with the Figma frame. Record visual review as pending when a reliable rendered
-capture is unavailable.
+- Implementation status: no Flutter UI is currently checked in; the previous
+  `ui/` implementation was removed for a fresh start per `DECISIONS.md` C21.
+- When the fresh UI exists, verify it uses these tokens and compare the rendered
+  Practice screen with the Figma frame. Bridge integration alone does not mean
+  the design is implemented. Record visual review as pending when a reliable
+  rendered capture is unavailable.

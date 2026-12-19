@@ -43,12 +43,14 @@ One map per audience: `AGENTS.md` (agents), `README.md` (humans),
 9. **Keep visual and product scope separate:** follow the Practice frame linked
    from `DESIGN-CONCEPT.md` for appearance. `FUNCTIONAL-BRIEF.md` owns screens,
    routes, and navigation. Do not copy mockup-only destinations into the app.
-10. **Check implementation state before claiming UI work:** bridge/FFI wiring
-    does not change the screen design. Verify the launch destination and screen
-    in code; the approved M10 launch destination is Practice.
-11. **UI integration:** M10 Practice implementation is approved only within
-    the scope in `DECISIONS.md` Section C. Do not add live account actions
-    without their operation-specific implementation and approval.
+10. **Check implementation state before claiming UI work:** no Flutter UI is
+    currently checked in (`DECISIONS.md` C21); bridge/FFI wiring does not change
+    screen design. When the fresh UI is rebuilt, verify the launch destination
+    and screen in code against the approved contract.
+11. **UI integration:** fresh UI work must follow the screen/navigation scope
+    in `DECISIONS.md` Section C and `FUNCTIONAL-BRIEF.md`. Do not add live
+    account actions without their operation-specific implementation and
+    approval.
 12. **Generated code is disposable:** never hand-edit `ffig/`; regenerate with
     `tools/generate_bridge.sh` and verify the diff.
 13. **Every new invariant gets a sensor** in the same change when it can be
@@ -61,8 +63,9 @@ One map per audience: `AGENTS.md` (agents), `README.md` (humans),
 
 ## Architecture (short)
 
-- Monorepo: `crates/{core,http,parsers,captcha,crawl,runtime}`, `ui/` (Flutter),
-  `ffig/` (generated bindings), `tests/golden/`, `tools/` (parity harness).
+- Monorepo: `crates/{core,http,parsers,captcha,crawl,runtime}`, future `ui/`
+  (Flutter; removed for fresh start per C21), `ffig/` (generated bindings),
+  `tests/golden/`, `tools/` (parity harness).
 - Three planes: **content** (local corpus + HTTPS refresh), **execution** (HTTP
   JSF flow to the site editor), **captcha** (bitmap decoder, path-only across FFI).
 - Long work = event streams (`RunEvent`, `CrawlEvent`, `SyncEvent`, `JobEvent`)
@@ -88,9 +91,10 @@ One map per audience: `AGENTS.md` (agents), `README.md` (humans),
 - **Guides (before acting):** this file, `DECISIONS.md`, the design contract,
   typed crate APIs, the mobile gate.
 - **Sensors (after acting):** run the relevant subcommand in `tools/ci.sh`:
-  `rust`, `python`, `flutter`, or `ffig-freshness`. GitHub Actions runs all four.
-- The `flutter` sensor checks every sidebar destination against a named screen
-  in `FUNCTIONAL-BRIEF.md`; map each added destination to its screen section.
+  `rust`, `python`, `ffig`, or `ffig-freshness`. GitHub Actions runs all four.
+- The UI navigation-scope sensor was removed with the UI (C21); restore it when
+  fresh Flutter UI navigation exists, mapping each destination to its
+  `FUNCTIONAL-BRIEF.md` screen section.
 - **Remaining host gap:** Windows, macOS, iOS, and Android builds still need
   matching toolchains or hosted runners; Linux CI does not prove those builds.
 - Sensors should be quiet on success and verbose on failure: print the failing

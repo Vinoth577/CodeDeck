@@ -27,18 +27,16 @@ jobs:
           python-version: "3.12"
       - run: tools/ci.sh python
 
-  flutter:
+  ffig:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: Swatinem/rust-cache@v2
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: "3.50.3"
           channel: stable
           cache: true
-      - run: tools/ci.sh flutter
+      - run: tools/ci.sh ffig
 
   ffig-freshness:
     runs-on: ubuntu-latest
