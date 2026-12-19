@@ -37,8 +37,10 @@ async fn fetch_catalogue(
     let client = connect_client().await?;
     let result = crate::problems::crawl_catalogue(&client, levels, max_sets, max_problems).await;
     persist(&client);
-    if result.complete {
-        let _ = crate::problems::cache::save_catalogue(key, &result.data);
+    if result.complete
+        && let Err(error) = crate::problems::cache::save_catalogue(key, &result.data)
+    {
+        eprintln!("warning: could not save catalogue cache: {}", error.message);
     }
     Ok((
         result.data,

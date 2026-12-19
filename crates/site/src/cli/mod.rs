@@ -89,7 +89,9 @@ pub(crate) async fn connect_client() -> SiteResult<SiteClient> {
 }
 
 pub(crate) fn persist(client: &SiteClient) {
-    let _ = client.save_cookies();
+    if let Err(error) = client.save_cookies() {
+        eprintln!("warning: could not save cookies: {}", error.message);
+    }
 }
 
 pub(crate) fn to_value<T: serde::Serialize>(value: &T) -> SiteResult<Value> {
