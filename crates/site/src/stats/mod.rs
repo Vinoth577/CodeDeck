@@ -1,6 +1,6 @@
 //! Read-only MCQ/code reports, score snapshot, and time-analysis flows.
 
-mod parse;
+pub mod parse;
 
 use std::collections::HashSet;
 
@@ -9,7 +9,7 @@ use crate::forms::{find_form_with_field, form_view_state, set_field};
 use crate::problems::nav::{DataGridPage, get_html, post_datagrid_page};
 use crate::{ErrorCode, SiteError, SiteResult};
 
-pub use parse::{
+use parse::{
     CodeReportRow, CodeSummary, McqDetail, McqReportRow, ScoreAnalysis, TimeRow, parse_code_rows,
     parse_code_summary, parse_mcq_detail, parse_mcq_list, parse_score_analysis, parse_time_rows,
 };
@@ -124,10 +124,9 @@ pub async fn fetch_code_reports(client: &SiteClient) -> SiteResult<Vec<CodeRepor
     let mut index = rows.len();
     let mut page_count = 0usize;
     while page_count < MAX_CODE_REPORT_PAGES {
-        let Some(last) = rows.last() else {
+        if rows.is_empty() {
             break;
-        };
-        let _ = last;
+        }
         let (fragment, next_view) = fetch_code_page(client, &view_state, index).await?;
         view_state = next_view;
         page_count += 1;

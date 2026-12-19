@@ -79,7 +79,7 @@ pub async fn login(raw: &[String]) -> SiteResult<Value> {
 
 /// Removes stored password, cached cookies, and remembered login id.
 pub async fn logout(raw: &[String]) -> SiteResult<Value> {
-    let _ = Options::parse(raw, &[])?;
+    Options::parse(raw, &[])?;
     let removed_password = forget_password(None);
     let removed_cookies = crate::client::clear_cookies();
     let removed_username = forget_username()?;
@@ -92,13 +92,13 @@ pub async fn logout(raw: &[String]) -> SiteResult<Value> {
 
 /// Local storage snapshot without touching the network.
 pub async fn status(raw: &[String]) -> SiteResult<Value> {
-    let _ = Options::parse(raw, &[])?;
+    Options::parse(raw, &[])?;
     Ok(crate::session::storage_snapshot())
 }
 
 /// Shows the authenticated account behind the cached/stored session.
 pub async fn whoami(raw: &[String]) -> SiteResult<Value> {
-    let _ = Options::parse(raw, &[])?;
+    Options::parse(raw, &[])?;
     let username = crate::credentials::saved_username();
     if username.is_none() && !crate::client::has_saved_cookies() {
         return Err(SiteError::auth("not logged in -- run 'login' first"));

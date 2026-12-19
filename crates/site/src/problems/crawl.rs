@@ -42,8 +42,6 @@ impl CrawlState {
     }
 }
 
-fn progress(_message: &str) {}
-
 /// Crawls levels, categories, tracks, and sets in order, tolerating branch failures.
 pub async fn crawl_catalogue(
     client: &SiteClient,
@@ -87,7 +85,6 @@ async fn crawl_level(
     level: i32,
     level_rows: &mut Vec<Value>,
 ) {
-    progress(&format!("level {level}"));
     let categories = match category_html(client, level).await {
         Ok(html) => parse_categories(&html),
         Err(error) => {
@@ -114,7 +111,6 @@ async fn crawl_category(
     category: &Category,
     category_rows: &mut Vec<Value>,
 ) {
-    progress(&format!("level {level} category {}", category.title));
     let tracks = match track_page_html(client, level, category.index).await {
         Ok(html) => parse_tracks(&html),
         Err(error) => {
@@ -148,7 +144,6 @@ async fn crawl_track(
     track: &Track,
     track_rows: &mut Vec<Value>,
 ) {
-    progress(&format!("track {}", track.title));
     let sets = match set_page_html(client, level, category.index, track.index).await {
         Ok(html) => parse_sets(&html),
         Err(error) => {
@@ -190,7 +185,6 @@ async fn crawl_set(
     program_set: &ProgramSet,
     set_rows: &mut Vec<Value>,
 ) {
-    progress(&format!("set {}", program_set.title));
     let items = match list_all_problems(
         client,
         level,

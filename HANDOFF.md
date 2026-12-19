@@ -28,6 +28,14 @@ Updated: 2026-12-19.
 - The fresh `ui/` foundation includes Zinc Mono Ledger tokens, theme, bundled
   Geist + JetBrains Mono fonts, and the single app-wide background
   (`lib/design/background.dart`: canvas + 32px/128px ledger grid).
+- Phase 1 of the post-audit refactor (see `DECISIONS.md` C24) is done with
+  zero behavior change: no-op `progress` calls removed from the crawl
+  flow, the dead `rows.last()` block in the stats code-report loop replaced
+  by an equivalent `rows.is_empty()` check, `let _ = Options::parse(...)`
+  no-ops replaced with direct calls, the duplicate `--page` parse in the
+  medals handler removed, and the test-only parser re-exports gated
+  behind a new `testing` feature of `codedeck-site` (self dev-dependency
+  enables it for `crates/site/tests`).
 - The first Home UI slice is implemented: responsive app shell, foldable
   desktop rail, compact header, Home stats/continue panels, combined weekly
   calendar + challenge card, and icon-only mobile navigation. Challenge data
@@ -40,6 +48,13 @@ Updated: 2026-12-19.
 
 ## Verification and remaining review
 
+- Phase 1 checks (2026-12-19): `cargo fmt --all -- --check`,
+  `cargo clippy --workspace --all-targets -- -D warnings`, and
+  `cargo test --workspace` all pass; `cargo build -p codedeck-site`
+  (without and with `--features testing`) has no warnings.
+- Live read-only smoke after Phase 1: `status`, `problems levels`, and
+  `stats code` (exercises the modified code-report pagination loop) all
+  returned JSON with `ok: true`.
 - `tools/ci.sh python` passed on 2026-12-19: 9 tests; audit registered 190
   fixtures (captcha 125, parsers 53, search 12); parity comparisons 0.
 - `tools/ci.sh rust` passed: fmt, clippy `-D warnings`, and workspace tests.
@@ -55,11 +70,16 @@ Updated: 2026-12-19.
 
 ## Next action
 
-Split the still-oversized backend files (client, solver run/entry, stats
-parsers, problems parse/learn, medals parse, profile, cli solver) to respect
-the file ceiling, then build the Python frontend package that invokes the
-`codedeck-skillrack` binary and owns InquirerPy/fuzzy interaction and
-formatting. Keep the uncommitted M10 Home UI untouched.
+Phase 2 of the post-audit refactor (see `DECISIONS.md` C24): deduplicate
+shared atomic JSON writes, `expand_home`/`home_dir`, time formatting,
+level path mapping, CLI target parsing, and `set_field`; unify credential
+stores behind `runtime::CredentialStore`; collapse `SiteClient` onto the
+`codedeck_http` client+queue; add a single problem-page walk iterator.
+Then Phase 3: mock-transport tests first, structural re-architecture of
+the still-oversized files/functions, and finally the Python frontend
+package that invokes the `codedeck-skillrack` binary and owns
+InquirerPy/fuzzy interaction and formatting. Keep the uncommitted M10
+Home UI untouched.
 
 ## Sources of truth
 

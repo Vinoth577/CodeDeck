@@ -55,7 +55,7 @@ fn save_detail_captcha(
 }
 
 async fn levels(raw: &[String]) -> SiteResult<Value> {
-    let _ = Options::parse(raw, &[])?;
+    Options::parse(raw, &[])?;
     let client = connect_client().await?;
     let items = crate::problems::list_levels(&client).await?;
     persist(&client);

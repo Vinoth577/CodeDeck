@@ -41,7 +41,7 @@ async fn stats_code(raw: &[String]) -> SiteResult<Value> {
 }
 
 async fn stats_score(raw: &[String]) -> SiteResult<Value> {
-    let _ = Options::parse(raw, &[])?;
+    Options::parse(raw, &[])?;
     let client = connect_client().await?;
     let analysis = crate::stats::fetch_score_analysis(&client).await?;
     persist(&client);
@@ -117,7 +117,7 @@ pub async fn medals(raw: &[String]) -> SiteResult<Value> {
         return Err(usage("give only one of --page or --all"));
     }
     let students = opts.has("--students") || opts.has("--all");
-    if (opts.usize_opt("--page")?.is_some() || opts.has("--all")) && !students {
+    if (page.is_some() || opts.has("--all")) && !students {
         return Err(usage("give only one of --page or --all with --students"));
     }
     let filter = opts.value("--filter").map(str::to_owned);

@@ -30,17 +30,21 @@ pub use medals::{
     BranchMedal, MedalCounts, MedalsResult, StudentMedal, TeamMedal, fetch_medals,
     find_filter_field, parse_student_rows, parse_summary, row_count_of, rows_per_page_of,
 };
-pub use problems::{
-    parse_categories, parse_levels, parse_problem_detail, parse_problems, parse_sets, parse_solved,
-    parse_tracks,
+#[cfg(any(test, feature = "testing"))]
+pub use problems::parse::{
+    parse_categories, parse_levels, parse_problem_detail, parse_problems, parse_sets, parse_tracks,
 };
+#[cfg(any(test, feature = "testing"))]
+pub use problems::solved::parse_solved;
 pub use profile::{
     Certificate, ProfileInfo, ResumeInfo, fetch_resume, load_profile, parse_profile, parse_resume,
     unlock_profile,
 };
 pub use session::{Account, authenticate, ensure_session, identify, is_authenticated, login};
-pub use solver::{find_txtcode, parse_editor, snapshot_config};
-pub use stats::{
+#[cfg(any(test, feature = "testing"))]
+pub use solver::editor::{find_txtcode, parse_editor, snapshot_config};
+#[cfg(any(test, feature = "testing"))]
+pub use stats::parse::{
     parse_code_rows, parse_code_summary, parse_mcq_detail, parse_mcq_list, parse_score_analysis,
     parse_time_rows,
 };

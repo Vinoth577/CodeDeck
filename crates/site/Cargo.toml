@@ -9,6 +9,9 @@ publish.workspace = true
 name = "codedeck_site"
 path = "src/lib.rs"
 
+[features]
+testing = []
+
 [[bin]]
 name = "codedeck-skillrack"
 path = "src/bin/codedeck-skillrack.rs"
@@ -28,6 +31,9 @@ tokio.workspace = true
 tokio-util.workspace = true
 url.workspace = true
 zeroize.workspace = true
+
+[dev-dependencies]
+codedeck-site = { path = ".", features = ["testing"] }
 
 [target.'cfg(target_os = "linux")'.dependencies]
 keyring = { version = "3.6.3", default-features = false, features = ["sync-secret-service", "crypto-rust"] }

@@ -422,6 +422,7 @@ dependencies = [
  "codedeck-captcha",
  "codedeck-http",
  "codedeck-parsers",
+ "codedeck-site",
  "keyring",
  "regex",
  "reqwest",

@@ -16,8 +16,4 @@ pub use api::{
 pub use crawl::crawl_catalogue;
 pub use learn::harvest_completed;
 pub use models::ProblemDetail;
-pub use parse::{
-    parse_categories, parse_levels, parse_problem_detail, parse_problems, parse_sets, parse_tracks,
-};
 pub use solved::fetch_solved;
-pub use solved::parse_solved;
