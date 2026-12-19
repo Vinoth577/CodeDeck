@@ -28,6 +28,8 @@ system changes.
 | Inset surface | `#0D0D0F` | `#F4F4F5` | Search and input fields |
 | Border | `#27272A` | `#E4E4E7` | Hairline separators and outlines |
 | Strong border | `#3F3F46` | `#D4D4D8` | Focus and stronger boundaries |
+| Grid line | `#101013` | `#FAFAFA` | Ledger canvas minor rules |
+| Grid line strong | `#18181B` | `#F4F4F5` | Ledger canvas major rules |
 | Primary text | `#FAFAFA` | `#09090B` | Headings and main content |
 | Secondary text | `#A1A1AA` | `#52525B` | Supporting content |
 | Muted text | `#71717A` | `#71717A` | Metadata and disabled states |
@@ -41,6 +43,21 @@ Keep status understandable without color: use a word with its indicator. Do not
 use accent colors for decoration or ordinary navigation. Dark surfaces rely on
 borders for separation; do not add gradients, glow, glass, or decorative
 shadows.
+
+## Background
+
+There is **one background for the whole app** and no per-screen backdrops:
+`CodeDeckBackground` in `ui/lib/design/background.dart`.
+
+- **Base canvas:** the Background token.
+- **Ledger grid:** static one-device-pixel rules on a 32px module in Grid
+  line; every fourth rule (128px) uses Grid line strong. Rules are square,
+  anti-alias free, and do not scroll with content.
+- No gradients, glow, glass, texture, or decorative shadows. The grid is the
+  only mark on the canvas; content and navigation mount above it.
+
+The grid steps are multiples of the 4px spacing base; light and dark map the
+same two token roles.
 
 ## Type, spacing, and shape
 
@@ -86,8 +103,9 @@ presented clearly.
 
 - Visual direction and tokens: this file and `DECISIONS.md` C19.
 - Approved composition: the linked Figma Practice frame above.
-- Implementation status: no Flutter UI is currently checked in; the previous
-  `ui/` implementation was removed for a fresh start per `DECISIONS.md` C21.
+- Implementation status: the fresh `ui/` Flutter app currently holds the design
+  tokens, theme, and the app-wide background layer only; screens are not
+  implemented yet.
 - When the fresh UI exists, verify it uses these tokens and compare the rendered
   Practice screen with the Figma frame. Bridge integration alone does not mean
   the design is implemented. Record visual review as pending when a reliable

@@ -16,9 +16,16 @@ Updated: 2026-12-19.
   `tools/ci.sh ffig` runs `dart pub get` and `dart analyze` on it.
 - Rust backend crates, `assets/corpus/bundle.json`, golden fixtures, the local
   validation CLI, and bridge generation remain intact.
-- No UI implementation is current. Future fresh UI work follows
-  `FUNCTIONAL-BRIEF.md` (screens/routes), `DESIGN-CONCEPT.md` (Zinc Mono Ledger,
-  C19), and Section C scope (C20/C21).
+- A fresh `ui/` foundation is checked in (2026-12-19): Zinc Mono Ledger
+  tokens, theme, bundled Geist + JetBrains Mono fonts, and the single app-wide
+  background (`lib/design/background.dart`: canvas + 32px/128px ledger grid).
+  No screens, navigation, bridge wiring, or platform scaffolds beyond Linux
+  exist yet. `tools/ci.sh ui` and the `ui` CI job now run pub get, format,
+  analyze, and tests (12 passing, including token-table/design-doc sync and
+  raster checks for 1x/2x hairlines).
+- Fresh UI work follows `FUNCTIONAL-BRIEF.md` (screens/routes),
+  `DESIGN-CONCEPT.md` (Zinc Mono Ledger + Background, C19), and Section C scope
+  (C20/C21).
 - Native bridge loaders and packaging for Windows, macOS, Android, and iOS
   remain future work as before.
 
@@ -30,14 +37,17 @@ Updated: 2026-12-19.
 - `tools/ci.sh ffig` passed: `dart pub get` and `dart analyze`, no issues.
 - `tools/ci.sh ffig-freshness` skipped: `flutter_rust_bridge_codegen` and
   `cargo-expand` are not installed on this host.
-- Visual review is not applicable until a fresh UI is implemented.
+- `tools/ci.sh ui` passed on 2026-12-19: pub get, format check, analyze clean,
+  12 tests. `flutter build linux --debug` succeeded; the live Linux app was
+  captured at 1440x900 dark and matched the rendered background.
+- Visual review: background only, pending approval before screens are built.
 
 ## Next action
 
-Start the fresh Flutter UI from scratch under `ui/` against
-`FUNCTIONAL-BRIEF.md` and `DESIGN-CONCEPT.md`, then restore UI sensors and CI
-coverage. Do not perform live site access or real submissions without
-operation-specific approval.
+Build the persistent app shell on `CodeDeckBackground` (sidebar/top bar/footer
+from the approved Practice frame, responsive to touch), then the Practice
+screen, per `FUNCTIONAL-BRIEF.md` and `DECISIONS.md` C19–C21. Do not perform
+live site access or real submissions without operation-specific approval.
 
 ## Sources of truth
 

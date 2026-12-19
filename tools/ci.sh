@@ -44,6 +44,33 @@ run_ffig_freshness() {
     tools/check_bridge_freshness.sh
 }
 
+resolve_flutter() {
+    if [[ -n "${FLUTTER_BIN:-}" ]]; then
+        printf '%s\n' "$FLUTTER_BIN"
+    elif command -v flutter >/dev/null 2>&1; then
+        command -v flutter
+    elif [[ -x "$HOME/flutter/bin/flutter" ]]; then
+        printf '%s\n' "$HOME/flutter/bin/flutter"
+    else
+        echo "flutter not found; set FLUTTER_BIN" >&2
+        return 1
+    fi
+}
+
+run_ui() {
+    local flutter_bin dart_bin
+    flutter_bin="$(resolve_flutter)"
+    dart_bin="$(resolve_dart)"
+
+    (
+        cd ui
+        "$flutter_bin" pub get
+        "$dart_bin" format --output=none --set-exit-if-changed lib test tool
+        "$flutter_bin" analyze
+        "$flutter_bin" test
+    )
+}
+
 case "${1:-all}" in
     rust)
         run_rust
@@ -57,14 +84,18 @@ case "${1:-all}" in
     ffig-freshness)
         run_ffig_freshness
         ;;
+    ui)
+        run_ui
+        ;;
     all)
         run_rust
         run_python
         run_ffig
         run_ffig_freshness
+        run_ui
         ;;
     *)
-        echo "usage: $0 [rust|python|ffig|ffig-freshness|all]" >&2
+        echo "usage: $0 [rust|python|ffig|ffig-freshness|ui|all]" >&2
         exit 2
         ;;
 esac
