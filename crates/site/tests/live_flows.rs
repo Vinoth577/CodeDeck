@@ -1,8 +1,8 @@
 mod fixtures;
 
 use codedeck_site::{
-    BoardKind, SiteClient, SolvedKind, fetch_board, fetch_code_reports, fetch_medals,
-    fetch_score_analysis, fetch_solved,
+    BoardKind, RunSpec, SiteClient, SolvedKind, fetch_board, fetch_code_reports, fetch_medals,
+    fetch_score_analysis, fetch_solved, parse_editor, run_solution, save_solution,
 };
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpListener;
@@ -68,6 +68,86 @@ fn content_length(req: &[u8]) -> Option<usize> {
         }
     }
     None
+}
+
+#[tokio::test]
+async fn run_multifib_solution_reports_success_over_mock_http() {
+    let server = mock(vec![(
+        "POST".to_owned(),
+        "/faces/candidate/codeprogram.xhtml".to_owned(),
+        partial_table_update("progresspanel", "Test case 1 has passed", "VS-RUN-2"),
+    )])
+    .await;
+    let client = SiteClient::new(Some(&server.base)).expect("client");
+    let mut editor = parse_editor(fixtures::MULTIFIB_EDITOR_HTML).expect("editor");
+    let blanks = vec!["1".to_owned(); editor.blank_fields.len()];
+    let spec = RunSpec {
+        code: None,
+        blanks: Some(&blanks),
+        language: None,
+        custom: None,
+        timeout_s: 5.0,
+        poll_interval_s: 0.0,
+    };
+    let result = run_solution(&client, &mut editor, &spec)
+        .await
+        .expect("run");
+    assert_eq!(result.polls, 0);
+    assert_eq!(result.success, Some(true));
+    assert!(result.text.contains("has passed"));
+    server.handle.await.expect("server");
+}
+
+#[tokio::test]
+async fn run_solution_polls_until_terminal_over_mock_http() {
+    let server = mock(vec![
+        (
+            "POST".to_owned(),
+            "/faces/candidate/codeprogram.xhtml".to_owned(),
+            partial_table_update("progresspanel", "Running test case 1", "VS-RUN-2"),
+        ),
+        (
+            "POST".to_owned(),
+            "/faces/candidate/codeprogram.xhtml".to_owned(),
+            partial_table_update("progresspanel", "Test case 2 did not pass", "VS-RUN-3"),
+        ),
+    ])
+    .await;
+    let client = SiteClient::new(Some(&server.base)).expect("client");
+    let mut editor = parse_editor(fixtures::MULTIFIB_EDITOR_HTML).expect("editor");
+    let blanks = vec!["1".to_owned(); editor.blank_fields.len()];
+    let spec = RunSpec {
+        code: None,
+        blanks: Some(&blanks),
+        language: None,
+        custom: None,
+        timeout_s: 5.0,
+        poll_interval_s: 0.0,
+    };
+    let result = run_solution(&client, &mut editor, &spec)
+        .await
+        .expect("run");
+    assert_eq!(result.polls, 1);
+    assert_eq!(result.success, Some(false));
+    assert!(result.text.contains("did not pass"));
+    server.handle.await.expect("server");
+}
+
+#[tokio::test]
+async fn save_free_solution_over_mock_http() {
+    let server = mock(vec![(
+        "POST".to_owned(),
+        "/faces/candidate/codeprogram.xhtml".to_owned(),
+        partial_table_update("srmsg", "Code saved successfully", "VS-SAVE-2"),
+    )])
+    .await;
+    let client = SiteClient::new(Some(&server.base)).expect("client");
+    let mut editor = parse_editor(fixtures::FREE_EDITOR_HTML).expect("editor");
+    let message = save_solution(&client, &mut editor, "int main(){return 0;}", None)
+        .await
+        .expect("save");
+    assert_eq!(message, "Code saved successfully");
+    server.handle.await.expect("server");
 }
 
 #[tokio::test]
