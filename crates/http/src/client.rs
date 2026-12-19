@@ -77,6 +77,7 @@ impl HttpResponse {
 #[derive(Clone)]
 pub struct HttpClient {
     client: reqwest::Client,
+    no_redirect: reqwest::Client,
     queue: Arc<RequestQueue>,
     retry: RetryPolicy,
     session_id: u64,
@@ -106,12 +107,18 @@ impl HttpClient {
         C: CookieStore + 'static,
     {
         let client = reqwest::Client::builder()
+            .cookie_provider(cookie_store.clone())
+            .build()
+            .map_err(|error| HttpError::Build(error.to_string()))?;
+        let no_redirect = reqwest::Client::builder()
             .cookie_provider(cookie_store)
+            .redirect(reqwest::redirect::Policy::none())
             .build()
             .map_err(|error| HttpError::Build(error.to_string()))?;
         static NEXT_SESSION_ID: AtomicU64 = AtomicU64::new(1);
         Ok(Self {
             client,
+            no_redirect,
             queue,
             retry,
             session_id: NEXT_SESSION_ID.fetch_add(1, Ordering::Relaxed),
@@ -145,6 +152,26 @@ impl HttpClient {
         let response = tokio::select! {
             () = cancellation.cancelled() => return Err(HttpError::Cancelled),
             response = request => response.map_err(|error| HttpError::Transport(error.to_string()))?,
+        };
+        read_response(response, cancellation).await
+    }
+
+    /// Sends a form POST without following redirects.
+    pub async fn post_form_no_redirect(
+        &self,
+        url: Url,
+        fields: &[(String, String)],
+        headers: &[(&str, String)],
+        cancellation: &CancellationToken,
+    ) -> Result<HttpResponse, HttpError> {
+        self.queue.acquire(cancellation).await?;
+        let mut request = self.no_redirect.post(url).form(fields);
+        for (name, value) in headers {
+            request = request.header(*name, value);
+        }
+        let response = tokio::select! {
+            () = cancellation.cancelled() => return Err(HttpError::Cancelled),
+            response = request.send() => response.map_err(|error| HttpError::Transport(error.to_string()))?,
         };
         read_response(response, cancellation).await
     }

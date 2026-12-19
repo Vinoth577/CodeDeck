@@ -60,6 +60,22 @@ impl RequestQueue {
         })
     }
 
+    /// Queue with no pacing (for local mock tests).
+    #[must_use]
+    pub fn immediate() -> Arc<Self> {
+        Arc::new(Self {
+            config: RateLimitConfig {
+                interval: Duration::from_nanos(1),
+                burst: usize::MAX / 2,
+            },
+            tokens: tokio::sync::Mutex::new(TokenState {
+                available: usize::MAX / 2,
+                last_refill: Instant::now(),
+            }),
+            inflight: Mutex::new(HashMap::new()),
+        })
+    }
+
     /// Returns the shared process-wide queue used by default clients.
     #[must_use]
     pub fn global() -> Arc<Self> {
