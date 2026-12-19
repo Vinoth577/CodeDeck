@@ -349,23 +349,23 @@ async fn switch_unit(
     view_state: &str,
 ) -> SiteResult<(String, String)> {
     let data = vec![
-        ("jakarta.faces.partial.ajax".to_owned(), "true".to_owned()),
+        (codedeck_http::PARTIAL_AJAX.to_owned(), "true".to_owned()),
         (
-            "jakarta.faces.source".to_owned(),
+            codedeck_http::PARTIAL_SOURCE.to_owned(),
             UNIT_SELECT_SOURCE.to_owned(),
         ),
         (
-            "jakarta.faces.behavior.event".to_owned(),
+            codedeck_http::PARTIAL_BEHAVIOR_EVENT.to_owned(),
             "change".to_owned(),
         ),
         (
-            "jakarta.faces.partial.execute".to_owned(),
+            codedeck_http::PARTIAL_EXECUTE.to_owned(),
             UNIT_SELECT_SOURCE.to_owned(),
         ),
-        ("jakarta.faces.partial.render".to_owned(), "code".to_owned()),
+        (codedeck_http::PARTIAL_RENDER.to_owned(), "code".to_owned()),
         (UNIT_SELECT_ID.to_owned(), unit_value.to_owned()),
         ("txtCode".to_owned(), initial_code.to_owned()),
-        ("code_SUBMIT".to_owned(), "1".to_owned()),
+        codedeck_http::submit_field("code_SUBMIT"),
         (
             codedeck_http::VIEWSTATE_FIELD.to_owned(),
             view_state.to_owned(),

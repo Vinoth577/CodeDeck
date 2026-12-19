@@ -115,7 +115,7 @@ pub async fn fetch_solved(client: &SiteClient, kind: SolvedKind) -> SiteResult<S
     let mut data = vec![
         (SELECTOR_FIELD.to_owned(), code.to_owned()),
         (SHOW_BUTTON.to_owned(), String::new()),
-        ("solcnt_SUBMIT".to_owned(), "1".to_owned()),
+        codedeck_http::submit_field("solcnt_SUBMIT"),
     ];
     set_field(&mut data, codedeck_http::VIEWSTATE_FIELD, &view_state);
     let html = client

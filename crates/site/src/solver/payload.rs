@@ -76,8 +76,8 @@ pub async fn post_snapshot(
         (poll_id.clone(), poll_id.clone()),
     ];
     let mut data = form_values(editor, &overrides);
-    set_field(&mut data, "jakarta.faces.partial.ajax", "true");
-    set_field(&mut data, "jakarta.faces.source", &poll_id);
+    set_field(&mut data, codedeck_http::PARTIAL_AJAX, "true");
+    set_field(&mut data, codedeck_http::PARTIAL_SOURCE, &poll_id);
     let execute = editor
         .snapshot_execute
         .clone()
@@ -88,10 +88,10 @@ pub async fn post_snapshot(
         .unwrap_or_else(|| "txtCode srmsg".to_owned());
     set_field(
         &mut data,
-        "jakarta.faces.partial.execute",
+        codedeck_http::PARTIAL_EXECUTE,
         &pf_list(&execute),
     );
-    set_field(&mut data, "jakarta.faces.partial.render", &pf_list(&render));
+    set_field(&mut data, codedeck_http::PARTIAL_RENDER, &pf_list(&render));
     let xml = post_partial(client, editor, &data, "snapshot").await?;
     apply_view_state(editor, &xml)
 }

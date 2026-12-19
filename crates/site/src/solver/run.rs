@@ -27,15 +27,15 @@ async fn toggle_custom(client: &SiteClient, editor: &mut Editor) -> SiteResult<(
         return Err(SiteError::solver("this editor has no custom-test toggle"));
     };
     let mut data = vec![
-        ("jakarta.faces.partial.ajax".to_owned(), "true".to_owned()),
-        ("jakarta.faces.source".to_owned(), toggle.clone()),
-        ("jakarta.faces.partial.execute".to_owned(), toggle.clone()),
+        (codedeck_http::PARTIAL_AJAX.to_owned(), "true".to_owned()),
+        (codedeck_http::PARTIAL_SOURCE.to_owned(), toggle.clone()),
+        (codedeck_http::PARTIAL_EXECUTE.to_owned(), toggle.clone()),
         (
-            "jakarta.faces.partial.render".to_owned(),
+            codedeck_http::PARTIAL_RENDER.to_owned(),
             "customtcpanel".to_owned(),
         ),
         (format!("{toggle}_input"), "on".to_owned()),
-        ("code_SUBMIT".to_owned(), "1".to_owned()),
+        codedeck_http::submit_field("code_SUBMIT"),
         (
             codedeck_http::VIEWSTATE_FIELD.to_owned(),
             editor.view_state.clone(),
@@ -128,10 +128,10 @@ async fn post_run(
     what: &str,
 ) -> SiteResult<(String, String)> {
     let mut data = form_values(editor, overrides);
-    set_field(&mut data, "jakarta.faces.partial.ajax", "true");
-    set_field(&mut data, "jakarta.faces.source", source);
-    set_field(&mut data, "jakarta.faces.partial.execute", execute);
-    set_field(&mut data, "jakarta.faces.partial.render", render);
+    set_field(&mut data, codedeck_http::PARTIAL_AJAX, "true");
+    set_field(&mut data, codedeck_http::PARTIAL_SOURCE, source);
+    set_field(&mut data, codedeck_http::PARTIAL_EXECUTE, execute);
+    set_field(&mut data, codedeck_http::PARTIAL_RENDER, render);
     let xml = post_partial(client, editor, &data, what).await?;
     apply_view_state(editor, &xml)?;
     let updates = parse_updates(&xml)?;
@@ -318,18 +318,18 @@ pub async fn save_solution(
         ),
     ];
     let mut data = form_values(editor, &overrides);
-    set_field(&mut data, "jakarta.faces.partial.ajax", "true");
-    set_field(&mut data, "jakarta.faces.source", &save_button);
+    set_field(&mut data, codedeck_http::PARTIAL_AJAX, "true");
+    set_field(&mut data, codedeck_http::PARTIAL_SOURCE, &save_button);
     let execute = editor
         .save_execute
         .clone()
         .unwrap_or_else(|| format!("txtCode {save_button}"));
     set_field(
         &mut data,
-        "jakarta.faces.partial.execute",
+        codedeck_http::PARTIAL_EXECUTE,
         &pf_list(&execute),
     );
-    set_field(&mut data, "jakarta.faces.partial.render", "srmsg");
+    set_field(&mut data, codedeck_http::PARTIAL_RENDER, "srmsg");
     let xml = post_partial(client, editor, &data, "save").await?;
     apply_view_state(editor, &xml)?;
     let updates = parse_updates(&xml)?;

@@ -4,6 +4,17 @@ use url::Url;
 use crate::HttpError;
 
 pub const VIEWSTATE_FIELD: &str = "jakarta.faces.ViewState";
+pub const PARTIAL_AJAX: &str = "jakarta.faces.partial.ajax";
+pub const PARTIAL_SOURCE: &str = "jakarta.faces.source";
+pub const PARTIAL_EXECUTE: &str = "jakarta.faces.partial.execute";
+pub const PARTIAL_RENDER: &str = "jakarta.faces.partial.render";
+pub const PARTIAL_BEHAVIOR_EVENT: &str = "jakarta.faces.behavior.event";
+
+/// JSF submit marker pair for a form marker id such as `code_SUBMIT`.
+#[must_use]
+pub fn submit_field(marker: &str) -> (String, String) {
+    (marker.to_owned(), "1".to_owned())
+}
 
 /// An HTML form field retained in source order.
 #[derive(Clone, Eq, PartialEq)]

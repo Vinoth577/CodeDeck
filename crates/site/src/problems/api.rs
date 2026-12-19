@@ -154,7 +154,7 @@ pub async fn get_problem_detail(
         program_id,
     )
     .await?;
-    let mut data = vec![("pcform_SUBMIT".to_owned(), "1".to_owned())];
+    let mut data = vec![codedeck_http::submit_field("pcform_SUBMIT")];
     set_field(&mut data, codedeck_http::VIEWSTATE_FIELD, &page_view_state);
     set_field(&mut data, &problem.button_id, &problem.button_id);
     let detail_html = client

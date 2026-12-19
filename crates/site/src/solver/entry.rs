@@ -147,7 +147,7 @@ async fn submit_captcha(
     let mut data = vec![
         ("capval".to_owned(), answer.to_string()),
         ("proceedbtn".to_owned(), String::new()),
-        ("code_SUBMIT".to_owned(), "1".to_owned()),
+        codedeck_http::submit_field("code_SUBMIT"),
     ];
     set_field(&mut data, codedeck_http::VIEWSTATE_FIELD, &view_state);
     let target = form
@@ -189,7 +189,7 @@ async fn open_generic_editor(
     )
     .await
     .map_err(|error| SiteError::solver(error.message))?;
-    let mut data = vec![("pcform_SUBMIT".to_owned(), "1".to_owned())];
+    let mut data = vec![codedeck_http::submit_field("pcform_SUBMIT")];
     set_field(&mut data, codedeck_http::VIEWSTATE_FIELD, &page_view_state);
     set_field(&mut data, &problem.button_id, &problem.button_id);
     let detail_html = client
