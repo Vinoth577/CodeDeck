@@ -79,7 +79,7 @@ impl RequestQueue {
             .clone()
     }
 
-    pub(crate) async fn acquire(&self, cancellation: &CancellationToken) -> Result<(), HttpError> {
+    pub async fn acquire(&self, cancellation: &CancellationToken) -> Result<(), HttpError> {
         loop {
             let wait = {
                 let mut state = self.tokens.lock().await;

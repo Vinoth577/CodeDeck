@@ -6,6 +6,7 @@ use reqwest::redirect::Policy;
 use reqwest::{Client, RequestBuilder, Response, StatusCode, Url};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
+use tokio_util::sync::CancellationToken;
 
 use crate::config::{cookies_path, read_json_object, write_json_private};
 use crate::{ErrorCode, SiteError, SiteResult, map_http_error};
@@ -56,6 +57,7 @@ pub struct SiteClient {
     jar: Arc<Jar>,
     base_url: Url,
     cookies: Mutex<Vec<CookieRecord>>,
+    queue: Arc<codedeck_http::RequestQueue>,
 }
 
 impl SiteClient {
@@ -74,6 +76,7 @@ impl SiteClient {
             jar,
             base_url,
             cookies: Mutex::new(Vec::new()),
+            queue: codedeck_http::RequestQueue::global(),
         })
     }
 
@@ -98,8 +101,16 @@ impl SiteClient {
         }
     }
 
+    async fn pace(&self) -> SiteResult<()> {
+        self.queue
+            .acquire(&CancellationToken::new())
+            .await
+            .map_err(|_| SiteError::network("request cancelled"))
+    }
+
     /// GET with retry on transport failures and transient statuses, recording cookies.
     pub async fn get(&self, path_or_url: &str) -> SiteResult<Response> {
+        self.pace().await?;
         let url = self.resolve(path_or_url)?;
         self.send_get_url(url).await
     }
@@ -136,6 +147,7 @@ impl SiteClient {
         path_or_url: &str,
         fields: &[(String, String)],
     ) -> SiteResult<Response> {
+        self.pace().await?;
         let url = self.resolve(path_or_url)?;
         let response = self
             .http
@@ -155,6 +167,7 @@ impl SiteClient {
         fields: &[(String, String)],
         headers: &[(&str, String)],
     ) -> SiteResult<Response> {
+        self.pace().await?;
         let url = self.resolve(path_or_url)?;
         let mut builder: RequestBuilder = self.no_redirect.post(url).form(fields);
         for (name, value) in headers {
@@ -258,6 +271,7 @@ impl SiteClient {
         self.jar = Arc::new(Jar::default());
         self.http = build_http(self.jar.clone(), Policy::limited(10))?;
         self.no_redirect = build_http(self.jar.clone(), Policy::none())?;
+        self.queue = codedeck_http::RequestQueue::global();
         let loaded = load_cookies_from_file(&self.jar, &self.base_url)?;
         *self
             .cookies

@@ -2,7 +2,7 @@ mod fixtures;
 
 use codedeck_site::{
     BoardKind, SiteClient, SolvedKind, fetch_board, fetch_medals, fetch_score_analysis,
-    fetch_solved, list_problems,
+    fetch_solved,
 };
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpListener;
