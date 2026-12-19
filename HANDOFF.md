@@ -102,7 +102,11 @@ Phase 2/3 refactor (see `DECISIONS.md` C24) progress:
 - Session probe merged (`ae6872b`), solved/board selectors typed (`dbd5830`).
 - Language matcher shared (`71670ed`).
 - Mock-transport tests started (`crates/site/tests/live_flows.rs`, loopback
-  leaderboard/medals read flows, solved GET+POST, medals students-page POST pagination, problem-list nav chain GET+POSTs).
+  leaderboard/medals read+pagination, solved GET+POST, problem-list nav chain
+  + pagination POST, score-analysis GET).
+- `SiteClient` uses shared `codedeck_http::RequestQueue` pacing; mock clients
+  use an immediate queue. `codedeck_http::HttpClient` gained no-redirect POST /
+  response URL / immediate queue for future collapse (H1 still partial).
 
 Next: extend mock coverage (paging/solver/stats/medals pagination POSTs),
 then unify credential stores behind `runtime::CredentialStore`, collapse
