@@ -49,66 +49,102 @@ fn page_view_state(html: &str, items: &[Problem]) -> SiteResult<String> {
     form_view_state(&form, ErrorCode::Problems)
 }
 
-/// Fetches problem pages in order with ProgramID dedupe and repeat guards.
-pub async fn problem_pages(
-    client: &SiteClient,
-    level: i32,
-    category_index: usize,
-    track_index: usize,
-    set_index: usize,
-    stop_after_page: Option<usize>,
-) -> SiteResult<Vec<ProblemPage>> {
-    let html = problem_list_html(client, level, category_index, track_index, set_index).await?;
-    let items = parse_problems(&html);
-    if items.is_empty() {
-        return Ok(Vec::new());
+/// Stateful problem-list walker; fetches each page at most once.
+pub struct ProblemPages<'a> {
+    client: &'a SiteClient,
+    view_state: String,
+    grid_id: String,
+    rows: usize,
+    total: usize,
+    first: usize,
+    page_number: usize,
+    current_items: Option<Vec<Problem>>,
+    seen_ids: HashSet<Option<u64>>,
+    done: bool,
+}
+
+impl<'a> ProblemPages<'a> {
+    pub async fn open(
+        client: &'a SiteClient,
+        level: i32,
+        category_index: usize,
+        track_index: usize,
+        set_index: usize,
+    ) -> SiteResult<Self> {
+        let html = problem_list_html(client, level, category_index, track_index, set_index).await?;
+        let items = parse_problems(&html);
+        if items.is_empty() {
+            return Ok(Self {
+                client,
+                view_state: String::new(),
+                grid_id: String::new(),
+                rows: 0,
+                total: 0,
+                first: 0,
+                page_number: 0,
+                current_items: None,
+                seen_ids: HashSet::new(),
+                done: true,
+            });
+        }
+        let view_state = page_view_state(&html, &items)?;
+        let (rows, total) = paginator_info(&html).unwrap_or((items.len(), items.len()));
+        if rows == 0 {
+            return Err(SiteError::problems(format!(
+                "invalid paginator page size: {rows}"
+            )));
+        }
+        let grid_id = datagrid_id(&items)?;
+        Ok(Self {
+            client,
+            view_state,
+            grid_id,
+            rows,
+            total,
+            first: 0,
+            page_number: 0,
+            current_items: Some(items),
+            seen_ids: HashSet::new(),
+            done: false,
+        })
     }
-    let mut view_state = page_view_state(&html, &items)?;
-    let info = paginator_info(&html);
-    let (rows, total) = info.unwrap_or((items.len(), items.len()));
-    if rows == 0 {
-        return Err(SiteError::problems(format!(
-            "invalid paginator page size: {rows}"
-        )));
-    }
-    let grid_id = datagrid_id(&items)?;
-    let mut first = 0usize;
-    let mut seen_ids: HashSet<Option<u64>> = HashSet::new();
-    let mut pages = Vec::new();
-    let mut current_items = items;
-    let mut page_number = 0usize;
-    loop {
+
+    pub async fn next_page(&mut self) -> SiteResult<Option<ProblemPage>> {
+        if self.done {
+            return Ok(None);
+        }
+        let Some(current_items) = self.current_items.take() else {
+            self.done = true;
+            return Ok(None);
+        };
         let new_ids: Vec<Option<u64>> = current_items
             .iter()
             .map(|problem| problem.program_id)
-            .filter(|id| !seen_ids.contains(id))
+            .filter(|id| !self.seen_ids.contains(id))
             .collect();
-        if first > 0 && new_ids.is_empty() {
-            break;
+        if self.first > 0 && new_ids.is_empty() {
+            self.done = true;
+            return Ok(None);
         }
-        seen_ids.extend(new_ids);
-        pages.push(ProblemPage {
-            items: current_items.clone(),
-            view_state: view_state.clone(),
-        });
-        if let Some(limit) = stop_after_page {
-            if page_number >= limit {
-                break;
-            }
+        self.seen_ids.extend(new_ids);
+        let page = ProblemPage {
+            items: current_items,
+            view_state: self.view_state.clone(),
+        };
+        self.page_number += 1;
+        self.first += self.rows;
+        if self.first >= self.total {
+            self.done = true;
+            return Ok(Some(page));
         }
-        page_number += 1;
-        first += rows;
-        if first >= total {
-            break;
-        }
-        let what = format!("problem page first={first}");
-        let page = DataGridPage {
+        let what = format!("problem page first={}", self.first);
+        let request = DataGridPage {
             url: CODE_PROGRAM_PATH,
-            table_id: &grid_id,
-            view_state: &view_state,
+            table_id: &self.grid_id,
+            view_state: &self.view_state,
             form_marker: "pcform_SUBMIT",
-            first,
-            rows,
+            first: self.first,
+            rows: self.rows,
             render: None,
             events: false,
             table_value: false,
@@ -117,14 +153,16 @@ pub async fn problem_pages(
             code: ErrorCode::Problems,
             what: &what,
         };
-        let (fragment, next_view_state) = post_datagrid_page(client, &page).await?;
-        view_state = next_view_state;
-        current_items = parse_problems(&fragment);
-        if current_items.is_empty() {
-            break;
+        let (fragment, next_view_state) = post_datagrid_page(self.client, &request).await?;
+        self.view_state = next_view_state;
+        let next_items = parse_problems(&fragment);
+        if next_items.is_empty() {
+            self.done = true;
+        } else {
+            self.current_items = Some(next_items);
         }
+        Ok(Some(page))
     }
-    Ok(pages)
 }
 
 /// All problems in a set across every page, deduped in order.
@@ -135,10 +173,11 @@ pub async fn list_all_problems(
     track_index: usize,
     set_index: usize,
 ) -> SiteResult<Vec<Problem>> {
-    let pages = problem_pages(client, level, category_index, track_index, set_index, None).await?;
+    let mut walker =
+        ProblemPages::open(client, level, category_index, track_index, set_index).await?;
     let mut seen: HashSet<Option<u64>> = HashSet::new();
     let mut result = Vec::new();
-    for page in pages {
+    while let Some(page) = walker.next_page().await? {
         for problem in page.items {
             if seen.insert(problem.program_id) {
                 result.push(problem);
@@ -163,15 +202,16 @@ pub async fn find_problem(
             "give exactly one of problem_index / program_id",
         ));
     }
-    let pages = problem_pages(client, level, category_index, track_index, set_index, None).await?;
+    let mut walker =
+        ProblemPages::open(client, level, category_index, track_index, set_index).await?;
     let mut position = 0usize;
-    for page in pages {
+    while let Some(page) = walker.next_page().await? {
         for problem in &page.items {
             if program_id.is_some() && problem.program_id == program_id {
-                return Ok((problem.clone(), page.view_state));
+                return Ok((problem.clone(), page.view_state.clone()));
             }
             if problem_index.is_some() && Some(position) == problem_index {
-                return Ok((problem.clone(), page.view_state));
+                return Ok((problem.clone(), page.view_state.clone()));
             }
             position += 1;
         }
@@ -195,21 +235,20 @@ pub async fn list_problem_page(
     category_index: usize,
     track_index: usize,
     set_index: usize,
-    page: usize,
+    page_index: usize,
 ) -> SiteResult<Vec<Problem>> {
-    let pages = problem_pages(
-        client,
-        level,
-        category_index,
-        track_index,
-        set_index,
-        Some(page),
-    )
-    .await?;
-    pages
-        .get(page)
-        .map(|item| item.items.clone())
-        .ok_or_else(|| SiteError::problems(format!("page {page} out of range")))
+    let mut walker =
+        ProblemPages::open(client, level, category_index, track_index, set_index).await?;
+    let mut index = 0usize;
+    while let Some(page) = walker.next_page().await? {
+        if index == page_index {
+            return Ok(page.items);
+        }
+        index += 1;
+    }
+    Err(SiteError::problems(format!(
+        "page {page_index} out of range"
+    )))
 }
 
 #[cfg(test)]
