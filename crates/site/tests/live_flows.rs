@@ -105,6 +105,41 @@ async fn fetch_medals_summary_over_mock_http() {
     server.handle.await.expect("server");
 }
 
+fn partial_table_update(table_id: &str, rows_html: &str, view_state: &str) -> String {
+    format!(
+        "<?xml version='1.0' encoding='UTF-8'?><partial-response><changes>\
+<update id=\"{table_id}\"><![CDATA[{rows_html}]]></update>\
+<update id=\"jakarta.faces.ViewState\"><![CDATA[{view_state}]]></update>\
+</changes></partial-response>"
+    )
+}
+
+#[tokio::test]
+async fn fetch_medals_students_page_posts_over_mock_http() {
+    let rows = "<tr data-ri=\"0\"><td>PAGE USER\nCSE\n999</td><td><table class=\"ui-noborder\"><tbody><tr><td>1/10</td><td>2</td><td>3</td><td>4</td><td>5</td></tr></tbody></table></td></tr>";
+    let server = mock(vec![
+        (
+            "GET".to_owned(),
+            "/faces/ui/reputation.xhtml".to_owned(),
+            fixtures::MEDALS_PAGE_HTML.to_owned(),
+        ),
+        (
+            "POST".to_owned(),
+            "/faces/ui/reputation.xhtml".to_owned(),
+            partial_table_update("rptbl", rows, "VS-MEDALS-2"),
+        ),
+    ])
+    .await;
+    let client = SiteClient::new(Some(&server.base)).expect("client");
+    let medals = fetch_medals(&client, None, true, Some(0), 50)
+        .await
+        .expect("medals");
+    assert_eq!(medals.students.len(), 1);
+    assert_eq!(medals.students[0].name, "PAGE USER");
+    assert_eq!(medals.students[0].registration, "999");
+    server.handle.await.expect("server");
+}
+
 #[tokio::test]
 async fn fetch_solved_posts_over_mock_http() {
     let server = mock(vec![
