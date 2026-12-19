@@ -12,7 +12,7 @@ const MAX_JSON_BYTES: u64 = 8 * 1024 * 1024;
 #[must_use]
 pub fn config_dir() -> PathBuf {
     if let Some(base) = std::env::var_os("SKILLRACK_CONFIG_DIR") {
-        return expand_home(PathBuf::from(base));
+        return expand_home(&base.to_string_lossy());
     }
     let root = if cfg!(target_os = "windows") {
         std::env::var_os("APPDATA")
@@ -87,17 +87,14 @@ pub fn forget_file(path: &Path) -> bool {
     }
 }
 
-fn expand_home(path: PathBuf) -> PathBuf {
-    let Some(text) = path.to_str() else {
-        return path;
-    };
-    if text == "~" {
+pub(crate) fn expand_home(path: &str) -> PathBuf {
+    if path == "~" {
         return home_dir();
     }
-    if let Some(rest) = text.strip_prefix("~/") {
+    if let Some(rest) = path.strip_prefix("~/") {
         return home_dir().join(rest);
     }
-    path
+    PathBuf::from(path)
 }
 
 fn home_dir() -> PathBuf {

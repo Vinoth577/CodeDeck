@@ -18,6 +18,7 @@ mod stats;
 
 mod problems;
 mod session;
+mod time;
 
 pub use client::SiteClient;
 pub use config::{config_dir, cookies_path};
