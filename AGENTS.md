@@ -60,6 +60,13 @@ One map per audience: `AGENTS.md` (agents), `README.md` (humans),
     decision; never let docs and code drift silently.
 15. **Keep context small:** read the one relevant doc, not the whole corpus.
     Leave a receipt (changed, checks run/skipped, next step) in `HANDOFF.md`.
+16. **Keep code small and organized:** respect the size ceilings and folder
+    layout in *Size and organization* below; split by concern instead of
+    growing a mega-file.
+17. **Commit after every change:** no completed change stays uncommitted.
+    Stage only the files that change belongs to (never sweep in unrelated
+    work), use a short conventional subject (`docs:`, `feat(ui):`,
+    `fix(cli):`), and keep the message about the change, not the chat.
 
 ## Architecture (short)
 
@@ -85,6 +92,20 @@ One map per audience: `AGENTS.md` (agents), `README.md` (humans),
 - No duplicate boilerplate; centralize brittle ids/URLs/timeouts as named
   constants (never change live-verified values); never swallow exceptions
   silently; ≤ ~100 cols; one statement per line.
+
+## Size and organization
+
+- **File ceiling ≤ 250 lines; function ceiling ≤ 60 lines** (approximate, not
+  targets). Split by concern before crossing them — one module per
+  responsibility; don't grow a mega-file and don't dump everything in one file.
+- Exempt: generated code (`ffig/`, `crates/runtime/src/frb_generated.rs`) —
+  never hand-split it.
+- Existing oversized files are legacy debt: split them when the task next
+  touches them; don't add more to them.
+- Folders mirror the planes and concerns (`crates/<crate>/src/<concern>.rs`,
+  `tools/<tool>.<ext>`, `tests/golden/<area>/`); no dumping grounds
+  (`utils.rs`, `misc/`, `helpers.*`). Reuse an existing concern-owned module
+  before creating a new file.
 
 ## Harness (guides and sensors)
 
@@ -131,4 +152,5 @@ edit rules or memory before the diagnosis is written.
 5. Implement + offline tests; run the cheap sensors.
 6. Live-verify read-only before any mutating run (needs approval).
 7. Record the receipt: changed, checks run/skipped, unresolved, next step.
-8. Report; wait for confirmation before the next area.
+8. Commit the step (golden rule 17); never leave it uncommitted.
+9. Report; wait for confirmation before the next area.
