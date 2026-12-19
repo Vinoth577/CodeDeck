@@ -36,9 +36,9 @@ class StatsCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: CodeDeckSpace.md),
-          LayoutBuilder(
-            builder: (context, constraints) {
-              if (constraints.maxWidth < 480) {
+          Builder(
+            builder: (context) {
+              if (MediaQuery.sizeOf(context).width < 480) {
                 return Column(
                   children: [
                     StatsSolvedMetric(stats: stats, compact: true),

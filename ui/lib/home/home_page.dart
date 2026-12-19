@@ -3,10 +3,12 @@ import 'package:material_ui/material_ui.dart';
 import '../design/background.dart';
 import '../design/tokens.dart';
 import 'app_shell.dart';
-import 'challenge_calendar_card.dart';
+import 'calendar_challenge/calendar_challenge_card.dart';
 import 'continue_practice/continue_practice_card.dart';
-import 'home_cards.dart';
 import 'home_header.dart';
+import 'home_content_layout.dart';
+import 'stats/stats_card.dart';
+import 'streak/streak_card.dart';
 
 class CodeDeckHomePage extends StatefulWidget {
   const CodeDeckHomePage({super.key});
@@ -94,8 +96,8 @@ class _HomeBody extends StatelessWidget {
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 1440),
               child: stacked
-                  ? _StackedHome(onBrowse: onBrowse)
-                  : _DesktopHome(onBrowse: onBrowse),
+                  ? _HomeContent(mobile: true, onBrowse: onBrowse)
+                  : _HomeContent(mobile: false, onBrowse: onBrowse),
             ),
           ),
         );
@@ -104,48 +106,75 @@ class _HomeBody extends StatelessWidget {
   }
 }
 
-class _StackedHome extends StatelessWidget {
-  const _StackedHome({required this.onBrowse});
+class _HomeContent extends StatelessWidget {
+  const _HomeContent({required this.mobile, required this.onBrowse});
 
+  final bool mobile;
   final VoidCallback onBrowse;
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        const HomeStatsCard(),
-        const SizedBox(height: 16),
-        const ChallengeCalendarCard(),
-        const SizedBox(height: 16),
-        ContinuePracticeCard(attempts: const [], onBrowse: onBrowse),
-      ],
+    return HomeContentLayout(
+      mobile: mobile,
+      stats: const StatsCard(),
+      streak: const StreakCard(
+        snapshot: StreakSnapshot(
+          hasAttempts: false,
+          currentStreak: null,
+          bestStreak: null,
+          days: [
+            StreakDay(label: 'M', state: StreakDayState.inactive),
+            StreakDay(label: 'T', state: StreakDayState.inactive),
+            StreakDay(label: 'W', state: StreakDayState.inactive),
+            StreakDay(label: 'T', state: StreakDayState.inactive),
+            StreakDay(label: 'F', state: StreakDayState.inactive),
+            StreakDay(label: 'S', state: StreakDayState.inactive),
+            StreakDay(label: 'S', state: StreakDayState.inactive),
+          ],
+        ),
+      ),
+      calendarChallenge: const _UnavailableCalendarChallenge(),
+      continuePractice: ContinuePracticeCard(
+        attempts: const [],
+        onBrowse: onBrowse,
+      ),
     );
   }
 }
 
-class _DesktopHome extends StatelessWidget {
-  const _DesktopHome({required this.onBrowse});
+class _UnavailableCalendarChallenge extends StatefulWidget {
+  const _UnavailableCalendarChallenge();
 
-  final VoidCallback onBrowse;
+  @override
+  State<_UnavailableCalendarChallenge> createState() =>
+      _UnavailableCalendarChallengeState();
+}
+
+class _UnavailableCalendarChallengeState
+    extends State<_UnavailableCalendarChallenge> {
+  late DateTime _month = DateTime(DateTime.now().year, DateTime.now().month);
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Expanded(
-          flex: 7,
-          child: Column(
-            children: [
-              const HomeStatsCard(),
-              const SizedBox(height: 16),
-              ContinuePracticeCard(attempts: const [], onBrowse: onBrowse),
-            ],
-          ),
-        ),
-        const SizedBox(width: 20),
-        const SizedBox(width: 360, child: ChallengeCalendarCard()),
-      ],
+    final today = DateTime.now();
+    return CalendarChallengeCard(
+      month: _month,
+      today: today,
+      activeDates: const {},
+      activeDayCount: 0,
+      challenge: null,
+      unavailableMessage: 'Daily challenges are not available yet.',
+      onPreviousMonth: () =>
+          setState(() => _month = DateTime(_month.year, _month.month - 1)),
+      onNextMonth: () =>
+          setState(() => _month = DateTime(_month.year, _month.month + 1)),
+      onSelectDate: (_) {},
+      onRetry: () {},
+      onSolve: () {},
+      bookmarked: false,
+      starred: false,
+      onBookmark: () {},
+      onStar: () {},
     );
   }
 }

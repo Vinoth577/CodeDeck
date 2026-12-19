@@ -108,6 +108,14 @@ Updated: 2026-12-19.
   `/tmp/opencode/codedeck-preview/continue_practice_mobile.png`.
   `flutter analyze`, `flutter test`, and the full render preview suite pass;
   the previously recorded mobile overflow did not recur.
+- Home content layout slice (2026-12-20): Home now composes the reusable stats,
+  streak, monthly calendar/challenge, and Continue Practice cards. Desktop uses
+  the 65/35 two-column layout with equal-height lower cards and a full-height
+  calendar/challenge panel; mobile stacks the four cards in the specified order
+  at 12px spacing. The compact calendar header wraps its month controls to
+  avoid phone-width overflow. `flutter analyze`, `flutter test`, and the full
+  preview render suite pass; Home captures are included in the background
+  previews under `/tmp/opencode/codedeck-preview/`.
 
 ## Next action
 

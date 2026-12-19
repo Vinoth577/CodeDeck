@@ -43,18 +43,17 @@ class CalendarMonthView extends StatelessWidget {
                 letterSpacing: 0.4,
               ),
             ),
-            if (compact) ...[
-              const Spacer(),
-              _MonthControls(
-                month: month,
-                onPrevious: onPreviousMonth,
-                onNext: onNextMonth,
-                compact: true,
-              ),
-            ],
           ],
         ),
-        if (!compact) ...[
+        if (compact) ...[
+          const SizedBox(height: CodeDeckSpace.xs),
+          _MonthControls(
+            month: month,
+            onPrevious: onPreviousMonth,
+            onNext: onNextMonth,
+            compact: true,
+          ),
+        ] else ...[
           const SizedBox(height: CodeDeckSpace.sm),
           _MonthControls(
             month: month,
