@@ -67,12 +67,7 @@ pub async fn fetch_mcq_detail(client: &SiteClient, row_index: usize) -> SiteResu
 }
 
 async fn code_page_form(client: &SiteClient) -> SiteResult<String> {
-    let html = get_html(client, CODE_PATH, "code reports").await?;
-    let Some(form) = find_form_with_field(&html, CODE_FORM_MARKER) else {
-        return Err(stats_err("code report form not found"));
-    };
-    let _ = form_view_state(&form, ErrorCode::Stats)?;
-    Ok(html)
+    get_html(client, CODE_PATH, "code reports").await
 }
 
 async fn fetch_code_page(
