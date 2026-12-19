@@ -32,30 +32,16 @@ pub struct Account {
     pub login_id: Option<String>,
 }
 
-/// Whether the client currently holds an authenticated SkillRack session.
-pub async fn is_authenticated(client: &SiteClient) -> bool {
-    let Ok(response) = client.get(HOME_PATH).await else {
-        return false;
-    };
-    if response.status() != reqwest::StatusCode::OK {
-        return false;
-    }
-    let Ok(text) = response.text().await else {
-        return false;
-    };
-    text.contains("Logout") && !text.contains(GATE_PASSWORD_PLACEHOLDER)
-}
-
-/// Reads name and roll number from the authenticated page header.
-pub async fn identify(client: &SiteClient) -> Option<Account> {
+async fn authenticated_home(client: &SiteClient) -> Option<String> {
     let response = client.get(HOME_PATH).await.ok()?;
     if response.status() != reqwest::StatusCode::OK {
         return None;
     }
     let text = response.text().await.ok()?;
-    if !text.contains("Logout") {
-        return None;
-    }
+    (text.contains("Logout") && !text.contains(GATE_PASSWORD_PLACEHOLDER)).then_some(text)
+}
+
+fn parse_account(text: &str) -> Option<Account> {
     let collapsed = text.split_whitespace().collect::<Vec<_>>().join(" ");
     let matched = IDENTITY_RE.captures(&collapsed)?;
     let name = matched.get(1)?.as_str().trim().to_owned();
@@ -67,6 +53,17 @@ pub async fn identify(client: &SiteClient) -> Option<Account> {
         display: Some(format!("{name}-{roll}")),
         login_id: Some(format!("{roll}@{college}")),
     })
+}
+
+/// Whether the client currently holds an authenticated SkillRack session.
+pub async fn is_authenticated(client: &SiteClient) -> bool {
+    authenticated_home(client).await.is_some()
+}
+
+/// Reads name and roll number from the authenticated page header.
+pub async fn identify(client: &SiteClient) -> Option<Account> {
+    let text = authenticated_home(client).await?;
+    parse_account(&text)
 }
 
 /// Container FORM login against `/j_security_check`, matching browser flow.
@@ -165,8 +162,8 @@ pub async fn authenticate(username: &str, password: &str) -> SiteResult<Account>
                 continue;
             }
         }
-        if is_authenticated(&client).await {
-            let account = identify(&client).await.unwrap_or_else(|| Account {
+        if let Some(text) = authenticated_home(&client).await {
+            let account = parse_account(&text).unwrap_or_else(|| Account {
                 username: username.to_owned(),
                 name: None,
                 display: None,
@@ -194,8 +191,8 @@ pub async fn ensure_session(
     password: Option<&str>,
 ) -> SiteResult<Option<Account>> {
     client.adopt_saved_session()?;
-    if is_authenticated(client).await {
-        return Ok(identify(client).await);
+    if let Some(text) = authenticated_home(client).await {
+        return Ok(parse_account(&text));
     }
     if let (Some(user), Some(secret)) = (username, password) {
         if !user.is_empty() && !secret.is_empty() {
