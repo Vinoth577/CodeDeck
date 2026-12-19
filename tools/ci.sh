@@ -14,6 +14,7 @@ run_rust() {
 run_python() {
     python3 -m unittest discover -s tools -p 'test_*.py'
     python3 tools/parity.py audit
+    PYTHONPATH=frontend python3 -m unittest discover -s frontend/tests -p 'test_*.py'
 }
 
 resolve_dart() {
