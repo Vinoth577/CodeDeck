@@ -15,8 +15,6 @@ void main() {
       expect(p.surfaceInset, const Color(0xFF0D0D0F));
       expect(p.border, const Color(0xFF27272A));
       expect(p.borderStrong, const Color(0xFF3F3F46));
-      expect(p.grid, const Color(0xFF101013));
-      expect(p.gridStrong, const Color(0xFF18181B));
       expect(p.text, const Color(0xFFFAFAFA));
       expect(p.text2, const Color(0xFFA1A1AA));
       expect(p.text3, const Color(0xFF71717A));
@@ -38,8 +36,6 @@ void main() {
       expect(p.surfaceInset, const Color(0xFFF4F4F5));
       expect(p.border, const Color(0xFFE4E4E7));
       expect(p.borderStrong, const Color(0xFFD4D4D8));
-      expect(p.grid, const Color(0xFFFAFAFA));
-      expect(p.gridStrong, const Color(0xFFF4F4F5));
       expect(p.text, const Color(0xFF09090B));
       expect(p.text2, const Color(0xFF52525B));
       expect(p.text3, const Color(0xFF71717A));
@@ -52,7 +48,7 @@ void main() {
       expect(p.scrim, const Color(0x99000000));
     });
 
-    test('layout, grid, and typography scales follow the design contract', () {
+    test('layout and typography scales follow the design contract', () {
       expect(CodeDeckSpace.xs, 4);
       expect(CodeDeckSpace.huge, 64);
       expect(CodeDeckRadius.panel, 12);
@@ -62,9 +58,6 @@ void main() {
       expect(CodeDeckLayout.desktopBreakpoint, 900);
       expect(CodeDeckLayout.controlHeightDesktop, 40);
       expect(CodeDeckLayout.controlHeightMobile, 48);
-      expect(CodeDeckGrid.minorStep, 32);
-      expect(CodeDeckGrid.majorStep, 128);
-      expect(CodeDeckGrid.majorStep % CodeDeckGrid.minorStep, 0);
       expect(CodeDeckFontSize.eyebrow, 11);
       expect(CodeDeckFontSize.h1, 30);
       expect(CodeDeckFontSize.display, 44);
@@ -101,14 +94,6 @@ void main() {
         'Strong border': (
           dark: CodeDeckPalette.dark.borderStrong,
           light: CodeDeckPalette.light.borderStrong,
-        ),
-        'Grid line': (
-          dark: CodeDeckPalette.dark.grid,
-          light: CodeDeckPalette.light.grid,
-        ),
-        'Grid line strong': (
-          dark: CodeDeckPalette.dark.gridStrong,
-          light: CodeDeckPalette.light.gridStrong,
         ),
         'Primary text': (
           dark: CodeDeckPalette.dark.text,

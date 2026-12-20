@@ -28,8 +28,6 @@ system changes.
 | Inset surface | `#0D0D0F` | `#F4F4F5` | Search and input fields |
 | Border | `#27272A` | `#E4E4E7` | Hairline separators and outlines |
 | Strong border | `#3F3F46` | `#D4D4D8` | Focus and stronger boundaries |
-| Grid line | `#101013` | `#FAFAFA` | Ledger canvas minor rules |
-| Grid line strong | `#18181B` | `#F4F4F5` | Ledger canvas major rules |
 | Primary text | `#FAFAFA` | `#09090B` | Headings and main content |
 | Secondary text | `#A1A1AA` | `#52525B` | Supporting content |
 | Muted text | `#71717A` | `#71717A` | Metadata and disabled states |
@@ -52,15 +50,10 @@ shadows.
 There is **one background for the whole app** and no per-screen backdrops:
 `CodeDeckBackground` in `ui/lib/design/background.dart`.
 
-- **Base canvas:** the Background token.
-- **Ledger grid:** static one-device-pixel rules on a 32px module in Grid
-  line; every fourth rule (128px) uses Grid line strong. Rules are square,
-  anti-alias free, and do not scroll with content.
-- No gradients, glow, glass, texture, or decorative shadows. The grid is the
-  only mark on the canvas; content and navigation mount above it.
-
-The grid steps are multiples of the 4px spacing base; light and dark map the
-same two token roles.
+- **Base canvas:** the Background token, a completely flat surface.
+- No grid, lines, pattern, texture, gradient, glow, vignette, noise, or
+  decorative shadows. Content, header, and navigation mount above the plain
+  canvas.
 
 ## Type, spacing, and shape
 
@@ -114,12 +107,13 @@ with the ember and active-day count once activity exists. Stats use three
 aligned measures (solved, attempted, accuracy) and must use supported data
 only. Continue Practice has a useful first-run empty state.
 
-The Home header contains the app name and compact search. Do not add a “Home /
-Today” heading. Use a foldable desktop navigation rail with profile controls
-at its bottom; at narrow/mobile widths use icon-only bottom navigation. The
-first UI slice implements the shell and Home only. These are layout rules;
-the Zinc Mono Ledger tokens, typography, borders, and shared background above
-remain the visual rules.
+The shared app shell follows `ui/specs/app_shell.md`: a 64px top row with the
+sidebar brand, search, streak, sync status, and connectivity pill, plus a
+64px/240px desktop sidebar with PROFILE at its bottom. Do not add a “Home /
+Today” heading. At narrow/mobile widths keep the compact header and icon-only
+bottom navigation. The first UI slice implements the shell and Home only.
+These are layout rules; the Zinc Mono Ledger tokens, typography, borders, and
+plain shared background above remain the visual rules.
 
 ## Source of truth and implementation check
 

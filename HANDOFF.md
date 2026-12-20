@@ -3,7 +3,7 @@
 Read `AGENTS.md` first. This file contains current state only; `DECISIONS.md`
 owns decisions.
 
-Updated: 2026-12-19.
+Updated: 2026-12-20.
 
 ## Current state
 
@@ -26,8 +26,9 @@ Updated: 2026-12-19.
 - Rust backend crates, `assets/corpus/bundle.json`, golden fixtures, the local
   validation CLI, and bridge generation remain intact.
 - The fresh `ui/` foundation includes Zinc Mono Ledger tokens, theme, bundled
-  Geist + JetBrains Mono fonts, and the single app-wide background
-  (`lib/design/background.dart`: canvas + 32px/128px ledger grid).
+  Geist + JetBrains Mono fonts, bundled logo/wordmark SVGs, and the single
+  app-wide background (`lib/design/background.dart`: flat `#09090B` canvas with
+  no grid or texture, per `DECISIONS.md` C25).
 - Phase 1 of the post-audit refactor (see `DECISIONS.md` C24) is done with
   zero behavior change: no-op `progress` calls removed from the crawl
   flow, the dead `rows.last()` block in the stats code-report loop replaced
@@ -36,10 +37,11 @@ Updated: 2026-12-19.
   medals handler removed, and the test-only parser re-exports gated
   behind a new `testing` feature of `codedeck-site` (self dev-dependency
   enables it for `crates/site/tests`).
-- The first Home UI slice is implemented: responsive app shell, foldable
-  desktop rail, compact header, Home stats/continue panels, combined weekly
-  calendar + challenge card, and icon-only mobile navigation. Challenge data
-  and live activity are not connected; placeholders communicate that state.
+- The first Home UI slice is implemented: responsive AppShell (shared 64px top
+  row, 64/240px sidebar, PROFILE entry), compact mobile header, Home
+  stats/continue panels, combined weekly calendar + challenge card, and
+  icon-only mobile navigation. No footer; challenge data and live account
+  status are not connected; placeholders communicate that state.
 - Fresh UI work follows `FUNCTIONAL-BRIEF.md` (screens/routes),
   `DESIGN-CONCEPT.md` (Zinc Mono Ledger + Background, C19), and Section C scope
   (C20/C21).
@@ -125,6 +127,22 @@ Updated: 2026-12-19.
   and the preview suite pass. Refreshed captures:
   `/tmp/opencode/codedeck-preview/background_desktop_dark.png` and
   `/tmp/opencode/codedeck-preview/background_phone_dark.png`.
+- AppShell slice (2026-12-20, `ui/specs/app_shell.md`, C25): added
+  `ui/lib/shell/` (top bar, 64/240px sidebar, custom-painted glyphs,
+  collapsed/expanded hover/active/selected states, tooltips, profile entry,
+  mobile navigation) using caller-provided `ShellStatus` (nullable streak/sync
+  plus online/offline). Home passes explicit placeholders (`--`, `NOT SYNCED`,
+  OFFLINE) until data is wired; removed `_HomeFooter` and the old desktop
+  `WorkspaceRail`. Flattened `CodeDeckBackground` to `#09090B` and removed grid
+  tokens/`CodeDeckGrid`; updated `DESIGN-CONCEPT.md` and `DECISIONS.md` C25.
+  Added `flutter_svg` and `ui/assets/logo.svg` + `wordmark.svg`. Split shell
+  tests into `app_top_bar_test.dart`, `app_sidebar_test.dart`, and
+  `home_shell_test.dart`. Refreshed required checks: `flutter analyze` clean,
+  `flutter test` 26 passed, preview suite 17 passed. Shell captures:
+  `/tmp/opencode/codedeck-preview/app_shell_expanded.png`,
+  `app_shell_collapsed.png`, `app_shell_header_online.png`,
+  `app_shell_header_offline.png`,
+  `app_shell_header_placeholders.png`.
 
 ## Next action
 

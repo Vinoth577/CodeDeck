@@ -2,7 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../design/background.dart';
 import '../design/tokens.dart';
-import 'app_shell.dart';
+import '../shell/app_shell.dart';
+import '../shell/mobile_navigation.dart';
 import 'calendar_challenge/calendar_challenge_card.dart';
 import 'continue_practice/continue_practice_card.dart';
 import 'home_header.dart';
@@ -25,35 +26,29 @@ class _CodeDeckHomePageState extends State<CodeDeckHomePage> {
     return LayoutBuilder(
       builder: (context, constraints) {
         final mobile = constraints.maxWidth < CodeDeckLayout.desktopBreakpoint;
+        final body = _HomeBody(
+          mobile: mobile,
+          onBrowse: () => _onDestination(WorkspaceDestination.practice),
+        );
         return Scaffold(
           backgroundColor: Colors.transparent,
           body: CodeDeckBackground(
-            child: Row(
-              children: [
-                if (!mobile)
-                  WorkspaceRail(
+            child: mobile
+                ? Column(
+                    children: [
+                      HomeHeader(streakDays: 0, compact: true),
+                      Expanded(child: body),
+                    ],
+                  )
+                : AppShell(
+                    status: ShellStatus.unavailable,
                     collapsed: _railCollapsed,
-                    onToggle: () =>
+                    selected: WorkspaceDestination.home,
+                    onToggleSidebar: () =>
                         setState(() => _railCollapsed = !_railCollapsed),
                     onDestination: _onDestination,
+                    child: body,
                   ),
-                Expanded(
-                  child: Column(
-                    children: [
-                      HomeHeader(streakDays: 0, compact: mobile),
-                      Expanded(
-                        child: _HomeBody(
-                          mobile: mobile,
-                          onBrowse: () =>
-                              _onDestination(WorkspaceDestination.practice),
-                        ),
-                      ),
-                      const _HomeFooter(),
-                    ],
-                  ),
-                ),
-              ],
-            ),
           ),
           bottomNavigationBar: mobile
               ? MobileNavigation(onDestination: _onDestination)
@@ -65,16 +60,14 @@ class _CodeDeckHomePageState extends State<CodeDeckHomePage> {
 
   void _onDestination(WorkspaceDestination destination) {
     if (destination == WorkspaceDestination.home) return;
-    final label = switch (destination) {
-      WorkspaceDestination.home => 'Home',
-      WorkspaceDestination.practice => 'Practice',
-      WorkspaceDestination.progress => 'Progress',
-      WorkspaceDestination.compete => 'Compete',
-    };
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        SnackBar(content: Text('$label will be added in a later UI slice.')),
+        SnackBar(
+          content: Text(
+            '${destination.title} will be added in a later UI slice.',
+          ),
+        ),
       );
   }
 }
@@ -175,33 +168,6 @@ class _UnavailableCalendarChallengeState
       starred: false,
       onBookmark: () {},
       onStar: () {},
-    );
-  }
-}
-
-class _HomeFooter extends StatelessWidget {
-  const _HomeFooter();
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.palette;
-    return Container(
-      height: 32,
-      padding: const EdgeInsets.symmetric(horizontal: 24),
-      decoration: BoxDecoration(
-        color: palette.surface,
-        border: Border(top: BorderSide(color: palette.border)),
-      ),
-      alignment: Alignment.centerLeft,
-      child: Text(
-        '938 PROBLEMS IN THE BUNDLED CORPUS',
-        style: TextStyle(
-          color: palette.text3,
-          fontFamily: CodeDeckFonts.mono,
-          fontSize: CodeDeckFontSize.eyebrow,
-          letterSpacing: 0.45,
-        ),
-      ),
     );
   }
 }

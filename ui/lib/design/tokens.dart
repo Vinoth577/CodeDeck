@@ -14,8 +14,6 @@ class CodeDeckPalette {
     required this.surfaceInset,
     required this.border,
     required this.borderStrong,
-    required this.grid,
-    required this.gridStrong,
     required this.text,
     required this.text2,
     required this.text3,
@@ -38,12 +36,6 @@ class CodeDeckPalette {
   final Color surfaceInset;
   final Color border;
   final Color borderStrong;
-
-  /// Minor rule of the app-wide ledger canvas.
-  final Color grid;
-
-  /// Major rule of the app-wide ledger canvas.
-  final Color gridStrong;
   final Color text;
   final Color text2;
   final Color text3;
@@ -67,8 +59,6 @@ class CodeDeckPalette {
     surfaceInset: Color(0xFF0D0D0F),
     border: Color(0xFF27272A),
     borderStrong: Color(0xFF3F3F46),
-    grid: Color(0xFF101013),
-    gridStrong: Color(0xFF18181B),
     text: Color(0xFFFAFAFA),
     text2: Color(0xFFA1A1AA),
     text3: Color(0xFF71717A),
@@ -93,8 +83,6 @@ class CodeDeckPalette {
     surfaceInset: Color(0xFFF4F4F5),
     border: Color(0xFFE4E4E7),
     borderStrong: Color(0xFFD4D4D8),
-    grid: Color(0xFFFAFAFA),
-    gridStrong: Color(0xFFF4F4F5),
     text: Color(0xFF09090B),
     text2: Color(0xFF52525B),
     text3: Color(0xFF71717A),
@@ -154,16 +142,6 @@ abstract final class CodeDeckLayout {
   static const double proseMeasure = 72 * 8;
 }
 
-/// The single ledger canvas drawn behind every screen.
-///
-/// Both steps are multiples of the 4px base scale: a fine 32px rule with a
-/// stronger 128px rule to keep the surface measured without becoming a
-/// decoration. No gradients, glow, glass, or shadows are used.
-abstract final class CodeDeckGrid {
-  static const double minorStep = 32;
-  static const double majorStep = 128;
-}
-
 abstract final class CodeDeckFonts {
   static const String sans = 'Geist';
   static const String mono = 'JetBrains Mono';
@@ -173,6 +151,7 @@ abstract final class CodeDeckFonts {
 abstract final class CodeDeckFontSize {
   static const double eyebrow = 11;
   static const double caption = 12;
+  static const double brand = 17;
   static const double body = 14;
   static const double h4 = 16;
   static const double h3 = 18;

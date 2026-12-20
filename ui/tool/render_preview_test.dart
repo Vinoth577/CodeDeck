@@ -6,11 +6,13 @@ import 'package:codedeck/design/theme.dart';
 import 'package:codedeck/home/stats/stats_card.dart';
 import 'package:codedeck/home/streak/streak_card.dart';
 import 'package:codedeck/home/continue_practice/continue_practice_card.dart';
+import 'package:codedeck/shell/app_shell.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'app_shell_preview.dart';
 import 'calendar_challenge_preview.dart';
 
 const _previewStats = StatsSnapshot(
@@ -308,6 +310,81 @@ void main() {
       size: const Size(390, 844),
       pixelRatio: 2,
       directory: directory,
+    );
+  });
+
+  testWidgets('app shell expanded preview', (tester) async {
+    await renderAppShellPreview(
+      tester,
+      name: 'app_shell_expanded.png',
+      size: const Size(1440, 900),
+      pixelRatio: 1,
+      directory: directory,
+      collapsed: false,
+      selected: WorkspaceDestination.practice,
+      status: const ShellStatus(
+        streakCount: 12,
+        syncLabel: 'SYNCED 4m',
+        connectivity: ConnectivityStatus.online,
+      ),
+    );
+  });
+
+  testWidgets('app shell collapsed preview', (tester) async {
+    await renderAppShellPreview(
+      tester,
+      name: 'app_shell_collapsed.png',
+      size: const Size(1440, 900),
+      pixelRatio: 1,
+      directory: directory,
+      collapsed: true,
+      selected: WorkspaceDestination.practice,
+      status: const ShellStatus(
+        streakCount: 12,
+        syncLabel: 'SYNCED 4m',
+        connectivity: ConnectivityStatus.online,
+      ),
+    );
+  });
+
+  testWidgets('app shell header online preview', (tester) async {
+    await renderAppHeaderPreview(
+      tester,
+      name: 'app_shell_header_online.png',
+      size: const Size(1000, 64),
+      pixelRatio: 1,
+      directory: directory,
+      status: const ShellStatus(
+        streakCount: 12,
+        syncLabel: 'SYNCED 4m',
+        connectivity: ConnectivityStatus.online,
+      ),
+    );
+  });
+
+  testWidgets('app shell header offline preview', (tester) async {
+    await renderAppHeaderPreview(
+      tester,
+      name: 'app_shell_header_offline.png',
+      size: const Size(1000, 64),
+      pixelRatio: 1,
+      directory: directory,
+      status: const ShellStatus(
+        streakCount: 12,
+        syncLabel: 'SYNCED 4m',
+        connectivity: ConnectivityStatus.offline,
+      ),
+    );
+  });
+
+  testWidgets('app shell header placeholders preview', (tester) async {
+    await renderAppHeaderPreview(
+      tester,
+      name: 'app_shell_header_placeholders.png',
+      size: const Size(1000, 64),
+      pixelRatio: 1,
+      directory: directory,
+      status: ShellStatus.unavailable,
     );
   });
 }

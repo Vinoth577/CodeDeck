@@ -39,7 +39,7 @@ class HomeContentLayout extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Expanded(
-          flex: 70,
+            flex: 70,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
