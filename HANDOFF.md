@@ -47,6 +47,12 @@ Updated: 2026-12-20.
   (C20/C21).
 - Native bridge loaders and packaging for Windows, macOS, Android, and iOS
   remain future work as before.
+- Windows UI scaffold generated (`ui/windows/`, Flutter 3.50.3, binary name
+  `codedeck`) so a Windows clone runs the UI with `flutter pub get` +
+  `flutter run -d windows` and no `flutter create` step; run steps are in
+  `ui/README.md`. The Windows build itself is unverified on this Linux host
+  (needs a Windows machine or CI runner); Linux `flutter analyze`/`test`
+  still pass after generation.
 - Pending untracked UI files are committed individually (2026-12-20):
   `ui/specs/app_shell.md`, `ui/specs/cal-challenge-card-layout.md`,
   `ui/specs/continue_practice_card.md`, `ui/specs/stats-card-layout.md`,

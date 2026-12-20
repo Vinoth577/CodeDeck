@@ -16,6 +16,17 @@ flutter test
 flutter run -d linux
 ```
 
+Windows (native, PowerShell; needs the Flutter SDK on `PATH`, Visual Studio
+Build Tools with the "Desktop development with C++" workload, and Developer
+Mode enabled for `pub get` symlinks). The `windows/` scaffold is committed,
+so no `flutter create` step is needed:
+
+```powershell
+cd ui
+flutter pub get
+flutter run -d windows
+```
+
 Sensors: `../../tools/ci.sh ui` runs pub get, format check, analyze, and tests.
 
 Headless background previews (desktop + phone, dark + light PNGs):
