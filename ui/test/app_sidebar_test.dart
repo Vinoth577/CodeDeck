@@ -74,6 +74,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Close sidebar'), findsOneWidget);
+      expect(tester.getSize(find.text('Close sidebar')).width, lessThan(220));
       expect(
         find.byWidgetPredicate(
           (widget) =>
@@ -116,6 +117,7 @@ void main() {
       await gesture.moveTo(tester.getCenter(find.byType(CodeDeckLogoMark)));
       await tester.pumpAndSettle();
       expect(find.text('Open sidebar'), findsOneWidget);
+      expect(tester.getSize(find.text('Open sidebar')).width, lessThan(220));
       expect(find.byType(CodeDeckLogoMark), findsNothing);
       expect(
         find.byWidgetPredicate(
@@ -124,6 +126,17 @@ void main() {
         ),
         findsOneWidget,
       );
+      for (final element in find.byType(Container).evaluate()) {
+        final container = element.widget as Container;
+        final decoration = container.decoration;
+        if (decoration is BoxDecoration &&
+            decoration.color == CodeDeckPalette.dark.surfaceRaised) {
+          expect(
+            (element.renderObject! as RenderBox).size.width,
+            lessThan(260),
+          );
+        }
+      }
 
       await gesture.moveTo(const Offset(400, 400));
       await tester.pumpAndSettle();
@@ -140,6 +153,30 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tapAt(const Offset(32, 32));
       expect(toggled, isTrue);
+    });
+
+    testWidgets('leaving the collapsed logo reverts to the mark and hides '
+        'the tooltip', (tester) async {
+      await pumpShell(tester, collapsed: true);
+
+      final gesture = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await gesture.addPointer(location: Offset.zero);
+      addTearDown(gesture.removePointer);
+
+      await gesture.moveTo(const Offset(32, 32));
+      await tester.pumpAndSettle();
+      expect(find.byType(CodeDeckLogoMark), findsNothing);
+      expect(find.text('Open sidebar'), findsOneWidget);
+
+      await gesture.moveTo(const Offset(55, 32));
+      await tester.pumpAndSettle();
+      expect(find.byType(CodeDeckLogoMark), findsOneWidget);
+      expect(find.text('Open sidebar'), findsNothing);
+
+      await gesture.moveTo(const Offset(32, 32));
+      await tester.pumpAndSettle();
+      expect(find.byType(CodeDeckLogoMark), findsNothing);
+      expect(find.text('Open sidebar'), findsOneWidget);
     });
   });
 }

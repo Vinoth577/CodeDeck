@@ -25,12 +25,15 @@ class _SidebarTooltipState extends State<SidebarTooltip> {
   OverlayEntry? _entry;
 
   @override
+  void initState() {
+    super.initState();
+    if (widget.visible) _scheduleSync();
+  }
+
+  @override
   void didUpdateWidget(covariant SidebarTooltip oldWidget) {
     super.didUpdateWidget(oldWidget);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      _sync();
-    });
+    _scheduleSync();
   }
 
   @override
@@ -39,47 +42,64 @@ class _SidebarTooltipState extends State<SidebarTooltip> {
     super.dispose();
   }
 
+  void _scheduleSync() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _sync();
+    });
+  }
+
   void _sync() {
-    if (widget.visible && _entry == null) {
-      final palette = context.palette;
-      _entry = OverlayEntry(
-        builder: (_) => CompositedTransformFollower(
-          link: _link,
-          showWhenUnlinked: false,
-          targetAnchor: Alignment.centerRight,
-          followerAnchor: Alignment.centerLeft,
-          offset: const Offset(ShellMetrics.tooltipOffset, 0),
-          child: IgnorePointer(
-            child: Material(
-              color: Colors.transparent,
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: CodeDeckSpace.sm + 2,
-                  vertical: CodeDeckSpace.xs + 2,
-                ),
-                decoration: BoxDecoration(
-                  color: palette.surfaceRaised,
-                  border: Border.all(color: palette.border),
-                  borderRadius: BorderRadius.circular(CodeDeckRadius.control),
-                ),
-                child: Text(
-                  widget.message,
-                  style: TextStyle(
-                    color: palette.text,
-                    fontFamily: CodeDeckFonts.sans,
-                    fontSize: CodeDeckFontSize.caption,
-                    height: 1.2,
-                  ),
+    if (widget.visible) {
+      if (_entry == null) {
+        _entry = OverlayEntry(builder: _buildOverlay);
+        Overlay.of(context, rootOverlay: true).insert(_entry!);
+      } else {
+        _entry!.markNeedsBuild();
+      }
+    } else {
+      _remove();
+    }
+  }
+
+  Widget _buildOverlay(BuildContext overlayContext) {
+    final palette = overlayContext.palette;
+    return Positioned(
+      left: 0,
+      top: 0,
+      child: CompositedTransformFollower(
+        link: _link,
+        showWhenUnlinked: false,
+        targetAnchor: Alignment.centerRight,
+        followerAnchor: Alignment.centerLeft,
+        offset: const Offset(ShellMetrics.tooltipOffset, 0),
+        child: IgnorePointer(
+          child: Material(
+            color: Colors.transparent,
+            child: Container(
+              padding: const EdgeInsets.symmetric(
+                horizontal: CodeDeckSpace.sm + 2,
+                vertical: CodeDeckSpace.xs + 2,
+              ),
+              decoration: BoxDecoration(
+                color: palette.surfaceRaised,
+                border: Border.all(color: palette.border),
+                borderRadius: BorderRadius.circular(CodeDeckRadius.control),
+              ),
+              child: Text(
+                widget.message,
+                style: TextStyle(
+                  color: palette.text,
+                  fontFamily: CodeDeckFonts.sans,
+                  fontSize: CodeDeckFontSize.caption,
+                  height: 1.2,
                 ),
               ),
             ),
           ),
         ),
-      );
-      Overlay.of(context, rootOverlay: true).insert(_entry!);
-    } else if (!widget.visible) {
-      _remove();
-    }
+      ),
+    );
   }
 
   void _remove() {

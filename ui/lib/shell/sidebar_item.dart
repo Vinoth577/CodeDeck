@@ -29,6 +29,14 @@ class _SidebarItemState extends State<SidebarItem> {
   bool _hovered = false;
 
   @override
+  void didUpdateWidget(covariant SidebarItem oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.collapsed != widget.collapsed) {
+      _hovered = false;
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final palette = context.palette;
     final active = widget.selected || _hovered;

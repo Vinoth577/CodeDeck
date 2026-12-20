@@ -103,6 +103,15 @@ class _SidebarHeaderState extends State<_SidebarHeader> {
   bool _toggleHovered = false;
 
   @override
+  void didUpdateWidget(covariant _SidebarHeader oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.collapsed != widget.collapsed) {
+      _headerHovered = false;
+      _toggleHovered = false;
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final palette = context.palette;
     final collapsed = widget.collapsed;
@@ -116,13 +125,13 @@ class _SidebarHeaderState extends State<_SidebarHeader> {
   }
 
   Widget _collapsedHeader(CodeDeckPalette palette) {
-    return MouseRegion(
-      onEnter: (_) => setState(() => _headerHovered = true),
-      onExit: (_) => setState(() => _headerHovered = false),
-      child: SidebarTooltip(
-        message: ShellStrings.openSidebar,
-        visible: _headerHovered,
-        child: Center(
+    return Center(
+      child: MouseRegion(
+        onEnter: (_) => setState(() => _headerHovered = true),
+        onExit: (_) => setState(() => _headerHovered = false),
+        child: SidebarTooltip(
+          message: ShellStrings.openSidebar,
+          visible: _headerHovered,
           child: _headerHovered
               ? _SidebarButton(
                   glyph: ShellGlyphKind.panelOpen,

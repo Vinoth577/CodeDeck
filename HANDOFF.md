@@ -143,6 +143,14 @@ Updated: 2026-12-20.
   `app_shell_collapsed.png`, `app_shell_header_online.png`,
   `app_shell_header_offline.png`,
   `app_shell_header_placeholders.png`.
+- AppShell hover fix (2026-12-20): constrained sidebar tooltip overlays with
+  `Positioned(left: 0, top: 0)` so they shrink-wrap beside the hovered item
+  instead of filling the Overlay; synced tooltip overlay on init/update;
+  reset collapsed/expanded hover flags when mode changes; scoped the collapsed
+  logo hover region to the mark/button. Added regression tests for small
+  tooltip bounds, initial-visible/message updates, hover exit, and
+  collapse/expand cycles. `flutter analyze` clean, `flutter test` 29 passed,
+  preview suite 17 passed.
 
 ## Next action
 
