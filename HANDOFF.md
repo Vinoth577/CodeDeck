@@ -165,6 +165,13 @@ Updated: 2026-12-20.
   expired-view message. Added daily-board, global-rank, rows-enforcement and
   redirect mock tests; `cargo test -p codedeck-site` (20 live-flow tests),
   clippy `-D warnings` and fmt pass.
+- Solver generated code-field port (2026-12-20, skillrack-cli `72c3a53`):
+  `find_code_field` collects named textareas with `#codediv` nesting, prefers
+  `txtCode` and otherwise uses the daily page's generated field; snapshot,
+  Save and Run payloads now post `editor.code_field` instead of the hardcoded
+  `txtCode` (the test-only `find_txtcode` wrapper stays for Learn summaries).
+  Added the daily editor fixture plus run/save mock tests that assert the
+  generated field is posted; all site tests, clippy and fmt pass.
 
 ## Next action
 

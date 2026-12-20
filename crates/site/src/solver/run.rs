@@ -82,7 +82,13 @@ fn override_value<'a>(
         ),
     ];
     if editor.kind == "free" {
-        overrides.push(("txtCode".to_owned(), code.unwrap_or_default().to_owned()));
+        overrides.push((
+            editor
+                .code_field
+                .clone()
+                .unwrap_or_else(|| "txtCode".to_owned()),
+            code.unwrap_or_default().to_owned(),
+        ));
     } else {
         let provided = blanks.unwrap_or(&[]);
         if provided.len() != editor.blank_fields.len() {
@@ -254,9 +260,13 @@ pub async fn save_solution(
     }
     post_snapshot(client, editor, code, language).await?;
     let save_button = editor.save_button.clone().unwrap_or_default();
+    let code_field = editor
+        .code_field
+        .clone()
+        .unwrap_or_else(|| "txtCode".to_owned());
     let overrides = vec![
         (save_button.clone(), save_button.clone()),
-        ("txtCode".to_owned(), code.to_owned()),
+        (code_field.clone(), code.to_owned()),
         (
             "langs_input".to_owned(),
             language
@@ -271,7 +281,7 @@ pub async fn save_solution(
     let execute = editor
         .save_execute
         .clone()
-        .unwrap_or_else(|| format!("txtCode {save_button}"));
+        .unwrap_or_else(|| format!("{code_field} {save_button}"));
     set_field(
         &mut data,
         codedeck_http::PARTIAL_EXECUTE,

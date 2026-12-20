@@ -70,8 +70,12 @@ pub async fn post_snapshot(
         .map(str::to_owned)
         .or_else(|| editor.selected_language.clone())
         .unwrap_or_default();
+    let code_field = editor
+        .code_field
+        .clone()
+        .unwrap_or_else(|| "txtCode".to_owned());
     let overrides = vec![
-        ("txtCode".to_owned(), code.to_owned()),
+        (code_field.clone(), code.to_owned()),
         ("langs_input".to_owned(), language),
         (poll_id.clone(), poll_id.clone()),
     ];
@@ -81,11 +85,11 @@ pub async fn post_snapshot(
     let execute = editor
         .snapshot_execute
         .clone()
-        .unwrap_or_else(|| format!("txtCode {poll_id}"));
+        .unwrap_or_else(|| format!("{code_field} {poll_id}"));
     let render = editor
         .snapshot_render
         .clone()
-        .unwrap_or_else(|| "txtCode srmsg".to_owned());
+        .unwrap_or_else(|| format!("{code_field} srmsg"));
     set_field(
         &mut data,
         codedeck_http::PARTIAL_EXECUTE,

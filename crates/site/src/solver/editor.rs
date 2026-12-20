@@ -41,22 +41,67 @@ pub fn snapshot_config(html: &str) -> Option<(String, String, String)> {
     None
 }
 
+/// Collects `(name, text, inside #codediv)` for every named textarea.
+fn collect_textareas(
+    document: &HtmlDocument,
+    id: usize,
+    divs: &mut Vec<String>,
+    found: &mut Vec<(String, String, bool)>,
+) {
+    let Some(node) = document.node(id) else {
+        return;
+    };
+    if node.tag == "div" {
+        divs.push(node.attrs.get("id").cloned().unwrap_or_default());
+    }
+    if node.tag == "textarea" {
+        let name = node
+            .attrs
+            .get("name")
+            .or_else(|| node.attrs.get("id"))
+            .cloned()
+            .unwrap_or_default();
+        if !name.is_empty() {
+            let mut text = String::new();
+            collect_all_text(document, id, &mut text);
+            found.push((name, text, divs.iter().any(|div| div == "codediv")));
+        }
+    }
+    for child in &node.children {
+        if let HtmlChild::Element(child_id) = child {
+            collect_textareas(document, *child_id, divs, found);
+        }
+    }
+    if node.tag == "div" {
+        divs.pop();
+    }
+}
+
+/// Finds the free-editor code textarea: `(field name, initial code)`.
+///
+/// Most tracks name it `txtCode`; the daily challenge/test pages use a
+/// generated name (e.g. `nzqydny1797758772869`) inside `#codediv`.
+#[must_use]
+pub fn find_code_field(html: &str) -> Option<(String, String)> {
+    let document = parse_html(html);
+    let mut found = Vec::new();
+    collect_textareas(&document, document.root(), &mut Vec::new(), &mut found);
+    if found.is_empty() {
+        return None;
+    }
+    if let Some((name, code, _)) = found.iter().find(|(name, _, _)| name == "txtCode") {
+        return Some((name.clone(), code.clone()));
+    }
+    found
+        .into_iter()
+        .find(|(_, _, in_codediv)| *in_codediv)
+        .map(|(name, code, _)| (name, code))
+}
+
 /// Finds the value of the hidden `txtCode` textarea, preserving whitespace.
 #[must_use]
 pub fn find_txtcode(html: &str) -> Option<String> {
-    let document = parse_html(html);
-    let id = document
-        .iter_nodes(document.root())
-        .into_iter()
-        .find(|id| {
-            document.node(*id).is_some_and(|node| {
-                node.tag == "textarea"
-                    && node.attrs.get("name").is_some_and(|name| name == "txtCode")
-            })
-        })?;
-    let mut output = String::new();
-    collect_all_text(&document, id, &mut output);
-    Some(output)
+    find_code_field(html).and_then(|(name, code)| (name == "txtCode").then_some(code))
 }
 
 fn collect_all_text(document: &HtmlDocument, id: usize, output: &mut String) {
@@ -307,11 +352,12 @@ pub fn parse_editor(html: &str) -> SiteResult<Editor> {
         snapshot_render: snap.as_ref().map(|value| value.2.clone()),
         solutions: solutions_of(&document),
     };
-    let code = find_txtcode(html);
-    if editor.form_fields.contains_key("txtCode") || code.is_some() {
+    let code_field = find_code_field(html);
+    if editor.form_fields.contains_key("txtCode") || code_field.is_some() {
+        let (name, code) = code_field.unwrap_or_else(|| ("txtCode".to_owned(), String::new()));
         editor.kind = "free".to_owned();
-        editor.code_field = Some("txtCode".to_owned());
-        editor.initial_code = code.unwrap_or_default();
+        editor.code_field = Some(name);
+        editor.initial_code = code;
         return Ok(editor);
     }
     let (template, blanks) = multifib_template(&document);

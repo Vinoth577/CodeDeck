@@ -11,12 +11,15 @@ use tokio::net::TcpListener;
 struct Mock {
     base: String,
     handle: tokio::task::JoinHandle<()>,
+    requests: std::sync::Arc<std::sync::Mutex<Vec<String>>>,
 }
 
 async fn mock(responses: Vec<(String, String, String)>) -> Mock {
     let listener = TcpListener::bind("127.0.0.1:0").await.expect("bind");
     let addr = listener.local_addr().expect("addr");
     let base = format!("http://{addr}");
+    let requests: std::sync::Arc<std::sync::Mutex<Vec<String>>> = std::sync::Arc::default();
+    let captured = std::sync::Arc::clone(&requests);
     let handle = tokio::spawn(async move {
         for (method, path, body) in responses {
             let (mut stream, _) = listener.accept().await.expect("accept");
@@ -39,7 +42,8 @@ async fn mock(responses: Vec<(String, String, String)>) -> Mock {
                     }
                 }
             }
-            let text = String::from_utf8_lossy(&req);
+            let text = String::from_utf8_lossy(&req).into_owned();
+            captured.lock().expect("requests").push(text.clone());
             let first = text.lines().next().unwrap_or("");
             assert!(
                 first.starts_with(&format!("{method} {path} ")),
@@ -53,7 +57,11 @@ async fn mock(responses: Vec<(String, String, String)>) -> Mock {
             stream.write_all(resp.as_bytes()).await.expect("write");
         }
     });
-    Mock { base, handle }
+    Mock {
+        base,
+        handle,
+        requests,
+    }
 }
 
 fn header_end(req: &[u8]) -> Option<usize> {
@@ -576,6 +584,89 @@ async fn fetch_medals_students_page_posts_over_mock_http() {
     assert_eq!(medals.students[0].name, "PAGE USER");
     assert_eq!(medals.students[0].registration, "999");
     server.handle.await.expect("server");
+}
+
+#[tokio::test]
+async fn save_daily_solution_posts_generated_code_field() {
+    let path = "/faces/candidate/dailychallenge.xhtml".to_owned();
+    let server = mock(vec![
+        (
+            "POST".to_owned(),
+            path.clone(),
+            partial_table_update("srmsg", "", "VS-DAILY-2"),
+        ),
+        (
+            "POST".to_owned(),
+            path,
+            partial_table_update("srmsg", "Code saved successfully", "VS-DAILY-3"),
+        ),
+    ])
+    .await;
+    let client = SiteClient::new(Some(&server.base)).expect("client");
+    let mut editor = parse_editor(fixtures::DAILY_EDITOR_HTML).expect("editor");
+    let message = save_solution(
+        &client,
+        &mut editor,
+        "#include<stdio.h>\nint main(){}",
+        None,
+    )
+    .await
+    .expect("save");
+    assert_eq!(message, "Code saved successfully");
+    server.handle.await.expect("server");
+    let requests = server.requests.lock().expect("requests");
+    assert_eq!(requests.len(), 2);
+    for request in requests.iter() {
+        assert!(
+            request.contains("nzqydny1797758772869"),
+            "generated code field must be posted: {request}"
+        );
+        assert!(!request.contains("txtCode"), "txtCode must not be posted");
+    }
+}
+
+#[tokio::test]
+async fn run_daily_solution_posts_generated_code_field() {
+    let path = "/faces/candidate/dailychallenge.xhtml".to_owned();
+    let server = mock(vec![
+        (
+            "POST".to_owned(),
+            path.clone(),
+            partial_table_update("progresspanel", "Please wait...", "VS-DAILY-2"),
+        ),
+        (
+            "POST".to_owned(),
+            path,
+            partial_table_update(
+                "progresspanel",
+                "Great! Your code has passed. SUCCESS",
+                "VS-DAILY-3",
+            ),
+        ),
+    ])
+    .await;
+    let client = SiteClient::new(Some(&server.base)).expect("client");
+    let mut editor = parse_editor(fixtures::DAILY_EDITOR_HTML).expect("editor");
+    let spec = RunSpec {
+        code: Some("#include<stdio.h>\nint main(){}"),
+        blanks: None,
+        language: None,
+        custom: None,
+        timeout_s: 5.0,
+        poll_interval_s: 0.0,
+    };
+    let result = run_solution(&client, &mut editor, &spec)
+        .await
+        .expect("run");
+    assert_eq!(result.success, Some(true));
+    server.handle.await.expect("server");
+    let requests = server.requests.lock().expect("requests");
+    for request in requests.iter() {
+        assert!(
+            request.contains("nzqydny1797758772869"),
+            "generated code field must be posted: {request}"
+        );
+    }
 }
 
 #[tokio::test]

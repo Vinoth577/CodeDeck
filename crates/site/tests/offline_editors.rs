@@ -48,6 +48,25 @@ fn parse_multifib_editor_fixture() {
 }
 
 #[test]
+fn parse_daily_editor_discovers_generated_code_field() {
+    let editor = parse_editor(fixtures::DAILY_EDITOR_HTML).unwrap();
+    assert_eq!(editor.kind, "free");
+    assert_eq!(editor.code_field.as_deref(), Some("nzqydny1797758772869"));
+    assert!(editor.initial_code.contains("#include<stdio.h>"));
+    assert_eq!(editor.save_button.as_deref(), Some("j_id_98"));
+    assert_eq!(editor.run_button.as_deref(), Some("j_id_99"));
+    assert_eq!(editor.snapshot_poll.as_deref(), Some("snappoll"));
+    assert_eq!(
+        editor.snapshot_execute.as_deref(),
+        Some("nzqydny1797758772869,snappoll")
+    );
+    assert_eq!(
+        editor.snapshot_render.as_deref(),
+        Some("nzqydny1797758772869,srmsg")
+    );
+}
+
+#[test]
 fn parse_editor_rejects_detail_page() {
     assert!(parse_editor(fixtures::DETAIL_HTML).is_err());
 }
