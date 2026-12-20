@@ -75,6 +75,10 @@ impl VerifiedAccount {
     }
 }
 
+fn board(key: &str) -> BoardKind {
+    BoardKind::parse(key).expect("board")
+}
+
 fn accounts_file() -> Option<PathBuf> {
     std::env::var_os("CODDECK_LIVE_ACCOUNTS_FILE").map(PathBuf::from)
 }
@@ -170,7 +174,7 @@ async fn exercise_account(account: VerifiedAccount) -> Result<(), String> {
             account.label()
         ));
     }
-    fetch_board(&client, BoardKind::Code, Some(0), 20)
+    fetch_board(&client, board("code"), Some(0), 100)
         .await
         .map_err(|error| format!("leaderboard: {}", error.message))?;
     fetch_solved(&client, SolvedKind::Tracks)

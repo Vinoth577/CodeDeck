@@ -302,6 +302,11 @@ Updated: 2026-12-20.
   calendar, challenge and continue-practice panels; `StatsMetricTile` gained
   `leading`/`footer` so `StatsSolvedMetric` composes it instead of duplicating
   the tile shell. `flutter analyze` clean, `flutter test` 35 passed.
+- Architecture Phase 1 board registry (2026-12-20): `BoardKind` is now a handle
+  to a row in the `BOARDS` spec table (key, path, table id, daily row shape), so
+  adding a leaderboard is one row instead of five match arms; the live suite's
+  stale 20-row board fetch was corrected to the enforced 100. Site tests,
+  workspace clippy and fmt pass.
 - UI cleanup batch 1 (2026-12-20, audit): deleted the dead 446-line cluster
   (`home/challenge_calendar_card.dart`, `home/calendar_days.dart`,
   `home/home_cards.dart`, the `calendar_challenge.dart` barrel), removed a

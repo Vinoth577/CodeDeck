@@ -79,6 +79,10 @@ fn content_length(req: &[u8]) -> Option<usize> {
     None
 }
 
+fn board(key: &str) -> BoardKind {
+    BoardKind::parse(key).expect("board")
+}
+
 #[tokio::test]
 async fn fetch_mcq_detail_posts_over_mock_http() {
     let server = mock(vec![
@@ -370,7 +374,7 @@ async fn fetch_board_single_page_over_mock_http() {
     )])
     .await;
     let client = SiteClient::new(Some(&server.base)).expect("client");
-    let board = fetch_board(&client, BoardKind::Code, Some(0), 100)
+    let board = fetch_board(&client, board("code"), Some(0), 100)
         .await
         .expect("board");
     assert_eq!(board.board, "code");
@@ -449,7 +453,7 @@ async fn fetch_board_all_pages_posts_over_mock_http() {
     ])
     .await;
     let client = SiteClient::new(Some(&server.base)).expect("client");
-    let board = fetch_board(&client, BoardKind::Code, None, 100)
+    let board = fetch_board(&client, board("code"), None, 100)
         .await
         .expect("board");
     assert_eq!(board.pages_fetched, 2);
@@ -475,7 +479,7 @@ async fn board_missing_table_update_fails() {
     ])
     .await;
     let client = SiteClient::new(Some(&server.base)).expect("client");
-    let error = fetch_board(&client, BoardKind::Code, Some(1), 100)
+    let error = fetch_board(&client, board("code"), Some(1), 100)
         .await
         .expect_err("a missing table update must not look like an empty page");
     assert_eq!(error.code, ErrorCode::Partial);
@@ -492,7 +496,7 @@ async fn fetch_daily_board_over_mock_http() {
     )])
     .await;
     let client = SiteClient::new(Some(&server.base)).expect("client");
-    let board = fetch_board(&client, BoardKind::DailyChallenge, Some(0), 100)
+    let board = fetch_board(&client, board("dailychallenge"), Some(0), 100)
         .await
         .expect("board");
     assert_eq!(board.board, "dailychallenge");
@@ -505,7 +509,7 @@ async fn fetch_daily_board_over_mock_http() {
 #[tokio::test]
 async fn fetch_board_rejects_non_default_rows() {
     let client = SiteClient::new(Some("http://127.0.0.1:9")).expect("client");
-    let error = fetch_board(&client, BoardKind::Code, Some(0), 50)
+    let error = fetch_board(&client, board("code"), Some(0), 50)
         .await
         .expect_err("rows must be 100");
     assert_eq!(error.code, ErrorCode::Leaderboard);
@@ -528,7 +532,7 @@ async fn board_redirect_partial_reports_expired_view() {
     ])
     .await;
     let client = SiteClient::new(Some(&server.base)).expect("client");
-    let error = fetch_board(&client, BoardKind::Code, Some(1), 100)
+    let error = fetch_board(&client, board("code"), Some(1), 100)
         .await
         .expect_err("redirect must fail");
     assert_eq!(error.code, ErrorCode::Partial);
