@@ -47,6 +47,11 @@ Updated: 2026-12-20.
   (C20/C21).
 - Native bridge loaders and packaging for Windows, macOS, Android, and iOS
   remain future work as before.
+- Pending untracked UI files are committed individually (2026-12-20):
+  `ui/specs/app_shell.md`, `ui/specs/cal-challenge-card-layout.md`,
+  `ui/specs/continue_practice_card.md`, `ui/specs/stats-card-layout.md`,
+  `ui/specs/streak_card.md`, and `ui/tool/render_account_home_test.dart`.
+  `.vscode/` and `rough_drafts_ui/` are gitignored.
 
 ## Verification and remaining review
 
@@ -419,8 +424,8 @@ oversized files split for learn, solver run (poll/lang), stats parse
 
 Remaining (optional): solver custom-test toggle mock coverage, M14 medals
 out-of-range page behavior (deliberate change), and any further live-suite
-extension. Keep uncommitted M10 Home UI / UI specs / `rough_drafts_ui/`
-untouched.
+extension. The untracked UI files are now committed individually; `rough_drafts_ui/`
+and `.vscode/` are gitignored.
 
 ## Sources of truth
 
