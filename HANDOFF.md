@@ -427,6 +427,24 @@ out-of-range page behavior (deliberate change), and any further live-suite
 extension. The untracked UI files are now committed individually; `rough_drafts_ui/`
 and `.vscode/` are gitignored.
 
+- Batched live suite scaffold (2026-12-20, `crates/site/tests/live_suite.rs`
+  + `crates/site/tests/live_suite_support/`): opt-in `#[ignore]` runner now
+  supports 8 read-only batches plus a gated mutations batch. Each selected
+  batch runs a mandatory login/authenticated/identify phase for its assigned
+  accounts, then its feature area (profile+resume, programming levels through
+  detail/crawl, Level-1 learn/solved, editor/solution read-only, leaderboards,
+  medals, stats, daily DC/DT). Accounts are round-robin partitioned across the
+  active layout (58 accounts -> 8 read-only batches; login+feature executions
+  108 total; 51 definitions). Runs share the global polite queue, honour
+  `CODDECK_LIVE_BATCH`/`CODDECK_LIVE_CONCURRENCY`, write secret-free JSON +
+  Markdown notes to gitignored `logs/live-suite` (override
+  `CODDECK_LIVE_REPORT_DIR`), and keep captcha images outside the repo.
+  Offline tests cover plan counts, password/label helpers, partition, and
+  report formatting. `tools/ci.sh rust` passed (146 passed, 0 failed, 2
+  ignored live tests). Live run not executed yet: awaiting plan approval; next
+  step is user verification then the opt-in run (mutations require explicit
+  `CODDECK_LIVE_MUTATIONS=1` approval).
+
 ## Sources of truth
 
 - Rules and design-source boundaries: `AGENTS.md`
