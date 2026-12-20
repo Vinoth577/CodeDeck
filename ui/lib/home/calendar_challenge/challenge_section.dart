@@ -1,35 +1,24 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../design/tokens.dart';
-import 'calendar_challenge_card.dart';
 import 'calendar_challenge_glyph.dart';
+import 'calendar_challenge_models.dart';
 import 'challenge_content.dart';
 
 class ChallengeSection extends StatelessWidget {
   const ChallengeSection({
     super.key,
-    required this.challenge,
-    required this.unavailableMessage,
-    this.onRetry,
-    required this.onSolve,
-    required this.bookmarked,
-    required this.starred,
-    required this.onBookmark,
-    required this.onStar,
+    required this.state,
+    required this.actions,
   });
 
-  final CalendarChallengeData? challenge;
-  final String? unavailableMessage;
-  final VoidCallback? onRetry;
-  final VoidCallback onSolve;
-  final bool bookmarked;
-  final bool starred;
-  final VoidCallback onBookmark;
-  final VoidCallback onStar;
+  final CalendarChallengeViewState state;
+  final CalendarChallengeActions actions;
 
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
+    final challenge = state.challenge;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -54,7 +43,7 @@ class ChallengeSection extends StatelessWidget {
               ),
               const SizedBox(width: CodeDeckSpace.xs),
               Text(
-                challenge!.countdown,
+                challenge.countdown,
                 style: TextStyle(
                   color: palette.text2,
                   fontFamily: CodeDeckFonts.mono,
@@ -67,17 +56,17 @@ class ChallengeSection extends StatelessWidget {
         const SizedBox(height: CodeDeckSpace.md),
         if (challenge == null)
           UnavailableChallengeContent(
-            message: unavailableMessage,
-            onRetry: onRetry,
+            message: state.unavailableMessage,
+            onRetry: actions.onRetry,
           )
         else
           AvailableChallengeContent(
-            challenge: challenge!,
-            onSolve: onSolve,
-            bookmarked: bookmarked,
-            starred: starred,
-            onBookmark: onBookmark,
-            onStar: onStar,
+            challenge: challenge,
+            onSolve: actions.onSolve,
+            bookmarked: state.bookmarked,
+            starred: state.starred,
+            onBookmark: actions.onBookmark,
+            onStar: actions.onStar,
           ),
       ],
     );

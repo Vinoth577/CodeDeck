@@ -289,6 +289,13 @@ Updated: 2026-12-20.
   extracted from `spawn`) and `api/{mod,errors,tests}.rs`. `credentials.rs`
   stays whole as scoped by the approved plan. Every file is now under the
   250-line ceiling; workspace tests, clippy and fmt pass.
+- Architecture Phase 1 UI state (2026-12-20): the calendar card's 16 props are
+  now `CalendarChallengeViewState` + `CalendarChallengeActions` (nullable
+  actions disable controls instead of no-op callbacks), models live in their
+  feature model files, and `HomeController` (ChangeNotifier) owns the rail,
+  calendar month and selected date, consumed through `ListenableBuilder`.
+  Added `home_controller_test.dart`; `flutter analyze` clean, `flutter test`
+  35 passed.
 - UI cleanup batch 1 (2026-12-20, audit): deleted the dead 446-line cluster
   (`home/challenge_calendar_card.dart`, `home/calendar_days.dart`,
   `home/home_cards.dart`, the `calendar_challenge.dart` barrel), removed a

@@ -8,6 +8,7 @@ import 'calendar_challenge/calendar_challenge_card.dart';
 import 'continue_practice/continue_practice_card.dart';
 import 'home_header.dart';
 import 'home_content_layout.dart';
+import 'home_controller.dart';
 import 'stats/stats_card.dart';
 import 'streak/streak_card.dart';
 
@@ -19,47 +20,57 @@ class CodeDeckHomePage extends StatefulWidget {
 }
 
 class _CodeDeckHomePageState extends State<CodeDeckHomePage> {
-  bool _railCollapsed = false;
+  final HomeController _controller = HomeController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final mobile = constraints.maxWidth < CodeDeckLayout.desktopBreakpoint;
-        const status = ShellStatus.unavailable;
-        final body = _HomeBody(
-          mobile: mobile,
-          onBrowse: () => _onDestination(WorkspaceDestination.practice),
-        );
-        return Scaffold(
-          backgroundColor: Colors.transparent,
-          body: CodeDeckBackground(
-            child: mobile
-                ? Column(
-                    children: [
-                      HomeHeader(
-                        streakDays: null,
-                        connectivity: status.connectivity,
-                        compact: true,
-                      ),
-                      Expanded(child: body),
-                    ],
-                  )
-                : AppShell(
-                    status: status,
-                    collapsed: _railCollapsed,
-                    selected: WorkspaceDestination.home,
-                    onToggleSidebar: () =>
-                        setState(() => _railCollapsed = !_railCollapsed),
-                    onDestination: _onDestination,
-                    child: body,
-                  ),
-          ),
-          bottomNavigationBar: mobile
-              ? MobileNavigation(onDestination: _onDestination)
-              : null,
-        );
-      },
+    return ListenableBuilder(
+      listenable: _controller,
+      builder: (context, _) => LayoutBuilder(
+        builder: (context, constraints) {
+          final mobile =
+              constraints.maxWidth < CodeDeckLayout.desktopBreakpoint;
+          const status = ShellStatus.unavailable;
+          final body = _HomeBody(
+            mobile: mobile,
+            controller: _controller,
+            onBrowse: () => _onDestination(WorkspaceDestination.practice),
+          );
+          return Scaffold(
+            backgroundColor: Colors.transparent,
+            body: CodeDeckBackground(
+              child: mobile
+                  ? Column(
+                      children: [
+                        HomeHeader(
+                          streakDays: null,
+                          connectivity: status.connectivity,
+                          compact: true,
+                        ),
+                        Expanded(child: body),
+                      ],
+                    )
+                  : AppShell(
+                      status: status,
+                      collapsed: _controller.railCollapsed,
+                      selected: WorkspaceDestination.home,
+                      onToggleSidebar: _controller.toggleRail,
+                      onDestination: _onDestination,
+                      child: body,
+                    ),
+            ),
+            bottomNavigationBar: mobile
+                ? MobileNavigation(onDestination: _onDestination)
+                : null,
+          );
+        },
+      ),
     );
   }
 
@@ -78,9 +89,14 @@ class _CodeDeckHomePageState extends State<CodeDeckHomePage> {
 }
 
 class _HomeBody extends StatelessWidget {
-  const _HomeBody({required this.mobile, required this.onBrowse});
+  const _HomeBody({
+    required this.mobile,
+    required this.controller,
+    required this.onBrowse,
+  });
 
   final bool mobile;
+  final HomeController controller;
   final VoidCallback onBrowse;
 
   @override
@@ -93,7 +109,11 @@ class _HomeBody extends StatelessWidget {
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 1440),
-              child: _HomeContent(mobile: stacked, onBrowse: onBrowse),
+              child: _HomeContent(
+                mobile: stacked,
+                controller: controller,
+                onBrowse: onBrowse,
+              ),
             ),
           ),
         );
@@ -103,9 +123,14 @@ class _HomeBody extends StatelessWidget {
 }
 
 class _HomeContent extends StatelessWidget {
-  const _HomeContent({required this.mobile, required this.onBrowse});
+  const _HomeContent({
+    required this.mobile,
+    required this.controller,
+    required this.onBrowse,
+  });
 
   final bool mobile;
+  final HomeController controller;
   final VoidCallback onBrowse;
 
   @override
@@ -129,7 +154,7 @@ class _HomeContent extends StatelessWidget {
           ],
         ),
       ),
-      calendarChallenge: const _UnavailableCalendarChallenge(),
+      calendarChallenge: _UnavailableCalendarChallenge(controller: controller),
       continuePractice: ContinuePracticeCard(
         attempts: const [],
         onBrowse: onBrowse,
@@ -138,62 +163,41 @@ class _HomeContent extends StatelessWidget {
   }
 }
 
-class _UnavailableCalendarChallenge extends StatefulWidget {
-  const _UnavailableCalendarChallenge();
+class _UnavailableCalendarChallenge extends StatelessWidget {
+  const _UnavailableCalendarChallenge({required this.controller});
 
-  @override
-  State<_UnavailableCalendarChallenge> createState() =>
-      _UnavailableCalendarChallengeState();
-}
-
-class _UnavailableCalendarChallengeState
-    extends State<_UnavailableCalendarChallenge> {
-  late DateTime _month;
-  late DateTime _selectedDate;
-
-  @override
-  void initState() {
-    super.initState();
-    final now = DateTime.now();
-    _month = DateTime(now.year, now.month);
-    _selectedDate = DateTime(now.year, now.month, now.day);
-  }
+  final HomeController controller;
 
   String get _message {
     final now = DateTime.now();
+    final selected = controller.selectedDate;
     final isToday =
-        _selectedDate.year == now.year &&
-        _selectedDate.month == now.month &&
-        _selectedDate.day == now.day;
+        selected.year == now.year &&
+        selected.month == now.month &&
+        selected.day == now.day;
     if (isToday) {
       return 'Daily challenges are not available yet.';
     }
     return 'No challenge available for '
-        '${_selectedDate.day}.${_selectedDate.month}.${_selectedDate.year}.';
+        '${selected.day}.${selected.month}.${selected.year}.';
   }
 
   @override
   Widget build(BuildContext context) {
-    final today = DateTime.now();
     return CalendarChallengeCard(
-      month: _month,
-      today: today,
-      selectedDate: _selectedDate,
-      activeDates: const {},
-      activeDayCount: 0,
-      challenge: null,
-      unavailableMessage: _message,
-      onPreviousMonth: () =>
-          setState(() => _month = DateTime(_month.year, _month.month - 1)),
-      onNextMonth: () =>
-          setState(() => _month = DateTime(_month.year, _month.month + 1)),
-      onSelectDate: (date) => setState(() => _selectedDate = date),
-      onRetry: null,
-      onSolve: () {},
-      bookmarked: false,
-      starred: false,
-      onBookmark: () {},
-      onStar: () {},
+      state: CalendarChallengeViewState(
+        month: controller.month,
+        today: controller.today,
+        selectedDate: controller.selectedDate,
+        activeDates: const {},
+        activeDayCount: 0,
+        unavailableMessage: _message,
+      ),
+      actions: CalendarChallengeActions(
+        onPreviousMonth: controller.previousMonth,
+        onNextMonth: controller.nextMonth,
+        onSelectDate: controller.selectDate,
+      ),
     );
   }
 }

@@ -60,11 +60,11 @@ class AvailableChallengeContent extends StatelessWidget {
   });
 
   final CalendarChallengeData challenge;
-  final VoidCallback onSolve;
+  final VoidCallback? onSolve;
   final bool bookmarked;
   final bool starred;
-  final VoidCallback onBookmark;
-  final VoidCallback onStar;
+  final VoidCallback? onBookmark;
+  final VoidCallback? onStar;
 
   @override
   Widget build(BuildContext context) {
@@ -202,7 +202,7 @@ class _ToggleAction extends StatelessWidget {
   final CalendarChallengeGlyphKind icon;
   final bool selected;
   final String tooltip;
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) {
