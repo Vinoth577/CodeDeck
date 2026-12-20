@@ -26,6 +26,7 @@ class _CodeDeckHomePageState extends State<CodeDeckHomePage> {
     return LayoutBuilder(
       builder: (context, constraints) {
         final mobile = constraints.maxWidth < CodeDeckLayout.desktopBreakpoint;
+        const status = ShellStatus.unavailable;
         final body = _HomeBody(
           mobile: mobile,
           onBrowse: () => _onDestination(WorkspaceDestination.practice),
@@ -36,12 +37,16 @@ class _CodeDeckHomePageState extends State<CodeDeckHomePage> {
             child: mobile
                 ? Column(
                     children: [
-                      HomeHeader(streakDays: 0, compact: true),
+                      HomeHeader(
+                        streakDays: 0,
+                        connectivity: status.connectivity,
+                        compact: true,
+                      ),
                       Expanded(child: body),
                     ],
                   )
                 : AppShell(
-                    status: ShellStatus.unavailable,
+                    status: status,
                     collapsed: _railCollapsed,
                     selected: WorkspaceDestination.home,
                     onToggleSidebar: () =>

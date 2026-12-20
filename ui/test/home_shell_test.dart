@@ -4,6 +4,7 @@ import 'package:codedeck/app.dart';
 import 'package:codedeck/home/home_header.dart';
 import 'package:codedeck/shell/app_shell.dart';
 import 'package:codedeck/shell/code_deck_brand.dart';
+import 'package:codedeck/shell/connectivity_status_pill.dart';
 import 'package:codedeck/shell/mobile_navigation.dart';
 import 'package:codedeck/shell/shell_glyph.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -94,6 +95,11 @@ void main() {
 
       expect(find.byType(AppShell), findsNothing);
       expect(find.byType(HomeHeader), findsOneWidget);
+      expect(find.byType(ConnectivityStatusPill), findsOneWidget);
+      expect(find.text('OFFLINE'), findsOneWidget);
+      expect(find.text('ONLINE'), findsNothing);
+      expect(find.text('Search problems'), findsNothing);
+      expect(find.text('Search (Ctrl + K)'), findsNothing);
       expect(find.byType(MobileNavigation), findsOneWidget);
     });
   });

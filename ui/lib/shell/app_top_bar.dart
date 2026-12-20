@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../design/tokens.dart';
+import 'connectivity_status_pill.dart';
 import 'shell_constants.dart';
 import 'shell_glyph.dart';
 import 'shell_models.dart';
@@ -39,7 +40,7 @@ class AppTopBar extends StatelessWidget {
           const SizedBox(width: ShellMetrics.headerRightGap),
           _SyncStatus(label: status.syncLabel),
           const SizedBox(width: ShellMetrics.headerRightGap),
-          _ConnectivityPill(connectivity: status.connectivity),
+          ConnectivityStatusPill(connectivity: status.connectivity),
         ],
       ),
     );
@@ -145,51 +146,6 @@ class _SyncStatus extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _ConnectivityPill extends StatelessWidget {
-  const _ConnectivityPill({required this.connectivity});
-
-  final ConnectivityStatus connectivity;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.palette;
-    final online = connectivity == ConnectivityStatus.online;
-    final color = online ? palette.pass : palette.fail;
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: ShellMetrics.pillHorizontalPadding,
-        vertical: ShellMetrics.pillVerticalPadding,
-      ),
-      decoration: BoxDecoration(
-        color: palette.surfaceRaised,
-        border: Border.all(color: palette.border),
-        borderRadius: BorderRadius.circular(ShellMetrics.pillRadius),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          ShellGlyph(
-            kind: online ? ShellGlyphKind.cloud : ShellGlyphKind.cloudOff,
-            color: color,
-            size: ShellMetrics.pillGlyphSize,
-          ),
-          const SizedBox(width: CodeDeckSpace.xs + 2),
-          Text(
-            online ? ShellStrings.online : ShellStrings.offline,
-            style: TextStyle(
-              color: color,
-              fontFamily: CodeDeckFonts.mono,
-              fontSize: CodeDeckFontSize.eyebrow,
-              fontWeight: FontWeight.w600,
-              letterSpacing: 0.5,
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

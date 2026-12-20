@@ -151,6 +151,12 @@ Updated: 2026-12-20.
   tooltip bounds, initial-visible/message updates, hover exit, and
   collapse/expand cycles. `flutter analyze` clean, `flutter test` 29 passed,
   preview suite 17 passed.
+- Mobile header update (2026-12-20): compact `HomeHeader` removes the search
+  field and uses the shared `ConnectivityStatusPill` (`OFFLINE` placeholder
+  from `ShellStatus.unavailable`) plus the shell flame glyph; Home passes the
+  same status source to mobile and desktop. Added `home_header_test.dart`;
+  `flutter analyze` clean, `flutter test` 31 passed, preview suite 17 passed.
+  Refreshed phone preview: `/tmp/opencode/codedeck-preview/background_phone_dark.png`.
 
 ## Next action
 
