@@ -199,6 +199,15 @@ Updated: 2026-12-20.
   skipped with a stderr warning instead of silently discarding the whole file;
   added unit tests for mixed valid/malformed records and a non-array payload.
   The dropped `login_and_identify` has no Rust equivalent (dead Python code).
+- Data-safety fixes (2026-12-20, audit): `char_window` snaps Level-1 statement
+  excerpts to UTF-8 boundaries (was a byte-slice panic); credential writes
+  refuse a corrupt/unreadable file (`read_json_object_checked`) instead of
+  rewriting it from `{}`; `write_private_atomic` only restricts a parent
+  directory it creates and names temp files with pid+sequence;
+  `codedeck-fs::lock_file` (std advisory lock) now serializes state and
+  credential read-modify-write across processes. Workspace MSRV raised to
+  1.89 for std file locking; let chains applied where clippy requires them.
+  `cargo test --workspace`, clippy `-D warnings` and fmt pass.
 
 ## Next action
 

@@ -207,6 +207,20 @@ fn walk_panel(document: &codedeck_parsers::HtmlDocument, id: usize, segments: &m
 
 /// Detail for an opened chapter (gate or completed-summary shape).
 #[must_use]
+/// Byte window snapped inward to UTF-8 char boundaries.
+fn char_window(text: &str, start: usize, end: usize) -> &str {
+    let mut start = start.min(text.len());
+    let mut end = end.min(text.len());
+    while start < end && !text.is_char_boundary(start) {
+        start += 1;
+    }
+    while end > start && !text.is_char_boundary(end) {
+        end -= 1;
+    }
+    &text[start..end]
+}
+
+/// Lesson detail from a completed summary or an in-progress captcha gate.
 pub fn lesson_detail(html: &str, chapter: &Chapter) -> ProblemDetail {
     if html.contains("capval") {
         let mut detail = parse_problem_detail(html);
@@ -248,12 +262,14 @@ pub fn lesson_detail(html: &str, chapter: &Chapter) -> ProblemDetail {
     if statement.is_empty() {
         let full_text = codedeck_parsers::html_to_text(html);
         statement = if let Some(index) = full_text.find("Hint:") {
-            let start = index.saturating_sub(800);
-            let end = (index + 800).min(full_text.len());
-            full_text[start..end].trim().to_owned()
+            char_window(&full_text, index.saturating_sub(800), index + 800)
+                .trim()
+                .to_owned()
         } else {
             let len = full_text.len();
-            full_text[len.saturating_sub(1200)..].trim().to_owned()
+            char_window(&full_text, len.saturating_sub(1200), len)
+                .trim()
+                .to_owned()
         };
     }
     ProblemDetail {
@@ -302,5 +318,20 @@ pub(super) fn lesson_from_html(label: &str, source_html: &str) -> UnitLesson {
         label: label.to_owned(),
         code: find_txtcode(source_html).unwrap_or_default(),
         statement: statement_after_label(&codedeck_parsers::html_to_text(source_html), label),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::char_window;
+
+    #[test]
+    fn char_window_snaps_to_utf8_boundaries() {
+        let text = "aé日b";
+        assert_eq!(char_window(text, 1, 4), "é");
+        assert_eq!(char_window(text, 0, 2), "a");
+        assert_eq!(char_window(text, 2, 7), "日b");
+        assert_eq!(char_window(text, 0, 99), text);
+        assert_eq!(char_window(text, 9, 99), "");
     }
 }

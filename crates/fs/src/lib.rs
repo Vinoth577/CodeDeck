@@ -4,4 +4,4 @@
 
 pub mod atomic;
 
-pub use atomic::write_private_atomic;
+pub use atomic::{FileLock, lock_file, write_private_atomic};

@@ -119,6 +119,23 @@ fn accounts_map() -> serde_json::Map<String, Value> {
     }
 }
 
+/// Accounts for a read-modify-write; refuses to proceed on a corrupt file.
+fn accounts_map_checked() -> crate::SiteResult<serde_json::Map<String, Value>> {
+    let data = crate::config::read_json_object_checked(&credentials_path())?.unwrap_or_default();
+    match data.get("accounts") {
+        Some(Value::Object(map)) => Ok(map
+            .iter()
+            .filter(|(key, value)| !key.is_empty() && value.is_string())
+            .map(|(key, value)| (key.clone(), value.clone()))
+            .collect()),
+        Some(_) => Err(crate::SiteError::new(
+            crate::ErrorCode::Config,
+            "credentials file has a non-object \"accounts\" field".to_owned(),
+        )),
+        None => Ok(serde_json::Map::new()),
+    }
+}
+
 fn file_get(user: &str) -> Option<String> {
     accounts_map()
         .get(user)
@@ -126,8 +143,15 @@ fn file_get(user: &str) -> Option<String> {
         .map(str::to_owned)
 }
 
+/// Cross-process advisory lock beside the credentials file.
+fn file_lock() -> crate::SiteResult<codedeck_fs::FileLock> {
+    codedeck_fs::lock_file(&credentials_path().with_file_name("credentials.json.lock"))
+        .map_err(|error| crate::SiteError::io(format!("cannot lock credentials file: {error}")))
+}
+
 fn file_set(user: &str, password: &str) -> crate::SiteResult<()> {
-    let mut accounts = accounts_map();
+    let _lock = file_lock()?;
+    let mut accounts = accounts_map_checked()?;
     accounts.insert(user.to_owned(), Value::String(password.to_owned()));
     write_json_private(
         &credentials_path(),
@@ -136,7 +160,12 @@ fn file_set(user: &str, password: &str) -> crate::SiteResult<()> {
 }
 
 fn file_delete(user: &str) -> bool {
-    let mut accounts = accounts_map();
+    let Ok(_lock) = file_lock() else {
+        return false;
+    };
+    let Ok(mut accounts) = accounts_map_checked() else {
+        return false;
+    };
     if accounts.remove(user).is_none() {
         return false;
     }
@@ -218,10 +247,10 @@ pub fn store_password(username: &str, password: &str) -> crate::SiteResult<Strin
 /// Reads the password from env, keyring, or the private file fallback.
 #[must_use]
 pub fn get_password(username: Option<&str>) -> Option<String> {
-    if let Ok(env) = std::env::var("SKILLRACK_PASSWORD") {
-        if !env.is_empty() {
-            return Some(env);
-        }
+    if let Ok(env) = std::env::var("SKILLRACK_PASSWORD")
+        && !env.is_empty()
+    {
+        return Some(env);
     }
     let user = username.map(str::to_owned).or_else(saved_username)?;
     let keys = key_variants(&user);

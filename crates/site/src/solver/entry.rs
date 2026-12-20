@@ -247,13 +247,14 @@ async fn open_tutor_editor(
         )));
     }
     let detail = parse_problem_detail(&gate_html);
-    if let Some(wanted) = target.program_id {
-        if detail.program_id.is_some() && detail.program_id != Some(wanted) {
-            return Err(SiteError::solver(format!(
-                "ProgramID {:?} is not this lesson ({wanted})",
-                detail.program_id
-            )));
-        }
+    if let Some(wanted) = target.program_id
+        && detail.program_id.is_some()
+        && detail.program_id != Some(wanted)
+    {
+        return Err(SiteError::solver(format!(
+            "ProgramID {:?} is not this lesson ({wanted})",
+            detail.program_id
+        )));
     }
     let mut editor =
         submit_captcha(client, &gate_html, &detail, options, TUTORPROGRAM_PATH).await?;

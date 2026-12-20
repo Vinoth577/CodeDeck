@@ -197,12 +197,13 @@ pub async fn ensure_session(
     if let Some(text) = authenticated_home(client).await {
         return Ok(parse_account(&text));
     }
-    if let (Some(user), Some(secret)) = (username, password) {
-        if !user.is_empty() && !secret.is_empty() {
-            let account = authenticate(user, secret).await?;
-            client.adopt_saved_session()?;
-            return Ok(Some(account));
-        }
+    if let (Some(user), Some(secret)) = (username, password)
+        && !user.is_empty()
+        && !secret.is_empty()
+    {
+        let account = authenticate(user, secret).await?;
+        client.adopt_saved_session()?;
+        return Ok(Some(account));
     }
     Ok(None)
 }

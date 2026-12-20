@@ -38,10 +38,10 @@ fn decorate_rejected(error: SiteError, username: &str) -> SiteError {
 
 fn store_login(username: &str, account: &Account, password: &str) -> SiteResult<String> {
     let mut stored_in = crate::store_password(username, password)?;
-    if let Some(login_id) = account.login_id.as_deref() {
-        if login_id != username {
-            stored_in = crate::store_password(login_id, password)?;
-        }
+    if let Some(login_id) = account.login_id.as_deref()
+        && login_id != username
+    {
+        stored_in = crate::store_password(login_id, password)?;
     }
     Ok(stored_in)
 }

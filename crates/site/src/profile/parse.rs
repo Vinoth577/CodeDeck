@@ -148,10 +148,10 @@ pub fn parse_resume(html: &str) -> ResumeInfo {
         if classes.contains(&"statistic") {
             parse_statistic(&document, id, &mut info);
         }
-        if classes.contains(&"card") {
-            if let Some(cert) = parse_certificate(&document, id) {
-                info.certificates.push(cert);
-            }
+        if classes.contains(&"card")
+            && let Some(cert) = parse_certificate(&document, id)
+        {
+            info.certificates.push(cert);
         }
     }
     let text = html_to_text(html);

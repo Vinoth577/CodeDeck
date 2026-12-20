@@ -160,6 +160,20 @@ impl JsonStateStore {
             .map_err(|_| StateError::Storage("state lock is poisoned".to_owned()))
     }
 
+    /// Cross-process advisory lock beside the state file.
+    fn file_lock(&self) -> Result<codedeck_fs::FileLock, StateError> {
+        let mut name = self
+            .inner
+            .path
+            .file_name()
+            .unwrap_or_default()
+            .to_os_string();
+        name.push(".lock");
+        let lock_path = self.inner.path.with_file_name(name);
+        codedeck_fs::lock_file(&lock_path)
+            .map_err(|error| StateError::Storage(format!("cannot lock state file: {error}")))
+    }
+
     fn load_unlocked(&self) -> Result<UserState, StateError> {
         match fs::read(&self.inner.path) {
             Ok(bytes) => {
@@ -190,6 +204,9 @@ impl StateRepository for JsonStateStore {
 
     fn apply(&self, mutation: StateMutation) -> Result<UserState, StateError> {
         let _guard = self.lock()?;
+        // Hold the cross-process lock across load -> mutate -> persist so two
+        // processes cannot lose each other's updates.
+        let _file_lock = self.file_lock()?;
         let mut state = self.load_unlocked()?;
         match mutation {
             StateMutation::RecordAttempt(input) => {
