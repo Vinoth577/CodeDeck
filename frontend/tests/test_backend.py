@@ -1,6 +1,7 @@
 import json
 import os
 import stat
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -21,10 +22,15 @@ print(json.dumps({"ok": True, "data": {"args": args, "levels": [{"label": "Level
 class BackendTest(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
-        path = Path(self.tmp.name) / "fake-skillrack"
-        path.write_text(FAKE)
-        path.chmod(path.stat().st_mode | stat.S_IXUSR)
-        self.binary = str(path)
+        script = Path(self.tmp.name) / "fake-skillrack.py"
+        script.write_text(FAKE)
+        if os.name == "nt":
+            launcher = Path(self.tmp.name) / "fake-skillrack.cmd"
+            launcher.write_text(f'@echo off\r\n"{sys.executable}" "{script}" %*\r\n')
+            self.binary = str(launcher)
+        else:
+            script.chmod(script.stat().st_mode | stat.S_IXUSR)
+            self.binary = str(script)
         patcher = mock.patch.dict(os.environ, {"CODDECK_SKILLRACK_BIN": self.binary})
         patcher.start()
         self.addCleanup(patcher.stop)
