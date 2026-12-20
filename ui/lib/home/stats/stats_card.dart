@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../design/panel.dart';
 import '../../design/tokens.dart';
 import 'solved_metric.dart';
 import 'stats_metrics.dart';
@@ -15,13 +16,9 @@ class StatsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return CodeDeckPanel(
+      color: context.palette.bg,
       padding: const EdgeInsets.all(CodeDeckSpace.lg),
-      decoration: BoxDecoration(
-        color: context.palette.bg,
-        border: Border.all(color: context.palette.border),
-        borderRadius: BorderRadius.circular(CodeDeckRadius.panel),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

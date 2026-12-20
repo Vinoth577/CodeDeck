@@ -229,6 +229,17 @@ Updated: 2026-12-20.
   `visible`/`message` change and disposes its `OverlayEntry`; the nav list
   scrolls instead of overflowing under short windows. Added a no-hover expand
   test; `flutter analyze` clean, `flutter test` 32 passed.
+- Card correctness batch (2026-12-20, audit): added the shared
+  `design/panel.dart` and used it in the stats, streak, continue-practice and
+  calendar-challenge cards; the month grid uses calendar-day arithmetic
+  (DST-safe); date cells track a selected date (wired from Home, with the
+  unavailable message naming it); Retry is hidden when there is no retry
+  action; the Solve button label ellipsizes instead of overflowing; `InkWell`
+  taps sit on a transparent `Material` so splashes are visible. Responsive
+  checks stay on `MediaQuery` because the approved equal-height desktop layout
+  needs `IntrinsicHeight`, which cannot query `LayoutBuilder` intrinsics (now
+  documented in `home_content_layout.dart`). `flutter analyze` clean,
+  `flutter test` 33 passed.
 
 ## Next action
 

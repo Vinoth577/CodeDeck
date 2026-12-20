@@ -37,6 +37,7 @@ class CalendarDateCell extends StatelessWidget {
     required this.inMonth,
     required this.active,
     required this.today,
+    required this.selected,
     required this.bandStart,
     required this.bandEnd,
     required this.compact,
@@ -47,6 +48,7 @@ class CalendarDateCell extends StatelessWidget {
   final bool inMonth;
   final bool active;
   final bool today;
+  final bool selected;
   final bool bandStart;
   final bool bandEnd;
   final bool compact;
@@ -59,41 +61,47 @@ class CalendarDateCell extends StatelessWidget {
       left: bandStart ? const Radius.circular(999) : Radius.zero,
       right: bandEnd ? const Radius.circular(999) : Radius.zero,
     );
+    final border = today
+        ? Border.all(color: palette.pass, width: 1.5)
+        : selected
+        ? Border.all(color: palette.text3, width: 1.5)
+        : null;
     return Semantics(
       button: true,
       label: '${calendarWeekdayNamesLong[date.weekday - 1]}, ${date.day}',
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: radius,
-        child: SizedBox(
-          height: compact ? 30 : 34,
-          child: Center(
-            child: Container(
-              width: today ? 32 : double.infinity,
-              height: 30,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: today
-                    ? palette.progressEasy.withValues(alpha: 0.38)
-                    : active
-                    ? palette.progressEasy
-                    : Colors.transparent,
-                borderRadius: today ? BorderRadius.circular(999) : radius,
-                border: today
-                    ? Border.all(color: palette.pass, width: 1.5)
-                    : null,
-              ),
-              child: Text(
-                '${date.day}',
-                style: TextStyle(
-                  color: today || active
-                      ? palette.pass
-                      : inMonth
-                      ? palette.text
-                      : palette.text3,
-                  fontFamily: CodeDeckFonts.mono,
-                  fontSize: CodeDeckFontSize.caption,
-                  fontWeight: today ? FontWeight.w700 : FontWeight.normal,
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: radius,
+          child: SizedBox(
+            height: compact ? 30 : 34,
+            child: Center(
+              child: Container(
+                width: today ? 32 : double.infinity,
+                height: 30,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: today
+                      ? palette.progressEasy.withValues(alpha: 0.38)
+                      : active
+                      ? palette.progressEasy
+                      : Colors.transparent,
+                  borderRadius: today ? BorderRadius.circular(999) : radius,
+                  border: border,
+                ),
+                child: Text(
+                  '${date.day}',
+                  style: TextStyle(
+                    color: today || active
+                        ? palette.pass
+                        : inMonth
+                        ? palette.text
+                        : palette.text3,
+                    fontFamily: CodeDeckFonts.mono,
+                    fontSize: CodeDeckFontSize.caption,
+                    fontWeight: today ? FontWeight.w700 : FontWeight.normal,
+                  ),
                 ),
               ),
             ),

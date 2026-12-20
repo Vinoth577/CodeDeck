@@ -10,7 +10,7 @@ class ChallengeSection extends StatelessWidget {
     super.key,
     required this.challenge,
     required this.unavailableMessage,
-    required this.onRetry,
+    this.onRetry,
     required this.onSolve,
     required this.bookmarked,
     required this.starred,
@@ -20,7 +20,7 @@ class ChallengeSection extends StatelessWidget {
 
   final CalendarChallengeData? challenge;
   final String? unavailableMessage;
-  final VoidCallback onRetry;
+  final VoidCallback? onRetry;
   final VoidCallback onSolve;
   final bool bookmarked;
   final bool starred;

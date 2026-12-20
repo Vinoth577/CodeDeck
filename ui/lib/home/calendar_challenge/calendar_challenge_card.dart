@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../design/panel.dart';
 import '../../design/tokens.dart';
 import 'calendar_month_view.dart';
 import 'challenge_section.dart';
@@ -28,13 +29,14 @@ class CalendarChallengeCard extends StatelessWidget {
   const CalendarChallengeCard({
     required this.month,
     required this.today,
+    required this.selectedDate,
     required this.activeDates,
     required this.onPreviousMonth,
     required this.onNextMonth,
     required this.onSelectDate,
     required this.activeDayCount,
     required this.challenge,
-    required this.onRetry,
+    this.onRetry,
     required this.onSolve,
     required this.bookmarked,
     required this.starred,
@@ -46,6 +48,7 @@ class CalendarChallengeCard extends StatelessWidget {
 
   final DateTime month;
   final DateTime today;
+  final DateTime selectedDate;
   final Set<DateTime> activeDates;
   final VoidCallback onPreviousMonth;
   final VoidCallback onNextMonth;
@@ -53,7 +56,7 @@ class CalendarChallengeCard extends StatelessWidget {
   final int activeDayCount;
   final CalendarChallengeData? challenge;
   final String? unavailableMessage;
-  final VoidCallback onRetry;
+  final VoidCallback? onRetry;
   final VoidCallback onSolve;
   final bool bookmarked;
   final bool starred;
@@ -63,12 +66,7 @@ class CalendarChallengeCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
-    return Container(
-      decoration: BoxDecoration(
-        color: palette.surface,
-        border: Border.all(color: palette.border),
-        borderRadius: BorderRadius.circular(CodeDeckRadius.panel),
-      ),
+    return CodeDeckPanel(
       clipBehavior: Clip.antiAlias,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -78,6 +76,7 @@ class CalendarChallengeCard extends StatelessWidget {
             child: CalendarMonthView(
               month: month,
               today: today,
+              selectedDate: selectedDate,
               activeDates: activeDates,
               activeDayCount: activeDayCount,
               onPreviousMonth: onPreviousMonth,

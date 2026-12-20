@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../design/panel.dart';
 import '../../design/tokens.dart';
 
 @immutable
@@ -33,15 +34,10 @@ class ContinuePracticeCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
-    final compact = MediaQuery.sizeOf(context).width < 480;
     final visible = attempts.take(3).toList(growable: false);
-    return Container(
+    final compact = MediaQuery.sizeOf(context).width < 480;
+    return CodeDeckPanel(
       padding: EdgeInsets.all(compact ? CodeDeckSpace.md : CodeDeckSpace.lg),
-      decoration: BoxDecoration(
-        color: palette.surface,
-        border: Border.all(color: palette.border),
-        borderRadius: BorderRadius.circular(CodeDeckRadius.panel),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -91,84 +87,87 @@ class _AttemptRow extends StatelessWidget {
     final enabled = onResume != null;
     return Semantics(
       button: enabled,
-      child: InkWell(
-        onTap: enabled ? () => onResume!(attempt) : null,
-        child: Padding(
-          padding: EdgeInsets.symmetric(vertical: compact ? 10 : 14),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text.rich(
-                      TextSpan(
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          onTap: enabled ? () => onResume!(attempt) : null,
+          child: Padding(
+            padding: EdgeInsets.symmetric(vertical: compact ? 10 : 14),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text.rich(
+                        TextSpan(
+                          children: [
+                            TextSpan(
+                              text: attempt.problemNumber,
+                              style: TextStyle(color: palette.text3),
+                            ),
+                            TextSpan(
+                              text: ' · ${attempt.title}',
+                              style: TextStyle(
+                                color: palette.text,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ],
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontFamily: CodeDeckFonts.mono,
+                          fontSize: CodeDeckFontSize.body,
+                        ),
+                      ),
+                      const SizedBox(height: CodeDeckSpace.sm),
+                      Row(
                         children: [
-                          TextSpan(
-                            text: attempt.problemNumber,
-                            style: TextStyle(color: palette.text3),
-                          ),
-                          TextSpan(
-                            text: ' · ${attempt.title}',
-                            style: TextStyle(
-                              color: palette.text,
-                              fontWeight: FontWeight.w700,
+                          _DifficultyBadge(label: attempt.difficulty),
+                          const SizedBox(width: CodeDeckSpace.sm),
+                          Flexible(
+                            child: Text(
+                              attempt.relativeTime ?? 'Unknown',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: palette.text3,
+                                fontFamily: CodeDeckFonts.mono,
+                                fontSize: CodeDeckFontSize.caption,
+                              ),
                             ),
                           ),
                         ],
                       ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontFamily: CodeDeckFonts.mono,
-                        fontSize: CodeDeckFontSize.body,
-                      ),
-                    ),
-                    const SizedBox(height: CodeDeckSpace.sm),
-                    Row(
-                      children: [
-                        _DifficultyBadge(label: attempt.difficulty),
-                        const SizedBox(width: CodeDeckSpace.sm),
-                        Flexible(
-                          child: Text(
-                            attempt.relativeTime ?? 'Unknown',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              color: palette.text3,
-                              fontFamily: CodeDeckFonts.mono,
-                              fontSize: CodeDeckFontSize.caption,
-                            ),
-                          ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: CodeDeckSpace.sm),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (!compact) ...[
+                      Text(
+                        'Resume',
+                        style: TextStyle(
+                          color: enabled ? palette.text2 : palette.text3,
+                          fontFamily: CodeDeckFonts.mono,
+                          fontSize: CodeDeckFontSize.caption,
                         ),
-                      ],
+                      ),
+                      const SizedBox(width: 4),
+                    ],
+                    Icon(
+                      Icons.arrow_forward,
+                      size: 14,
+                      color: enabled ? palette.text2 : palette.text3,
                     ),
                   ],
                 ),
-              ),
-              const SizedBox(width: CodeDeckSpace.sm),
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (!compact) ...[
-                    Text(
-                      'Resume',
-                      style: TextStyle(
-                        color: enabled ? palette.text2 : palette.text3,
-                        fontFamily: CodeDeckFonts.mono,
-                        fontSize: CodeDeckFontSize.caption,
-                      ),
-                    ),
-                    const SizedBox(width: 4),
-                  ],
-                  Icon(
-                    Icons.arrow_forward,
-                    size: 14,
-                    color: enabled ? palette.text2 : palette.text3,
-                  ),
-                ],
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

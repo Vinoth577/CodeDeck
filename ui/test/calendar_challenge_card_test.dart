@@ -1,9 +1,18 @@
 import 'package:codedeck/design/theme.dart';
 import 'package:codedeck/home/calendar_challenge/calendar_challenge_card.dart';
+import 'package:codedeck/home/calendar_challenge/calendar_month_view.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
+  test('month grid lists every calendar day exactly once', () {
+    final dates = calendarMonthGrid(DateTime(2026, 11));
+    final days = dates
+        .where((date) => date.month == 11)
+        .map((date) => date.day);
+    expect(days, List.generate(30, (index) => index + 1));
+  });
+
   testWidgets('shows monthly calendar and unavailable challenge recovery', (
     tester,
   ) async {
@@ -81,6 +90,7 @@ Widget _app({
       child: CalendarChallengeCard(
         month: DateTime(2026, 12),
         today: DateTime(2026, 12, 19),
+        selectedDate: DateTime(2026, 12, 19),
         activeDates: {DateTime(2026, 12, 14), DateTime(2026, 12, 15)},
         activeDayCount: 4,
         challenge: challenge,

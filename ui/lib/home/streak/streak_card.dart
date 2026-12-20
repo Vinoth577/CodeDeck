@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../design/panel.dart';
 import '../../design/tokens.dart';
 import 'streak_glyph.dart';
 import 'streak_snapshot.dart';
@@ -15,14 +16,8 @@ class StreakCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = context.palette;
-    return Container(
+    return CodeDeckPanel(
       padding: const EdgeInsets.all(CodeDeckSpace.lg),
-      decoration: BoxDecoration(
-        color: palette.surface,
-        border: Border.all(color: palette.border),
-        borderRadius: BorderRadius.circular(CodeDeckRadius.panel),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

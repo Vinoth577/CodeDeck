@@ -34,6 +34,8 @@ class HomeContentLayout extends StatelessWidget {
       );
     }
 
+    // Intrinsic sizing is required for the equal-height desktop layout, so
+    // children must not use LayoutBuilder (it cannot return intrinsics).
     return IntrinsicHeight(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,

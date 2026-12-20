@@ -8,11 +8,11 @@ class UnavailableChallengeContent extends StatelessWidget {
   const UnavailableChallengeContent({
     super.key,
     required this.message,
-    required this.onRetry,
+    this.onRetry,
   });
 
   final String? message;
-  final VoidCallback onRetry;
+  final VoidCallback? onRetry;
 
   @override
   Widget build(BuildContext context) {
@@ -40,7 +40,8 @@ class UnavailableChallengeContent extends StatelessWidget {
               ),
             ),
           ),
-          TextButton(onPressed: onRetry, child: const Text('Retry')),
+          if (onRetry != null)
+            TextButton(onPressed: onRetry, child: const Text('Retry')),
         ],
       ),
     );
@@ -124,22 +125,23 @@ class AvailableChallengeContent extends StatelessWidget {
                     borderRadius: BorderRadius.circular(CodeDeckRadius.control),
                   ),
                 ),
-                child: SizedBox(
-                  height: CodeDeckLayout.controlHeightMobile - CodeDeckSpace.xl,
-                  child: Center(
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Text('Solve Challenge'),
-                        const SizedBox(width: CodeDeckSpace.sm),
-                        CalendarChallengeGlyph(
-                          kind: CalendarChallengeGlyphKind.arrowForward,
-                          color: palette.onPrimary,
-                          size: 16,
-                        ),
-                      ],
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Flexible(
+                      child: Text(
+                        'Solve Challenge',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
-                  ),
+                    const SizedBox(width: CodeDeckSpace.sm),
+                    CalendarChallengeGlyph(
+                      kind: CalendarChallengeGlyphKind.arrowForward,
+                      color: palette.onPrimary,
+                      size: 16,
+                    ),
+                  ],
                 ),
               ),
             ),

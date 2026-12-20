@@ -42,6 +42,7 @@ Future<void> renderCalendarChallenge(
             child: CalendarChallengeCard(
               month: DateTime(2026, 12),
               today: DateTime(2026, 12, 19),
+              selectedDate: DateTime(2026, 12, 19),
               activeDates: {
                 DateTime(2026, 12, 14),
                 DateTime(2026, 12, 15),

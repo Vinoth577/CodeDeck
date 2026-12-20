@@ -149,12 +149,27 @@ class _UnavailableCalendarChallenge extends StatefulWidget {
 class _UnavailableCalendarChallengeState
     extends State<_UnavailableCalendarChallenge> {
   late DateTime _month;
+  late DateTime _selectedDate;
 
   @override
   void initState() {
     super.initState();
     final now = DateTime.now();
     _month = DateTime(now.year, now.month);
+    _selectedDate = DateTime(now.year, now.month, now.day);
+  }
+
+  String get _message {
+    final now = DateTime.now();
+    final isToday =
+        _selectedDate.year == now.year &&
+        _selectedDate.month == now.month &&
+        _selectedDate.day == now.day;
+    if (isToday) {
+      return 'Daily challenges are not available yet.';
+    }
+    return 'No challenge available for '
+        '${_selectedDate.day}.${_selectedDate.month}.${_selectedDate.year}.';
   }
 
   @override
@@ -163,16 +178,17 @@ class _UnavailableCalendarChallengeState
     return CalendarChallengeCard(
       month: _month,
       today: today,
+      selectedDate: _selectedDate,
       activeDates: const {},
       activeDayCount: 0,
       challenge: null,
-      unavailableMessage: 'Daily challenges are not available yet.',
+      unavailableMessage: _message,
       onPreviousMonth: () =>
           setState(() => _month = DateTime(_month.year, _month.month - 1)),
       onNextMonth: () =>
           setState(() => _month = DateTime(_month.year, _month.month + 1)),
-      onSelectDate: (_) {},
-      onRetry: () {},
+      onSelectDate: (date) => setState(() => _selectedDate = date),
+      onRetry: null,
       onSolve: () {},
       bookmarked: false,
       starred: false,
