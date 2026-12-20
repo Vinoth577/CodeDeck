@@ -139,13 +139,16 @@ pub(crate) async fn submit_captcha(
     options: &CaptchaOptions<'_>,
     fallback_path: &str,
 ) -> SiteResult<Editor> {
-    let Some(form) = find_form_with_field(page_html, "capval") else {
+    let Some(form) = find_form_with_field(page_html, crate::problems::models::CAPTCHA_FIELD) else {
         return Err(SiteError::solver("detail page has no captcha form"));
     };
     let answer = resolve_answer(detail, options)?;
     let view_state = form_view_state(&form, ErrorCode::Solver)?;
     let mut data = vec![
-        ("capval".to_owned(), answer.to_string()),
+        (
+            crate::problems::models::CAPTCHA_FIELD.to_owned(),
+            answer.to_string(),
+        ),
         ("proceedbtn".to_owned(), String::new()),
         codedeck_http::submit_field("code_SUBMIT"),
     ];
@@ -162,15 +165,6 @@ pub(crate) async fn submit_captcha(
         return Err(SiteError::solver("incorrect captcha answer"));
     }
     parse_editor(&editor_html)
-}
-
-async fn tutor_has_chapters(
-    client: &SiteClient,
-    category_index: usize,
-    track_index: usize,
-) -> SiteResult<bool> {
-    let html = course_html(client, category_index, track_index).await?;
-    Ok(!parse_chapters(&html).is_empty())
 }
 
 async fn open_generic_editor(
@@ -210,13 +204,13 @@ pub async fn open_editor(
     target: &EditorTarget,
     options: &CaptchaOptions<'_>,
 ) -> SiteResult<Editor> {
-    if target.problem.is_some() == target.program_id.is_some() {
-        return Err(SiteError::solver(
-            "give exactly one of problem_index / program_id",
-        ));
-    }
-    if target.level == 1 && tutor_has_chapters(client, target.category, target.track).await? {
-        return open_tutor_editor(client, target, options).await;
+    crate::problems::models::exactly_one_selector(target.problem, target.program_id)
+        .map_err(|error| SiteError::solver(error.message))?;
+    if target.level == 1 {
+        let course = course_html(client, target.category, target.track).await?;
+        if !parse_chapters(&course).is_empty() {
+            return open_tutor_editor(client, target, options, &course).await;
+        }
     }
     open_generic_editor(client, target, options).await
 }
@@ -225,6 +219,7 @@ async fn open_tutor_editor(
     client: &SiteClient,
     target: &EditorTarget,
     options: &CaptchaOptions<'_>,
+    course: &str,
 ) -> SiteResult<Editor> {
     if target.problem.is_some_and(|index| index != 0) {
         return Err(SiteError::solver(
@@ -236,11 +231,11 @@ async fn open_tutor_editor(
         target.category,
         target.track,
         target.set_index,
-        None,
+        Some(course),
     )
     .await
     .map_err(|error| SiteError::solver(error.message))?;
-    if !gate_html.contains("capval") {
+    if !crate::problems::models::is_captcha_gate(&gate_html) {
         return Err(SiteError::solver(format!(
             "chapter already completed (summary view), nothing to solve: {}",
             chapter.title

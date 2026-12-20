@@ -313,7 +313,11 @@ pub fn parse_editor(html: &str) -> SiteResult<Editor> {
     let form = find_form_with_field(html, "langs_input")
         .or_else(|| find_form_with_field(html, codedeck_http::VIEWSTATE_FIELD))
         .ok_or_else(|| SiteError::solver("not an editor page (captcha not accepted?)"))?;
-    if form.fields.iter().any(|field| field.name == "capval") {
+    if form
+        .fields
+        .iter()
+        .any(|field| field.name == crate::problems::models::CAPTCHA_FIELD)
+    {
         return Err(SiteError::solver(
             "not an editor page (captcha not accepted?)",
         ));

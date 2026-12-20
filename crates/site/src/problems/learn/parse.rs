@@ -222,7 +222,7 @@ fn char_window(text: &str, start: usize, end: usize) -> &str {
 
 /// Lesson detail from a completed summary or an in-progress captcha gate.
 pub fn lesson_detail(html: &str, chapter: &Chapter) -> ProblemDetail {
-    if html.contains("capval") {
+    if crate::problems::models::is_captcha_gate(html) {
         let mut detail = parse_problem_detail(html);
         if detail.title.is_empty() {
             detail.title = chapter.title.clone();

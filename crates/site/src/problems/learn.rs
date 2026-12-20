@@ -101,7 +101,7 @@ pub async fn harvest_completed(
 ) -> SiteResult<(Chapter, Vec<UnitLesson>)> {
     let (chapter, html) =
         open_chapter(client, category_index, track_index, chapter_index, None).await?;
-    if html.contains("capval") {
+    if crate::problems::models::is_captcha_gate(&html) {
         return Err(SiteError::problems(
             "chapter is not a completed summary (in-progress gate)",
         ));

@@ -271,7 +271,7 @@ pub fn parse_student_rows(fragment: &str) -> Vec<StudentMedal> {
 #[must_use]
 pub fn find_filter_field(html: &str) -> String {
     FILTER_RE.captures(html).map_or_else(
-        || "rptbl:j_id_44:filter".to_owned(),
+        || format!("{TABLE_ID}:j_id_44:filter"),
         |caps| caps[1].to_owned(),
     )
 }

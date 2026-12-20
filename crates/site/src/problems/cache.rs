@@ -50,7 +50,10 @@ pub fn save_catalogue(key: &str, data: &Value) -> crate::SiteResult<()> {
         .map_err(|error| crate::SiteError::io(format!("system clock error: {error}")))?
         .as_secs_f64();
     let payload = json!({"url": key, "saved_at": now, "data": data});
-    let encoded = serde_json::to_vec(&payload)
+    // Check the pretty encoding that is actually written: `load_catalogue`
+    // rejects by file length, so a compact-size check would write entries
+    // that can never be read back.
+    let encoded = serde_json::to_vec_pretty(&payload)
         .map_err(|error| crate::SiteError::io(format!("cannot encode cache: {error}")))?;
     if encoded.len() > MAX_BYTES {
         return Ok(());

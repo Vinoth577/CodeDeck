@@ -220,6 +220,7 @@ pub fn parse_problem_detail(html: &str) -> ProblemDetail {
         }
         let classes: std::collections::BTreeSet<&str> =
             document.classes_of(*id).into_iter().collect();
+        // Exact set: ribbon labels ("ui ribbon label violet") must not match.
         if classes != ["label", "ui"].into_iter().collect() {
             return false;
         }

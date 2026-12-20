@@ -215,6 +215,20 @@ Updated: 2026-12-20.
   empty page, and the medals rptbl config regex is DOTALL so a multiline
   widget script still scopes to its own datatable. Added dedupe, missing-update
   and multiline-config regression tests.
+- Site logic/cleanup batch (2026-12-20, audit): shared `CAPTCHA_FIELD` /
+  `is_captcha_gate` and `exactly_one_selector` helpers; one session-expired
+  check; the solver reuses the fetched Level-1 course page; the run flow has
+  one Run-button accessor, one blank validation and one ViewState set; the
+  problem walker keeps its current page when a fetch fails (retry-safe);
+  missing paginator config now errors instead of truncating; the crawl threads
+  each fetched page down the chain instead of re-fetching parents per set and
+  its cache key includes host/account; the catalogue cache checks the pretty
+  bytes it writes; medals pages are bounds-checked against the row count;
+  resume failures warn like the reference; `--timeout` rejects non-finite
+  values; removed dead `page_number`, the unused `zeroize` dep and
+  `ErrorCode::Http`; deduped `pf_list`; the filter fallback derives from the
+  table id. The exact-class title check was kept (ribbon labels must not
+  match). Workspace tests, clippy `-D warnings` and fmt pass.
 - UI cleanup batch 1 (2026-12-20, audit): deleted the dead 446-line cluster
   (`home/challenge_calendar_card.dart`, `home/calendar_days.dart`,
   `home/home_cards.dart`, the `calendar_challenge.dart` barrel), removed a

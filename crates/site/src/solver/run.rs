@@ -7,7 +7,9 @@ use crate::client::SiteClient;
 use crate::forms::set_field;
 use crate::partial::{partial_updates_checked, update_value};
 use crate::solver::models::{Editor, RunResult};
-use crate::solver::payload::{apply_view_state, form_values, pf_list, post_partial, post_snapshot};
+use codedeck_http::pf_list;
+
+use crate::solver::payload::{apply_view_state, form_values, post_partial, post_snapshot};
 use crate::solver::poll::{PollSpec, poll_run};
 use crate::{SiteError, SiteResult};
 
@@ -35,10 +37,6 @@ async fn toggle_custom(client: &SiteClient, editor: &mut Editor) -> SiteResult<(
         ),
         (format!("{toggle}_input"), "on".to_owned()),
         codedeck_http::submit_field("code_SUBMIT"),
-        (
-            codedeck_http::VIEWSTATE_FIELD.to_owned(),
-            editor.view_state.clone(),
-        ),
     ];
     set_field(
         &mut data,
@@ -67,10 +65,7 @@ fn override_value<'a>(
     blanks: Option<&'a [String]>,
     language: Option<&'a str>,
 ) -> SiteResult<Vec<(String, String)>> {
-    let run_button = editor
-        .run_button
-        .clone()
-        .ok_or_else(|| SiteError::solver("editor has no Run button"))?;
+    let run_button = run_button(editor)?;
     let mut overrides = vec![
         (run_button.clone(), run_button),
         (
@@ -90,15 +85,7 @@ fn override_value<'a>(
             code.unwrap_or_default().to_owned(),
         ));
     } else {
-        let provided = blanks.unwrap_or(&[]);
-        if provided.len() != editor.blank_fields.len() {
-            return Err(SiteError::solver(format!(
-                "multifib run needs {} blanks (got {})",
-                editor.blank_fields.len(),
-                provided.len()
-            )));
-        }
-        for (name, value) in editor.blank_fields.iter().zip(provided) {
+        for (name, value) in editor.blank_fields.iter().zip(blanks.unwrap_or(&[])) {
             overrides.push((name.clone(), value.clone()));
         }
     }
@@ -144,10 +131,16 @@ pub(super) async fn post_run(
     Ok((xml, text))
 }
 
+/// The Run button id; every run path needs it.
+fn run_button(editor: &Editor) -> SiteResult<String> {
+    editor
+        .run_button
+        .clone()
+        .ok_or_else(|| SiteError::solver("editor has no Run button"))
+}
+
 fn validate_run(editor: &Editor, code: Option<&str>, blanks: Option<&[String]>) -> SiteResult<()> {
-    if editor.run_button.is_none() {
-        return Err(SiteError::solver("editor has no Run button"));
-    }
+    run_button(editor)?;
     if editor.kind == "free" && code.is_none() {
         return Err(SiteError::solver("free editor run needs code="));
     }
@@ -173,10 +166,7 @@ async fn start_run(
     if editor.kind == "free" {
         post_snapshot(client, editor, code.unwrap_or_default(), language).await?;
     }
-    let run_button = editor
-        .run_button
-        .clone()
-        .ok_or_else(|| SiteError::solver("editor has no Run button"))?;
+    let run_button = run_button(editor)?;
     let execute_source = editor
         .run_execute
         .clone()

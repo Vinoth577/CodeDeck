@@ -1,19 +1,11 @@
+use codedeck_http::pf_list;
+
 use crate::client::SiteClient;
 use crate::forms::set_field;
 use crate::partial::viewstate_of_partial;
 use crate::problems::models::CODE_PROGRAM_PATH;
 use crate::solver::models::Editor;
 use crate::{ErrorCode, SiteResult};
-
-/// PrimeFaces joins execute/render component ids with spaces.
-#[must_use]
-pub fn pf_list(value: &str) -> String {
-    value
-        .replace(',', " ")
-        .split_whitespace()
-        .collect::<Vec<_>>()
-        .join(" ")
-}
 
 /// Whole-form fields with the clicked button and overrides applied.
 #[must_use]

@@ -341,8 +341,13 @@ fn check_http_response(
     Ok(text)
 }
 
+/// Whether a page is the login form (an expired or missing session).
+pub(crate) fn is_session_expired(text: &str) -> bool {
+    text.contains("name=\"j_password\"") && !text.contains("Logout")
+}
+
 fn validate_response_text(text: &str) -> SiteResult<()> {
-    if text.contains("name=\"j_password\"") && !text.contains("Logout") {
+    if is_session_expired(text) {
         return Err(SiteError::auth(
             "session expired -- run 'codedeck-skillrack login'",
         ));

@@ -52,7 +52,6 @@ pub struct ResumeInfo {
     pub certificates: Vec<Certificate>,
 }
 
-/// Unlocks the `Your Current Password` profile gate once and returns its HTML.
 /// Parses the unlocked manageprofile page into structured fields.
 #[must_use]
 pub fn parse_profile(html: &str) -> ProfileInfo {

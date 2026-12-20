@@ -123,11 +123,7 @@ pub async fn get_problem_detail(
     if level == 1
         && let Some(course) = level1_course(client, category_index, track_index).await?
     {
-        if problem_index.is_some() == program_id.is_some() {
-            return Err(SiteError::problems(
-                "give exactly one of problem_index / program_id",
-            ));
-        }
+        crate::problems::models::exactly_one_selector(problem_index, program_id)?;
         if problem_index.is_some_and(|index| index != 0) {
             return Err(SiteError::problems(
                 "Level 1 lessons are single-unit; use --problem 0",

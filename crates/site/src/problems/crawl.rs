@@ -5,8 +5,10 @@ use serde_json::{Value, json};
 
 use crate::client::SiteClient;
 use crate::problems::models::{Category, ProgramSet, Track};
-use crate::problems::nav::{category_html, set_page_html, track_page_html};
-use crate::problems::paging::list_all_problems;
+use crate::problems::nav::{
+    category_html, problems_from_set_html, sets_from_html, tracks_from_html,
+};
+use crate::problems::paging::list_all_problems_from_list;
 use crate::problems::parse::{parse_categories, parse_sets, parse_tracks};
 use crate::time::iso_utc_now;
 
@@ -85,8 +87,8 @@ async fn crawl_level(
     level: i32,
     level_rows: &mut Vec<Value>,
 ) {
-    let categories = match category_html(client, level).await {
-        Ok(html) => parse_categories(&html),
+    let categories_page = match category_html(client, level).await {
+        Ok(html) => html,
         Err(error) => {
             state
                 .failures
@@ -94,12 +96,20 @@ async fn crawl_level(
             return;
         }
     };
+    let categories = parse_categories(&categories_page);
     let mut category_rows = Vec::new();
     for category in &categories {
         if state.check_cap() {
             break;
         }
-        crawl_category(client, state, level, category, &mut category_rows).await;
+        crawl_category(
+            client,
+            state,
+            category,
+            &categories_page,
+            &mut category_rows,
+        )
+        .await;
     }
     level_rows.push(json!({"level": level, "categories": category_rows}));
 }
@@ -107,26 +117,26 @@ async fn crawl_level(
 async fn crawl_category(
     client: &SiteClient,
     state: &mut CrawlState,
-    level: i32,
     category: &Category,
+    categories_page: &str,
     category_rows: &mut Vec<Value>,
 ) {
-    let tracks = match track_page_html(client, level, category.index).await {
-        Ok(html) => parse_tracks(&html),
+    let tracks_page = match tracks_from_html(client, categories_page, category.index).await {
+        Ok(html) => html,
         Err(error) => {
-            state.failures.push(format!(
-                "level {level}/{}: {}",
-                category.title, error.message
-            ));
+            state
+                .failures
+                .push(format!("category {}: {}", category.title, error.message));
             return;
         }
     };
+    let tracks = parse_tracks(&tracks_page);
     let mut track_rows = Vec::new();
     for track in &tracks {
         if state.check_cap() {
             break;
         }
-        crawl_track(client, state, level, category, track, &mut track_rows).await;
+        crawl_track(client, state, track, &tracks_page, &mut track_rows).await;
     }
     category_rows.push(json!({
         "index": category.index,
@@ -139,13 +149,12 @@ async fn crawl_category(
 async fn crawl_track(
     client: &SiteClient,
     state: &mut CrawlState,
-    level: i32,
-    category: &Category,
     track: &Track,
+    tracks_page: &str,
     track_rows: &mut Vec<Value>,
 ) {
-    let sets = match set_page_html(client, level, category.index, track.index).await {
-        Ok(html) => parse_sets(&html),
+    let sets_page = match sets_from_html(client, tracks_page, track.index).await {
+        Ok(html) => html,
         Err(error) => {
             state
                 .failures
@@ -153,21 +162,13 @@ async fn crawl_track(
             return;
         }
     };
+    let sets = parse_sets(&sets_page);
     let mut set_rows = Vec::new();
     for program_set in &sets {
         if state.check_cap() {
             break;
         }
-        crawl_set(
-            client,
-            state,
-            level,
-            category,
-            track,
-            program_set,
-            &mut set_rows,
-        )
-        .await;
+        crawl_set(client, state, program_set, &sets_page, &mut set_rows).await;
     }
     track_rows.push(json!({
         "index": track.index,
@@ -179,21 +180,20 @@ async fn crawl_track(
 async fn crawl_set(
     client: &SiteClient,
     state: &mut CrawlState,
-    level: i32,
-    category: &Category,
-    track: &Track,
     program_set: &ProgramSet,
+    sets_page: &str,
     set_rows: &mut Vec<Value>,
 ) {
-    let items = match list_all_problems(
-        client,
-        level,
-        category.index,
-        track.index,
-        program_set.index,
-    )
-    .await
-    {
+    let list_html = match problems_from_set_html(client, sets_page, program_set.index).await {
+        Ok(html) => html,
+        Err(error) => {
+            state
+                .failures
+                .push(format!("set {}: {}", program_set.title, error.message));
+            return;
+        }
+    };
+    let items = match list_all_problems_from_list(client, list_html).await {
         Ok(items) => items,
         Err(error) => {
             state

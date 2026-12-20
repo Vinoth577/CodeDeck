@@ -57,7 +57,6 @@ pub struct ProblemPages<'a> {
     rows: usize,
     total: usize,
     first: usize,
-    page_number: usize,
     current_items: Option<Vec<Problem>>,
     seen_ids: HashSet<u64>,
     done: bool,
@@ -72,6 +71,11 @@ impl<'a> ProblemPages<'a> {
         set_index: usize,
     ) -> SiteResult<Self> {
         let html = problem_list_html(client, level, category_index, track_index, set_index).await?;
+        Self::from_list_html(client, html)
+    }
+
+    /// Opens the pager on an already-fetched problem-list page.
+    pub fn from_list_html(client: &'a SiteClient, html: String) -> SiteResult<Self> {
         let items = parse_problems(&html);
         if items.is_empty() {
             return Ok(Self {
@@ -81,14 +85,22 @@ impl<'a> ProblemPages<'a> {
                 rows: 0,
                 total: 0,
                 first: 0,
-                page_number: 0,
                 current_items: None,
                 seen_ids: HashSet::new(),
                 done: true,
             });
         }
         let view_state = page_view_state(&html, &items)?;
-        let (rows, total) = paginator_info(&html).unwrap_or((items.len(), items.len()));
+        let (rows, total) = match paginator_info(&html) {
+            Some(info) => info,
+            None if html.contains("paginator") => {
+                return Err(SiteError::problems(
+                    "problem list paginator config could not be parsed",
+                ));
+            }
+            // No paginator widget: a single page of items.
+            None => (items.len(), items.len()),
+        };
         if rows == 0 {
             return Err(SiteError::problems(format!(
                 "invalid paginator page size: {rows}"
@@ -102,7 +114,6 @@ impl<'a> ProblemPages<'a> {
             rows,
             total,
             first: 0,
-            page_number: 0,
             current_items: Some(items),
             seen_ids: HashSet::new(),
             done: false,
@@ -113,60 +124,67 @@ impl<'a> ProblemPages<'a> {
         if self.done {
             return Ok(None);
         }
-        let Some(current_items) = self.current_items.take() else {
-            self.done = true;
-            return Ok(None);
+        let (new_ids, has_unknown) = {
+            let Some(current_items) = self.current_items.as_ref() else {
+                self.done = true;
+                return Ok(None);
+            };
+            let new_ids: Vec<u64> = current_items
+                .iter()
+                .filter_map(|problem| problem.program_id)
+                .filter(|id| !self.seen_ids.contains(id))
+                .collect();
+            // Rows without a ProgramID cannot be recognized as repeats, so
+            // they must not trigger the repeated-page guard.
+            let has_unknown = current_items
+                .iter()
+                .any(|problem| problem.program_id.is_none());
+            (new_ids, has_unknown)
         };
-        let new_ids: Vec<u64> = current_items
-            .iter()
-            .filter_map(|problem| problem.program_id)
-            .filter(|id| !self.seen_ids.contains(id))
-            .collect();
-        // Rows without a ProgramID cannot be recognized as repeats, so they
-        // must not trigger the repeated-page guard.
-        let has_unknown = current_items
-            .iter()
-            .any(|problem| problem.program_id.is_none());
         if self.first > 0 && !has_unknown && new_ids.is_empty() {
             self.done = true;
             return Ok(None);
         }
         self.seen_ids.extend(new_ids);
-        let page = ProblemPage {
-            items: current_items,
-            view_state: self.view_state.clone(),
-        };
-        self.page_number += 1;
+        let page_view_state = self.view_state.clone();
         self.first += self.rows;
-        if self.first >= self.total {
-            self.done = true;
-            return Ok(Some(page));
-        }
-        let what = format!("problem page first={}", self.first);
-        let request = DataGridPage {
-            url: CODE_PROGRAM_PATH,
-            table_id: &self.grid_id,
-            view_state: &self.view_state,
-            form_marker: "pcform_SUBMIT",
-            first: self.first,
-            rows: self.rows,
-            render: None,
-            events: false,
-            table_value: false,
-            encode_feature: false,
-            extra: &[],
-            code: ErrorCode::Problems,
-            what: &what,
-        };
-        let (fragment, next_view_state) = post_datagrid_page(self.client, &request).await?;
-        self.view_state = next_view_state;
-        let next_items = parse_problems(&fragment);
-        if next_items.is_empty() {
-            self.done = true;
+        let mut next_items = None;
+        if self.first < self.total {
+            let what = format!("problem page first={}", self.first);
+            let request = DataGridPage {
+                url: CODE_PROGRAM_PATH,
+                table_id: &self.grid_id,
+                view_state: &self.view_state,
+                form_marker: "pcform_SUBMIT",
+                first: self.first,
+                rows: self.rows,
+                render: None,
+                events: false,
+                table_value: false,
+                encode_feature: false,
+                extra: &[],
+                code: ErrorCode::Problems,
+                what: &what,
+            };
+            let (fragment, next_view_state) = post_datagrid_page(self.client, &request).await?;
+            self.view_state = next_view_state;
+            let parsed = parse_problems(&fragment);
+            if parsed.is_empty() {
+                self.done = true;
+            } else {
+                next_items = Some(parsed);
+            }
         } else {
-            self.current_items = Some(next_items);
+            self.done = true;
         }
-        Ok(Some(page))
+        // Only consume the current page after the next fetch succeeded, so a
+        // failed request can be retried instead of ending the walk.
+        let items = self.current_items.take().unwrap_or_default();
+        self.current_items = next_items;
+        Ok(Some(ProblemPage {
+            items,
+            view_state: page_view_state,
+        }))
     }
 }
 
@@ -180,6 +198,19 @@ pub async fn list_all_problems(
 ) -> SiteResult<Vec<Problem>> {
     let mut walker =
         ProblemPages::open(client, level, category_index, track_index, set_index).await?;
+    collect_all(&mut walker).await
+}
+
+/// All problems from an already-fetched problem-list page, across its pages.
+pub async fn list_all_problems_from_list(
+    client: &SiteClient,
+    html: String,
+) -> SiteResult<Vec<Problem>> {
+    let mut walker = ProblemPages::from_list_html(client, html)?;
+    collect_all(&mut walker).await
+}
+
+async fn collect_all(walker: &mut ProblemPages<'_>) -> SiteResult<Vec<Problem>> {
     let mut seen: HashSet<u64> = HashSet::new();
     let mut result = Vec::new();
     while let Some(page) = walker.next_page().await? {
@@ -210,11 +241,7 @@ pub async fn find_problem(
     problem_index: Option<usize>,
     program_id: Option<u64>,
 ) -> SiteResult<(Problem, String)> {
-    if problem_index.is_some() == program_id.is_some() {
-        return Err(SiteError::problems(
-            "give exactly one of problem_index / program_id",
-        ));
-    }
+    crate::problems::models::exactly_one_selector(problem_index, program_id)?;
     let mut walker =
         ProblemPages::open(client, level, category_index, track_index, set_index).await?;
     let mut position = 0usize;

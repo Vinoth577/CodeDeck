@@ -170,9 +170,17 @@ fn read_blanks(opts: &Options) -> SiteResult<Option<Vec<String>>> {
 
 fn read_timeout(opts: &Options) -> SiteResult<f64> {
     match opts.value("--timeout") {
-        Some(raw) => raw
-            .parse::<f64>()
-            .map_err(|_| usage(format!("option --timeout expects a number (got {raw:?})"))),
+        Some(raw) => {
+            let value = raw
+                .parse::<f64>()
+                .map_err(|_| usage(format!("option --timeout expects a number (got {raw:?})")))?;
+            if !value.is_finite() || value <= 0.0 {
+                return Err(usage(format!(
+                    "option --timeout expects a positive number (got {raw:?})"
+                )));
+            }
+            Ok(value)
+        }
         None => Ok(180.0),
     }
 }

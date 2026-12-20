@@ -8,12 +8,11 @@ pub const MODES: [&str; 3] = ["auto", "keyring", "file"];
 /// Active credential backend mode from `SKILLRACK_CREDENTIAL_STORE`.
 #[must_use]
 pub fn credential_store_mode() -> &'static str {
-    static MODES_LIST: [&str; 3] = MODES;
     let Ok(raw) = std::env::var("SKILLRACK_CREDENTIAL_STORE") else {
         return "auto";
     };
     let lowered = raw.trim().to_ascii_lowercase();
-    MODES_LIST
+    MODES
         .iter()
         .copied()
         .find(|mode| *mode == lowered)

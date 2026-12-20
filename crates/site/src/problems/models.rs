@@ -8,6 +8,26 @@ use crate::{SiteError, SiteResult};
 pub const TRACKS_HOME_PATH: &str = "/faces/candidate/trackshome.xhtml";
 pub const GROUP_PATH: &str = "/faces/candidate/codeprogramgroup.xhtml";
 pub const CODE_PROGRAM_PATH: &str = "/faces/candidate/codeprogram.xhtml";
+
+/// JSF field rendered by every captcha gate (detail, lesson, daily pages).
+pub const CAPTCHA_FIELD: &str = "capval";
+
+/// Whether a page is a captcha gate (it renders the `capval` field).
+#[must_use]
+pub fn is_captcha_gate(html: &str) -> bool {
+    html.contains(CAPTCHA_FIELD)
+}
+
+/// Requires exactly one of an in-set problem index or a ProgramID.
+pub fn exactly_one_selector(index: Option<usize>, program_id: Option<u64>) -> SiteResult<()> {
+    if index.is_some() == program_id.is_some() {
+        return Err(SiteError::problems(
+            "give exactly one of problem_index / program_id",
+        ));
+    }
+    Ok(())
+}
+
 pub const VALID_LEVELS: [i32; 6] = [1, 2, 3, 4, 5, 6];
 
 /// Validates a level number against `VALID_LEVELS`.

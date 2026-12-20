@@ -134,12 +134,10 @@ pub async fn fetch_medals(
     let total = row_count_of(&html);
     if let Some(page) = page {
         let first = page * page_size;
-        let last = (page + 1) * page_size;
-        if first >= last {
+        if first >= total {
             return Ok(result);
         }
-        let (entries, _) =
-            student_page(client, &view_state, &filter_id, first, last - first).await?;
+        let (entries, _) = student_page(client, &view_state, &filter_id, first, rows).await?;
         result.students = entries;
         return Ok(result);
     }

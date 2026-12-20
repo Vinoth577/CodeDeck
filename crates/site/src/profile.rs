@@ -17,7 +17,7 @@ pub async fn unlock_profile(client: &SiteClient, password: &str) -> SiteResult<S
         .text()
         .await
         .map_err(|error| SiteError::auth(format!("profile page read failed: {error}")))?;
-    if page.contains("name=\"j_password\"") && !page.contains("Logout") {
+    if crate::client::is_session_expired(&page) {
         return Err(SiteError::auth(
             "session expired -- run 'codedeck-skillrack login'",
         ));
@@ -52,7 +52,7 @@ pub async fn unlock_profile(client: &SiteClient, password: &str) -> SiteResult<S
         .text()
         .await
         .map_err(|error| SiteError::auth(format!("profile gate read failed: {error}")))?;
-    if body.contains("name=\"j_password\"") && !body.contains("Logout") {
+    if crate::client::is_session_expired(&body) {
         return Err(SiteError::auth(
             "session expired -- run 'codedeck-skillrack login'",
         ));
@@ -82,14 +82,26 @@ pub async fn fetch_resume(
     let Some(url) = parse_profile_url(profile_url) else {
         return Ok(None);
     };
-    let Ok(response) = client.get(&url).await else {
-        return Ok(None);
+    let response = match client.get(&url).await {
+        Ok(response) => response,
+        Err(error) => {
+            eprintln!("warning: resume fetch failed for {url}: {}", error.message);
+            return Ok(None);
+        }
     };
     if response.status() != reqwest::StatusCode::OK {
+        eprintln!(
+            "warning: resume fetch for {url} returned HTTP {}",
+            response.status().as_u16()
+        );
         return Ok(None);
     }
-    let Ok(text) = response.text().await else {
-        return Ok(None);
+    let text = match response.text().await {
+        Ok(text) => text,
+        Err(error) => {
+            eprintln!("warning: resume read failed for {url}: {error}");
+            return Ok(None);
+        }
     };
     Ok(Some(parse_resume(&text)))
 }

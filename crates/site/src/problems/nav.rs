@@ -54,11 +54,20 @@ pub async fn track_page_html(
     category_index: usize,
 ) -> SiteResult<String> {
     let html = category_html(client, level).await?;
-    let categories = parse_categories(&html);
+    tracks_from_html(client, &html, category_index).await
+}
+
+/// Posts the chosen category button on an already-fetched categories page.
+pub async fn tracks_from_html(
+    client: &SiteClient,
+    html: &str,
+    category_index: usize,
+) -> SiteResult<String> {
+    let categories = parse_categories(html);
     let category = pick(&categories, category_index, |item| item.index, "category")?;
     post_button(
         client,
-        &html,
+        html,
         &category.button_id,
         GROUP_PATH,
         &format!("category {category_index}"),
@@ -75,11 +84,20 @@ pub async fn set_page_html(
     track_index: usize,
 ) -> SiteResult<String> {
     let html = track_page_html(client, level, category_index).await?;
-    let tracks = parse_tracks(&html);
+    sets_from_html(client, &html, track_index).await
+}
+
+/// Posts the chosen track button on an already-fetched tracks page.
+pub async fn sets_from_html(
+    client: &SiteClient,
+    html: &str,
+    track_index: usize,
+) -> SiteResult<String> {
+    let tracks = parse_tracks(html);
     let track = pick(&tracks, track_index, |item| item.index, "track")?;
     post_button(
         client,
-        &html,
+        html,
         &track.button_id,
         GROUP_PATH,
         &format!("track {track_index}"),
@@ -97,11 +115,20 @@ pub async fn problem_list_html(
     set_index: usize,
 ) -> SiteResult<String> {
     let html = set_page_html(client, level, category_index, track_index).await?;
-    let sets = parse_sets(&html);
+    problems_from_set_html(client, &html, set_index).await
+}
+
+/// Posts the chosen set button on an already-fetched sets page.
+pub async fn problems_from_set_html(
+    client: &SiteClient,
+    html: &str,
+    set_index: usize,
+) -> SiteResult<String> {
+    let sets = parse_sets(html);
     let program_set = pick(&sets, set_index, |item| item.index, "set")?;
     post_button(
         client,
-        &html,
+        html,
         &program_set.button_id,
         CODE_PROGRAM_PATH,
         &format!("set {set_index}"),

@@ -21,8 +21,11 @@ fn cache_key(levels: &[i32], max_sets: Option<usize>, max_problems: Option<usize
         .map(i32::to_string)
         .collect::<Vec<_>>()
         .join(",");
+    // Cached rows carry account-specific solved counts.
     format!(
-        "catalogue:levels={joined}:sets={}:problems={}",
+        "catalogue:host={}:user={}:levels={joined}:sets={}:problems={}",
+        crate::client::saved_base_url(),
+        crate::credentials::saved_username().unwrap_or_default(),
         opt_key(max_sets),
         opt_key(max_problems)
     )
@@ -33,7 +36,7 @@ async fn fetch_catalogue(
     max_sets: Option<usize>,
     max_problems: Option<usize>,
     key: &str,
-) -> SiteResult<(Value, bool, Vec<String>, usize, bool)> {
+) -> SiteResult<(Value, bool, Vec<String>, usize)> {
     let client = connect_client().await?;
     let result = crate::problems::crawl_catalogue(&client, levels, max_sets, max_problems).await;
     persist(&client);
@@ -47,7 +50,6 @@ async fn fetch_catalogue(
         result.complete,
         result.failures,
         result.duplicates_skipped,
-        false,
     ))
 }
 
@@ -109,7 +111,11 @@ pub async fn run(raw: &[String]) -> SiteResult<Value> {
     };
     let (data, complete, failures, duplicates, from_cache) = match cached {
         Some(data) => (data, true, Vec::new(), 0usize, true),
-        None => fetch_catalogue(&levels, max_sets, max_problems, &key).await?,
+        None => {
+            let (data, complete, failures, duplicates) =
+                fetch_catalogue(&levels, max_sets, max_problems, &key).await?;
+            (data, complete, failures, duplicates, false)
+        }
     };
     write_out(out, &data)?;
     let mut result = json!({
