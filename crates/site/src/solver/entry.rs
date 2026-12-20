@@ -231,10 +231,15 @@ async fn open_tutor_editor(
             "Level 1 lessons are single-unit; use --problem 0",
         ));
     }
-    let (chapter, gate_html) =
-        open_chapter(client, target.category, target.track, target.set_index)
-            .await
-            .map_err(|error| SiteError::solver(error.message))?;
+    let (chapter, gate_html) = open_chapter(
+        client,
+        target.category,
+        target.track,
+        target.set_index,
+        None,
+    )
+    .await
+    .map_err(|error| SiteError::solver(error.message))?;
     if !gate_html.contains("capval") {
         return Err(SiteError::solver(format!(
             "chapter already completed (summary view), nothing to solve: {}",

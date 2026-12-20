@@ -25,18 +25,25 @@ pub async fn course_html(
 }
 
 /// Opens a chapter and returns it with the lesson/summary HTML.
+///
+/// `html` reuses an already-fetched course page (callers that had to parse
+/// it anyway), saving a duplicate GET.
 pub async fn open_chapter(
     client: &SiteClient,
     category_index: usize,
     track_index: usize,
     chapter_index: usize,
+    html: Option<&str>,
 ) -> SiteResult<(Chapter, String)> {
-    let html = course_html(client, category_index, track_index).await?;
-    let chapters = parse_chapters(&html);
+    let page = match html {
+        Some(html) => std::borrow::Cow::Borrowed(html),
+        None => std::borrow::Cow::Owned(course_html(client, category_index, track_index).await?),
+    };
+    let chapters = parse_chapters(&page);
     let chapter = pick(&chapters, chapter_index, |item| item.index, "chapter")?.clone();
     let lesson_html = post_button(
         client,
-        &html,
+        &page,
         &chapter.button_id,
         TUTORPROGRAM_PATH,
         &format!("chapter {chapter_index}"),
@@ -92,7 +99,8 @@ pub async fn harvest_completed(
     track_index: usize,
     chapter_index: usize,
 ) -> SiteResult<(Chapter, Vec<UnitLesson>)> {
-    let (chapter, html) = open_chapter(client, category_index, track_index, chapter_index).await?;
+    let (chapter, html) =
+        open_chapter(client, category_index, track_index, chapter_index, None).await?;
     if html.contains("capval") {
         return Err(SiteError::problems(
             "chapter is not a completed summary (in-progress gate)",

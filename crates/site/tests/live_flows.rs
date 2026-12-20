@@ -811,6 +811,51 @@ async fn daily_solve_runs_through_generated_field_over_mock_http() {
 }
 
 #[tokio::test]
+async fn level1_list_reuses_the_course_page_over_mock_http() {
+    let lesson = r#"
+<form id="code" method="post" action="/faces/candidate/tutorprogramsummary.xhtml">
+<div class="ui label circular">ProgramID- 1626</div>
+<div class="ui label">Primitive Data Types - char</div>
+<p>Declare a char variable.</p>
+<input type="hidden" name="code_SUBMIT" value="1">
+<input type="hidden" name="jakarta.faces.ViewState" value="VS-LESSON">
+</form>
+"#;
+    let server = mock(vec![
+        (
+            "GET".to_owned(),
+            "/faces/candidate/codeprogramgroup.xhtml?gt=CODETUTOR".to_owned(),
+            fixtures::CATEGORIES_HTML.to_owned(),
+        ),
+        (
+            "POST".to_owned(),
+            "/faces/candidate/codeprogramgroup.xhtml".to_owned(),
+            fixtures::TRACKS_HTML.to_owned(),
+        ),
+        (
+            "POST".to_owned(),
+            "/faces/candidate/codeprogramgroup.xhtml".to_owned(),
+            fixtures::COURSE_HTML.to_owned(),
+        ),
+        (
+            "POST".to_owned(),
+            "/faces/candidate/tutorprogram.xhtml".to_owned(),
+            lesson.to_owned(),
+        ),
+    ])
+    .await;
+    let client = SiteClient::new(Some(&server.base)).expect("client");
+    let problems = codedeck_site::list_problems(&client, 1, 0, 0, 0, None)
+        .await
+        .expect("problems");
+    assert_eq!(problems.len(), 1);
+    assert_eq!(problems[0].title, "J-H001 Primitive Data Types");
+    server.handle.await.expect("server");
+    // One course-page GET: the chapter open reuses it (4 requests, not 5).
+    assert_eq!(server.requests.lock().expect("requests").len(), 4);
+}
+
+#[tokio::test]
 async fn fetch_solved_posts_over_mock_http() {
     let server = mock(vec![
         (

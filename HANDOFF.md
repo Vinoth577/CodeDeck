@@ -188,6 +188,12 @@ Updated: 2026-12-20.
   page no longer leaks its values); the initial GET stays guarded by
   `get_text` and has an expired-session mock test. Updated the medals fixture
   with a decoy datatable; all site tests, clippy and fmt pass.
+- Level-1 course-page reuse (2026-12-20, skillrack-cli `b6e5f47`):
+  `learn::open_chapter` takes an optional pre-fetched page and `problems::api`
+  fetches the course page once per Level-1 list/detail call instead of twice.
+  Added a mock test that asserts the 4-request sequence. The upstream dead
+  paginator branch (`first // rows + 1 if rows else 1`) does not exist in the
+  single-walk `ProblemPages`, so that half needed no change.
 
 ## Next action
 

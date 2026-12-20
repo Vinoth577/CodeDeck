@@ -35,14 +35,14 @@ pub async fn list_tracks(
     Ok(parse_tracks(&html))
 }
 
-async fn level1_chapters(
+/// The Level-1 course page when it holds tutorial chapters.
+async fn level1_course(
     client: &SiteClient,
     category_index: usize,
     track_index: usize,
-) -> SiteResult<Option<Vec<crate::problems::models::Chapter>>> {
+) -> SiteResult<Option<String>> {
     let html = course_html(client, category_index, track_index).await?;
-    let chapters = parse_chapters(&html);
-    Ok((!chapters.is_empty()).then_some(chapters))
+    Ok((!parse_chapters(&html).is_empty()).then_some(html))
 }
 
 /// Lists sets in a track (level 1 tutorial chapters map to sets).
@@ -73,30 +73,34 @@ pub async fn list_problems(
     set_index: usize,
     page: Option<usize>,
 ) -> SiteResult<Vec<Problem>> {
-    if level == 1
-        && level1_chapters(client, category_index, track_index)
-            .await?
-            .is_some()
-    {
-        if let Some(page) = page.filter(|page| *page != 0) {
-            return Err(SiteError::problems(format!(
-                "page {page} out of range for a lesson"
-            )));
+    if level == 1 {
+        if let Some(course) = level1_course(client, category_index, track_index).await? {
+            if let Some(page) = page.filter(|page| *page != 0) {
+                return Err(SiteError::problems(format!(
+                    "page {page} out of range for a lesson"
+                )));
+            }
+            let (chapter, lesson_html) = open_chapter(
+                client,
+                category_index,
+                track_index,
+                set_index,
+                Some(&course),
+            )
+            .await?;
+            let detail = lesson_detail(&lesson_html, &chapter);
+            return Ok(vec![Problem {
+                index: 0,
+                title: if detail.title.is_empty() {
+                    chapter.title
+                } else {
+                    detail.title
+                },
+                program_id: detail.program_id,
+                solved_by: None,
+                button_id: String::new(),
+            }]);
         }
-        let (chapter, lesson_html) =
-            open_chapter(client, category_index, track_index, set_index).await?;
-        let detail = lesson_detail(&lesson_html, &chapter);
-        return Ok(vec![Problem {
-            index: 0,
-            title: if detail.title.is_empty() {
-                chapter.title
-            } else {
-                detail.title
-            },
-            program_id: detail.program_id,
-            solved_by: None,
-            button_id: String::new(),
-        }]);
     }
     match page {
         None => list_all_problems(client, level, category_index, track_index, set_index).await,
@@ -116,33 +120,37 @@ pub async fn get_problem_detail(
     problem_index: Option<usize>,
     program_id: Option<u64>,
 ) -> SiteResult<ProblemDetail> {
-    if level == 1
-        && level1_chapters(client, category_index, track_index)
-            .await?
-            .is_some()
-    {
-        if problem_index.is_some() == program_id.is_some() {
-            return Err(SiteError::problems(
-                "give exactly one of problem_index / program_id",
-            ));
-        }
-        if problem_index.is_some_and(|index| index != 0) {
-            return Err(SiteError::problems(
-                "Level 1 lessons are single-unit; use --problem 0",
-            ));
-        }
-        let (chapter, lesson_html) =
-            open_chapter(client, category_index, track_index, set_index).await?;
-        let detail = lesson_detail(&lesson_html, &chapter);
-        if let Some(wanted) = program_id {
-            if detail.program_id.is_some() && detail.program_id != Some(wanted) {
-                return Err(SiteError::problems(format!(
-                    "ProgramID {wanted} is not this lesson ({:?})",
-                    detail.program_id
-                )));
+    if level == 1 {
+        if let Some(course) = level1_course(client, category_index, track_index).await? {
+            if problem_index.is_some() == program_id.is_some() {
+                return Err(SiteError::problems(
+                    "give exactly one of problem_index / program_id",
+                ));
             }
+            if problem_index.is_some_and(|index| index != 0) {
+                return Err(SiteError::problems(
+                    "Level 1 lessons are single-unit; use --problem 0",
+                ));
+            }
+            let (chapter, lesson_html) = open_chapter(
+                client,
+                category_index,
+                track_index,
+                set_index,
+                Some(&course),
+            )
+            .await?;
+            let detail = lesson_detail(&lesson_html, &chapter);
+            if let Some(wanted) = program_id {
+                if detail.program_id.is_some() && detail.program_id != Some(wanted) {
+                    return Err(SiteError::problems(format!(
+                        "ProgramID {wanted} is not this lesson ({:?})",
+                        detail.program_id
+                    )));
+                }
+            }
+            return Ok(detail);
         }
-        return Ok(detail);
     }
     let (problem, page_view_state) = find_problem(
         client,
