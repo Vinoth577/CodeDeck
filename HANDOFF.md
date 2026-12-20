@@ -66,7 +66,13 @@ Updated: 2026-12-20.
   Visual Studio Build Tools 2026 completed by the user (doctor
   VS `[√]`); `ui/windows/` scaffold generated and
   `flutter build windows --debug` succeeds (`codedeck.exe`);
-  `tools/ci.sh ui` passes (format, analyze, 35 tests). Remaining on
+  `tools/ci.sh ui` passes (format, analyze, 35 tests).
+  `ui/android/` scaffold generated and `flutter build apk --debug`
+  succeeds (`app-debug.apk`); the SDK's sdkmanager/android CLI could
+  not install `ndk;28.2.13676358`, so NDK r28c was fetched from
+  `dl.google.com/android/repository` and extracted to
+  `C:\Android\Sdk\ndk\28.2.13676358` (verified via
+  `source.properties`). Remaining on
   this host: `ffig-freshness` cannot run on native Windows
   (codegen 2.13.0 `prefix not found` even from a no-space clone at
   `C:\codedeck-build`); the Linux CI freshness job remains the
