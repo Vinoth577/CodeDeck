@@ -23,44 +23,48 @@ pub struct ProblemPath {
     pub program_id: Option<u64>,
 }
 
-/// Discovers the first usable Level-2 programme via the live nav chain.
-pub async fn discover_level2(client: &codedeck_site::SiteClient) -> Result<ProblemPath, String> {
-    let categories = codedeck_site::list_categories(client, 2)
-        .await
-        .map_err(|error| format!("categories: {}", error.message))?;
-    for category in categories.iter().take(3) {
-        let tracks = codedeck_site::list_tracks(client, 2, category.index)
+const DISCOVERY_LEVELS: [i32; 5] = [2, 3, 4, 5, 6];
+
+/// Discovers the first usable catalogue programme across levels 2-6.
+pub async fn discover_problem(client: &codedeck_site::SiteClient) -> Result<ProblemPath, String> {
+    for level in DISCOVERY_LEVELS {
+        let categories = codedeck_site::list_categories(client, level)
             .await
-            .map_err(|error| format!("tracks: {}", error.message))?;
-        for track in tracks.iter().take(2) {
-            let sets = codedeck_site::list_sets(client, 2, category.index, track.index)
+            .map_err(|error| format!("level {level} categories: {}", error.message))?;
+        for category in categories.iter().take(4) {
+            let tracks = codedeck_site::list_tracks(client, level, category.index)
                 .await
-                .map_err(|error| format!("sets: {}", error.message))?;
-            for set in sets.iter().take(2) {
-                let problems = codedeck_site::list_problems(
-                    client,
-                    2,
-                    category.index,
-                    track.index,
-                    set.index,
-                    Some(0),
-                )
-                .await
-                .map_err(|error| format!("problems: {}", error.message))?;
-                if let Some(first) = problems.first() {
-                    return Ok(ProblemPath {
-                        level: 2,
-                        category: category.index,
-                        track: track.index,
-                        set_index: set.index,
-                        problem_index: first.index,
-                        program_id: first.program_id,
-                    });
+                .map_err(|error| format!("level {level} tracks: {}", error.message))?;
+            for track in tracks.iter().take(4) {
+                let sets = codedeck_site::list_sets(client, level, category.index, track.index)
+                    .await
+                    .map_err(|error| format!("level {level} sets: {}", error.message))?;
+                for set in sets.iter().take(4) {
+                    let problems = codedeck_site::list_problems(
+                        client,
+                        level,
+                        category.index,
+                        track.index,
+                        set.index,
+                        Some(0),
+                    )
+                    .await
+                    .map_err(|error| format!("level {level} problems: {}", error.message))?;
+                    if let Some(first) = problems.first() {
+                        return Ok(ProblemPath {
+                            level,
+                            category: category.index,
+                            track: track.index,
+                            set_index: set.index,
+                            problem_index: first.index,
+                            program_id: first.program_id,
+                        });
+                    }
                 }
             }
         }
     }
-    Err("no Level-2 problems found through categories/tracks/sets".to_owned())
+    Err("no catalogue problems found through levels 2-6".to_owned())
 }
 
 pub fn site_err(error: codedeck_site::SiteError) -> String {

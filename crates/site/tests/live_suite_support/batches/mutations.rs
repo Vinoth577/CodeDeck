@@ -5,7 +5,7 @@
 
 use codedeck_site::{EditorTarget, RunSpec, SiteClient, open_editor, run_solution, save_solution};
 
-use super::{ProblemPath, captcha_options, discover_level2, site_err};
+use super::{ProblemPath, captcha_options, discover_problem, site_err};
 use crate::live_suite_support::plan::{BatchId, Scope, TestSpec};
 use crate::live_suite_support::report::TestResult;
 use crate::live_suite_support::runner::{Session, record};
@@ -45,7 +45,7 @@ fn target_for_path(path: &ProblemPath) -> EditorTarget {
 }
 
 async fn open_path(client: &SiteClient) -> Result<(ProblemPath, codedeck_site::Editor), String> {
-    let path = discover_level2(client).await?;
+    let path = discover_problem(client).await?;
     let editor = open_editor(client, &target_for_path(&path), &captcha_options())
         .await
         .map_err(site_err)?;

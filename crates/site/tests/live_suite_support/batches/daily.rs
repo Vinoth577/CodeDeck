@@ -36,10 +36,19 @@ fn valid_gate(error: &codedeck_site::SiteError) -> bool {
 
 fn completed_error(error: &codedeck_site::SiteError) -> bool {
     error.code == ErrorCode::Daily
+        && error.details.as_ref().is_some_and(|details| {
+            details.get("kind").is_some() && details.get("agreement").is_none()
+        })
+}
+
+fn agreement_pending(error: &codedeck_site::SiteError) -> bool {
+    error.code == ErrorCode::Daily
         && error
             .details
             .as_ref()
-            .is_some_and(|details| details.get("kind").is_some())
+            .and_then(|details| details.get("agreement"))
+            .and_then(serde_json::Value::as_bool)
+            == Some(true)
 }
 
 async fn check_show(client: &SiteClient, kind: DailyKind) -> Result<String, String> {
@@ -88,6 +97,10 @@ async fn check_show(client: &SiteClient, kind: DailyKind) -> Result<String, Stri
                 kind.as_str()
             ))
         }
+        Err(error) if agreement_pending(&error) => Ok(format!(
+            "{} user agreement pending; not accepted in read-only run",
+            kind.as_str()
+        )),
         Err(error) => Err(site_err(error)),
     }
 }
@@ -107,6 +120,9 @@ async fn check_open_challenge(client: &SiteClient) -> Result<String, String> {
         Err(error) if valid_gate(&error) => Ok("DC gate state; no editor to open".to_owned()),
         Err(error) if completed_error(&error) => {
             Ok("DC already completed; no editor to open".to_owned())
+        }
+        Err(error) if agreement_pending(&error) => {
+            Ok("DC user agreement pending; not accepted in read-only run".to_owned())
         }
         Err(error) if error.code == ErrorCode::CaptchaRequired => {
             Ok("captcha decode unavailable; image saved outside repo".to_owned())

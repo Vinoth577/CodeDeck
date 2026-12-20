@@ -76,6 +76,18 @@ pub fn not_eligible(required: u64, solved: u64) -> SiteError {
     .with_details(json!({"required": required, "solved": solved}))
 }
 
+/// Daily challenge/test user agreement is pending acceptance on this account.
+pub fn agreement_pending(kind: DailyKind) -> SiteError {
+    SiteError::new(
+        ErrorCode::Daily,
+        format!(
+            "daily challenge/test user agreement is pending for {}",
+            kind.as_str()
+        ),
+    )
+    .with_details(json!({"agreement": true, "kind": kind.as_str()}))
+}
+
 /// Today's daily challenge/test was already completed on this account.
 pub fn completed(kind: DailyKind) -> SiteError {
     SiteError::new(

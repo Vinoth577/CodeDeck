@@ -122,8 +122,45 @@ impl<'a> ProblemPages<'a> {
         })
     }
 
+    async fn load_next_page(&mut self) -> SiteResult<bool> {
+        if self.current_items.is_some() {
+            return Ok(true);
+        }
+        if self.first >= self.total {
+            return Ok(false);
+        }
+        let what = format!("problem page first={}", self.first);
+        let request = DataGridPage {
+            url: paths::CODE_PROGRAM,
+            table_id: &self.grid_id,
+            view_state: &self.view_state,
+            form_marker: forms::PC_FORM,
+            first: self.first,
+            rows: self.rows,
+            render: None,
+            events: false,
+            table_value: false,
+            encode_feature: false,
+            extra: &[],
+            code: ErrorCode::Problems,
+            what: &what,
+        };
+        let (fragment, next_view_state) = post_datagrid_page(self.client, &request).await?;
+        self.view_state = next_view_state;
+        let parsed = parse_problems(&fragment);
+        if parsed.is_empty() {
+            return Ok(false);
+        }
+        self.current_items = Some(parsed);
+        Ok(true)
+    }
+
     pub async fn next_page(&mut self) -> SiteResult<Option<ProblemPage>> {
         if self.done {
+            return Ok(None);
+        }
+        if !self.load_next_page().await? {
+            self.done = true;
             return Ok(None);
         }
         let (new_ids, has_unknown) = {
@@ -145,44 +182,13 @@ impl<'a> ProblemPages<'a> {
         };
         if self.first > 0 && !has_unknown && new_ids.is_empty() {
             self.done = true;
+            self.current_items = None;
             return Ok(None);
         }
         self.seen_ids.extend(new_ids);
         let page_view_state = self.view_state.clone();
-        self.first += self.rows;
-        let mut next_items = None;
-        if self.first < self.total {
-            let what = format!("problem page first={}", self.first);
-            let request = DataGridPage {
-                url: paths::CODE_PROGRAM,
-                table_id: &self.grid_id,
-                view_state: &self.view_state,
-                form_marker: forms::PC_FORM,
-                first: self.first,
-                rows: self.rows,
-                render: None,
-                events: false,
-                table_value: false,
-                encode_feature: false,
-                extra: &[],
-                code: ErrorCode::Problems,
-                what: &what,
-            };
-            let (fragment, next_view_state) = post_datagrid_page(self.client, &request).await?;
-            self.view_state = next_view_state;
-            let parsed = parse_problems(&fragment);
-            if parsed.is_empty() {
-                self.done = true;
-            } else {
-                next_items = Some(parsed);
-            }
-        } else {
-            self.done = true;
-        }
-        // Only consume the current page after the next fetch succeeded, so a
-        // failed request can be retried instead of ending the walk.
         let items = self.current_items.take().unwrap_or_default();
-        self.current_items = next_items;
+        self.first += self.rows;
         Ok(Some(ProblemPage {
             items,
             view_state: page_view_state,

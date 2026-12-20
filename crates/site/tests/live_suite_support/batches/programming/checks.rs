@@ -5,7 +5,7 @@ use codedeck_site::{
     list_sets, list_tracks,
 };
 
-use super::super::{ProblemPath, discover_level2, site_err};
+use super::super::{ProblemPath, discover_problem, site_err};
 
 pub(super) async fn get_path(
     client: &SiteClient,
@@ -14,7 +14,7 @@ pub(super) async fn get_path(
     if let Some(path) = cache {
         return Ok(path.clone());
     }
-    let path = discover_level2(client).await?;
+    let path = discover_problem(client).await?;
     *cache = Some(path.clone());
     Ok(path)
 }
@@ -51,20 +51,21 @@ pub(super) async fn check_tracks_sets(
     cache: &mut Option<ProblemPath>,
 ) -> Result<String, String> {
     let path = get_path(client, cache).await?;
-    let tracks = list_tracks(client, 2, path.category)
+    let tracks = list_tracks(client, path.level, path.category)
         .await
         .map_err(site_err)?;
     if tracks.is_empty() {
-        return Err("no tracks parsed".to_owned());
+        return Err(format!("no tracks parsed for Level {}", path.level));
     }
-    let sets = list_sets(client, 2, path.category, path.track)
+    let sets = list_sets(client, path.level, path.category, path.track)
         .await
         .map_err(site_err)?;
     if !sets.iter().any(|item| item.index == path.set_index) {
         return Err("discovered set missing from sets listing".to_owned());
     }
     Ok(format!(
-        "category {} -> {} tracks; track {} -> {} sets",
+        "level {} category {} -> {} tracks; track {} -> {} sets",
+        path.level,
         path.category,
         tracks.len(),
         path.track,
@@ -79,7 +80,7 @@ pub(super) async fn check_list_page(
     let path = get_path(client, cache).await?;
     let problems = list_problems(
         client,
-        2,
+        path.level,
         path.category,
         path.track,
         path.set_index,
@@ -103,9 +104,16 @@ pub(super) async fn check_all_pages(
     cache: &mut Option<ProblemPath>,
 ) -> Result<String, String> {
     let path = get_path(client, cache).await?;
-    let problems = list_problems(client, 2, path.category, path.track, path.set_index, None)
-        .await
-        .map_err(site_err)?;
+    let problems = list_problems(
+        client,
+        path.level,
+        path.category,
+        path.track,
+        path.set_index,
+        None,
+    )
+    .await
+    .map_err(site_err)?;
     if problems.is_empty() {
         return Err("full problem walk returned no rows".to_owned());
     }
@@ -127,7 +135,7 @@ pub(super) async fn check_detail(
     let path = get_path(client, cache).await?;
     let detail = get_problem_detail(
         client,
-        2,
+        path.level,
         path.category,
         path.track,
         path.set_index,
@@ -150,8 +158,12 @@ pub(super) async fn check_detail(
     ))
 }
 
-pub(super) async fn check_crawl(client: &SiteClient) -> Result<String, String> {
-    let result = crawl_catalogue(client, &[2], Some(1), Some(3)).await;
+pub(super) async fn check_crawl(
+    client: &SiteClient,
+    cache: &mut Option<ProblemPath>,
+) -> Result<String, String> {
+    let path = get_path(client, cache).await?;
+    let result = crawl_catalogue(client, &[path.level], Some(1), Some(3)).await;
     if !result.failures.is_empty() {
         return Err(format!("crawl failures: {}", result.failures.join("; ")));
     }

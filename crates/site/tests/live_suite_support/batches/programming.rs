@@ -18,8 +18,8 @@ pub const TESTS: &[TestSpec] = &[
     spec("categories_level_5", "list Level-5 categories"),
     spec("categories_level_6", "list Level-6 categories"),
     spec(
-        "tracks_and_sets_level_2",
-        "list tracks and sets for the first Level-2 category",
+        "tracks_and_sets_discovered",
+        "list tracks and sets for the first accessible catalogue track",
     ),
     spec("problem_list_page", "fetch the first problem-list page"),
     spec(
@@ -55,7 +55,7 @@ pub async fn run(batch: BatchId, sessions: &[Session], out: &mut Vec<TestResult>
             "categories_level_4" => run!(spec.name, checks::check_categories(client, 4)),
             "categories_level_5" => run!(spec.name, checks::check_categories(client, 5)),
             "categories_level_6" => run!(spec.name, checks::check_categories(client, 6)),
-            "tracks_and_sets_level_2" => {
+            "tracks_and_sets_discovered" => {
                 run!(spec.name, checks::check_tracks_sets(client, &mut cache))
             }
             "problem_list_page" => run!(spec.name, checks::check_list_page(client, &mut cache)),
@@ -63,7 +63,7 @@ pub async fn run(batch: BatchId, sessions: &[Session], out: &mut Vec<TestResult>
                 run!(spec.name, checks::check_all_pages(client, &mut cache))
             }
             "problem_detail" => run!(spec.name, checks::check_detail(client, &mut cache)),
-            "crawl_capped" => run!(spec.name, checks::check_crawl(client)),
+            "crawl_capped" => run!(spec.name, checks::check_crawl(client, &mut cache)),
             other => {
                 run!(spec.name, async {
                     Err(format!("unimplemented test {other}"))

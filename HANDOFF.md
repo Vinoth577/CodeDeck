@@ -441,9 +441,29 @@ and `.vscode/` are gitignored.
   `CODDECK_LIVE_REPORT_DIR`), and keep captcha images outside the repo.
   Offline tests cover plan counts, password/label helpers, partition, and
   report formatting. `tools/ci.sh rust` passed (146 passed, 0 failed, 2
-  ignored live tests). Live run not executed yet: awaiting plan approval; next
-  step is user verification then the opt-in run (mutations require explicit
-  `CODDECK_LIVE_MUTATIONS=1` approval).
+  ignored live tests). Read-only live run executed with all 58 accounts and
+  then fixed; see the receipt below. Mutations remain gated behind explicit
+  `CODDECK_LIVE_MUTATIONS=1` approval and were not run.
+- Batched live suite full read-only run + fixes (2026-12-20): first run
+  exposed 5 failures (103/108): daily pages for `113***050` were a pending
+  Daily Challenge User Agreement, and multi-page problem detail for
+  `113***191` failed because `ProblemPages` prefetched the next page before
+  returning the current page's ViewState. Fixes: `parse_daily` now classifies
+  the agreement page as `ErrorCode::Daily` details `{agreement:true, kind}`
+  without accepting it; the daily live batch reports pending agreement as a
+  read-only state; `ProblemPages::next_page` yields each page lazily with its
+  own ViewState and fetches the next page only on the following call (new
+  `offline_paging.rs` regression tests); `discover_problem` searches usable
+  sets across levels 2-6; solver live batch accepts an opened editor with no
+  View Solution exposed (current site pages expose none for probed sets; the
+  word "solution" is absent from live editor HTML). KICKSTART `cttbl:N:j_id_55`
+  is the Save Feedback button, not a set-open control, so `SET_BUTTON_RE`
+  stays unchanged and never clicks it. Verification: `tools/ci.sh rust`
+  passed; targeted solver + daily re-runs passed; full read-only run
+  `crates/site/logs/live-suite/run-20261220T153223.{json,md}` (and
+  `latest.*`) = **108 passed, 0 failed** across 8 batches / 58 accounts.
+  Remaining gap: mutation batch is intentionally unrun; agreement acceptance
+  and other mutating actions still require explicit approval.
 
 ## Sources of truth
 

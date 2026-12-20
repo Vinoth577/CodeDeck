@@ -5,11 +5,12 @@ use std::sync::LazyLock;
 use codedeck_parsers::html_to_text;
 use regex::Regex;
 
-use super::models::{DailyKind, DailyProgram, not_eligible};
+use super::models::{DailyKind, DailyProgram, agreement_pending, not_eligible};
 use crate::problems::parse::parse_problem_detail;
 use crate::{ErrorCode, SiteError, SiteResult};
 
 const COMPLETED_TEXT: &str = "You have already completed the daily challenge/test.";
+const AGREEMENT_TEXT: &str = "Daily Challenge User Agreement";
 
 static GATE_RE: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(
@@ -31,6 +32,9 @@ pub fn parse_daily(html: &str, kind: DailyKind) -> SiteResult<DailyProgram> {
     }
     if text.contains(COMPLETED_TEXT) {
         return Ok(DailyProgram::new(kind, None, true));
+    }
+    if text.contains(AGREEMENT_TEXT) {
+        return Err(agreement_pending(kind));
     }
     let detail = parse_problem_detail(html);
     if detail.program_id.is_none() || !detail.captcha_present {
