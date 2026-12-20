@@ -252,6 +252,11 @@ Updated: 2026-12-20.
   is `client.rs` + `client/requests.rs` (188/183), and `site/solver/editor.rs`
   (373) is `editor.rs` + `editor_text.rs` (227/156). Public re-exports are
   unchanged; workspace tests, clippy and fmt pass.
+- Core content split (2026-12-20, audit): `core/content.rs` (1012) is now
+  `content/{mod,corpus,parse,search,tests}.rs` (235/265/213/169/158), one
+  concern per file; the bundled-corpus include path and cross-module
+  visibility were adjusted and `cargo fix` pruned the moved imports. Core
+  tests, workspace clippy and fmt pass.
 - UI cleanup batch 1 (2026-12-20, audit): deleted the dead 446-line cluster
   (`home/challenge_calendar_card.dart`, `home/calendar_days.dart`,
   `home/home_cards.dart`, the `calendar_challenge.dart` barrel), removed a
