@@ -323,6 +323,17 @@ Updated: 2026-12-20.
 - Architecture Phase 2 feature splits 1/4 (2026-12-20): `medals/parse.rs` (277)
   → `medals/parse/{mod,students}.rs` (177/114) and `stats/mod.rs` (256) →
   `stats/mod.rs` + `stats/code.rs` (91/176). Site tests, clippy and fmt pass.
+- Architecture Phase 2 feature splits 2/4 (2026-12-20): `platform/session.rs`
+  → `session/{mod,auth}.rs` (110/161), `solver/entry.rs` →
+  `entry/{mod,captcha,flows}.rs` (25/173/103) and `solver/run.rs` →
+  `run/{mod,custom,request}.rs` (121/57/138). Site tests, clippy and fmt pass.
+- Architecture Phase 2 feature splits 3/4 (2026-12-20): `problems/paging.rs` →
+  `paging/{mod,lists,find,tests}.rs` (201/51/67/37) and
+  `problems/learn/parse.rs` → `learn/parse/{mod,lesson,tests}.rs`
+  (162/173/22). Site tests, clippy and fmt pass.
+- Architecture Phase 2 feature splits 4/4 (2026-12-20): `problems/parse.rs` →
+  `parse/{mod,lists,detail}.rs` (22/188/108), with the four near-identical
+  card loops folded into one `cards` helper. `tools/ci.sh rust` passes.
 - UI cleanup batch 1 (2026-12-20, audit): deleted the dead 446-line cluster
   (`home/challenge_calendar_card.dart`, `home/calendar_days.dart`,
   `home/home_cards.dart`, the `calendar_challenge.dart` barrel), removed a
