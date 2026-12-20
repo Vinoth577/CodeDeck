@@ -8,6 +8,10 @@ traces/
 dumps/
 logs/
 lab/
+rough_drafts_ui/
+
+# Editor
+.vscode/
 
 # OS/editor
 .DS_Store
