@@ -63,11 +63,14 @@ Updated: 2026-12-20.
   UI format/analyze clean, 35 tests pass. Android SDK moved to
   `C:\Android\Sdk` (user `ANDROID_HOME`/`ANDROID_SDK_ROOT` set,
   `flutter config --android-sdk` updated; doctor Android `[√]`).
-  Remaining on this host: Visual Studio Build Tools incomplete
-  (manual Installer GUI step), and `ffig-freshness` cannot run on
-  native Windows (codegen 2.13.0 `prefix not found` even from a
-  no-space clone at `C:\codedeck-build`); the Linux CI freshness job
-  remains the covering sensor.
+  Visual Studio Build Tools 2026 completed by the user (doctor
+  VS `[√]`); `ui/windows/` scaffold generated and
+  `flutter build windows --debug` succeeds (`codedeck.exe`);
+  `tools/ci.sh ui` passes (format, analyze, 35 tests). Remaining on
+  this host: `ffig-freshness` cannot run on native Windows
+  (codegen 2.13.0 `prefix not found` even from a no-space clone at
+  `C:\codedeck-build`); the Linux CI freshness job remains the
+  covering sensor.
 - Phase 1 checks (2026-12-19): `cargo fmt --all -- --check`,
   `cargo clippy --workspace --all-targets -- -D warnings`, and
   `cargo test --workspace` all pass; `cargo build -p codedeck-site`
