@@ -72,8 +72,9 @@ class CalendarMonthView extends StatelessWidget {
                   child: CalendarDateCell(
                     date: dates[row * 7 + column],
                     inMonth: dates[row * 7 + column].month == month.month,
-                    active: activeDates.contains(
-                      calendarDateOnly(dates[row * 7 + column]),
+                    active: calendarIsActive(
+                      dates[row * 7 + column],
+                      activeDates,
                     ),
                     today: calendarSameDate(dates[row * 7 + column], today),
                     bandStart:

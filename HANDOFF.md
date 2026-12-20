@@ -215,6 +215,14 @@ Updated: 2026-12-20.
   empty page, and the medals rptbl config regex is DOTALL so a multiline
   widget script still scopes to its own datatable. Added dedupe, missing-update
   and multiline-config regression tests.
+- UI cleanup batch 1 (2026-12-20, audit): deleted the dead 446-line cluster
+  (`home/challenge_calendar_card.dart`, `home/calendar_days.dart`,
+  `home/home_cards.dart`, the `calendar_challenge.dart` barrel), removed a
+  redundant Home ternary and the stats `Builder`, fixed the double
+  `DateTime.now()` month init, the streak BEST sentinel, reused
+  `calendarIsActive`, replaced magic glyph angles with `math.pi` expressions,
+  and switched the continue-practice arrows to `Icons.arrow_forward`.
+  `flutter analyze` clean, `flutter test` 31 passed.
 
 ## Next action
 

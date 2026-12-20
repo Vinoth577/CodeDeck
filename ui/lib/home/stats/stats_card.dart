@@ -36,46 +36,36 @@ class StatsCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: CodeDeckSpace.md),
-          Builder(
-            builder: (context) {
-              if (MediaQuery.sizeOf(context).width < 480) {
-                return Column(
+          if (MediaQuery.sizeOf(context).width < 480)
+            Column(
+              children: [
+                StatsSolvedMetric(stats: stats, compact: true),
+                const SizedBox(height: CodeDeckSpace.md),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    StatsSolvedMetric(stats: stats, compact: true),
-                    const SizedBox(height: CodeDeckSpace.md),
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: StatsAttemptedMetric(
-                            stats: stats,
-                            compact: true,
-                          ),
-                        ),
-                        const SizedBox(width: CodeDeckSpace.md),
-                        Expanded(
-                          child: StatsAccuracyMetric(
-                            stats: stats,
-                            compact: true,
-                          ),
-                        ),
-                      ],
+                    Expanded(
+                      child: StatsAttemptedMetric(stats: stats, compact: true),
+                    ),
+                    const SizedBox(width: CodeDeckSpace.md),
+                    Expanded(
+                      child: StatsAccuracyMetric(stats: stats, compact: true),
                     ),
                   ],
-                );
-              }
-              return Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(child: StatsSolvedMetric(stats: stats)),
-                  const SizedBox(width: CodeDeckSpace.md),
-                  Expanded(child: StatsAttemptedMetric(stats: stats)),
-                  const SizedBox(width: CodeDeckSpace.md),
-                  Expanded(child: StatsAccuracyMetric(stats: stats)),
-                ],
-              );
-            },
-          ),
+                ),
+              ],
+            )
+          else
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(child: StatsSolvedMetric(stats: stats)),
+                const SizedBox(width: CodeDeckSpace.md),
+                Expanded(child: StatsAttemptedMetric(stats: stats)),
+                const SizedBox(width: CodeDeckSpace.md),
+                Expanded(child: StatsAccuracyMetric(stats: stats)),
+              ],
+            ),
         ],
       ),
     );

@@ -46,7 +46,7 @@ void main() {
     expect(find.textContaining('Problem 0'), findsOneWidget);
     expect(find.textContaining('Problem 2'), findsOneWidget);
     expect(find.textContaining('Problem 3'), findsNothing);
-    await tester.tap(find.text('Resume →').first);
+    await tester.tap(find.byIcon(Icons.arrow_forward).first);
     expect(resumed, attempts.first);
   });
 
@@ -74,7 +74,7 @@ void main() {
       ),
     );
 
-    expect(find.text('→'), findsOneWidget);
+    expect(find.byIcon(Icons.arrow_forward), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

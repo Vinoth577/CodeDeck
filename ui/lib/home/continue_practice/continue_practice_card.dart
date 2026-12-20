@@ -147,13 +147,26 @@ class _AttemptRow extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: CodeDeckSpace.sm),
-              Text(
-                compact ? '→' : 'Resume →',
-                style: TextStyle(
-                  color: enabled ? palette.text2 : palette.text3,
-                  fontFamily: CodeDeckFonts.mono,
-                  fontSize: CodeDeckFontSize.caption,
-                ),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (!compact) ...[
+                    Text(
+                      'Resume',
+                      style: TextStyle(
+                        color: enabled ? palette.text2 : palette.text3,
+                        fontFamily: CodeDeckFonts.mono,
+                        fontSize: CodeDeckFontSize.caption,
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                  ],
+                  Icon(
+                    Icons.arrow_forward,
+                    size: 14,
+                    color: enabled ? palette.text2 : palette.text3,
+                  ),
+                ],
               ),
             ],
           ),

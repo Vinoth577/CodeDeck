@@ -120,7 +120,7 @@ class _GlyphPainter extends CustomPainter {
     final inner = outer * 0.45;
     final path = Path();
     for (var point = 0; point < 10; point++) {
-      final angle = -1.5708 + point * 0.62832;
+      final angle = -math.pi / 2 + point * math.pi / 5;
       final radius = point.isEven ? outer : inner;
       final position = Offset(
         center.dx + radius * math.cos(angle),

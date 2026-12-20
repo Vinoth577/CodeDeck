@@ -48,14 +48,16 @@ class _StreakHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
-    final best = snapshot.bestStreak?.toString() ?? 'UNKNOWN';
+    final best = snapshot.bestStreak == null
+        ? 'UNKNOWN'
+        : '${snapshot.bestStreak}D';
     return Row(
       children: [
         Text('STREAK', style: _eyebrow(palette.text3)),
         const Spacer(),
         Flexible(
           child: Text(
-            'BEST: ${best == 'UNKNOWN' ? best : '${best}D'} · 7-DAY ACTIVITY',
+            'BEST: $best · 7-DAY ACTIVITY',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.end,

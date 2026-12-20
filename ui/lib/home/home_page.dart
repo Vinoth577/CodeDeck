@@ -93,9 +93,7 @@ class _HomeBody extends StatelessWidget {
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 1440),
-              child: stacked
-                  ? _HomeContent(mobile: true, onBrowse: onBrowse)
-                  : _HomeContent(mobile: false, onBrowse: onBrowse),
+              child: _HomeContent(mobile: stacked, onBrowse: onBrowse),
             ),
           ),
         );
@@ -150,7 +148,14 @@ class _UnavailableCalendarChallenge extends StatefulWidget {
 
 class _UnavailableCalendarChallengeState
     extends State<_UnavailableCalendarChallenge> {
-  late DateTime _month = DateTime(DateTime.now().year, DateTime.now().month);
+  late DateTime _month;
+
+  @override
+  void initState() {
+    super.initState();
+    final now = DateTime.now();
+    _month = DateTime(now.year, now.month);
+  }
 
   @override
   Widget build(BuildContext context) {
