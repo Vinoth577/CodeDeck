@@ -55,6 +55,19 @@ Updated: 2026-12-20.
 
 ## Verification and remaining review
 
+- Windows host baseline (2026-12-20): Flutter 3.50.3 cloned to
+  `~/flutter`; `flutter_rust_bridge_codegen 2.13.0` and `cargo-expand
+  1.0.130` installed via cargo. `cargo fmt/clippy/test` pass;
+  `tools/ci.sh python` passes (new `resolve_python` in `tools/ci.sh`
+  skips the Windows `python3` Store stub); `tools/ci.sh ffig` passes;
+  UI format/analyze clean, 35 tests pass. Android SDK moved to
+  `C:\Android\Sdk` (user `ANDROID_HOME`/`ANDROID_SDK_ROOT` set,
+  `flutter config --android-sdk` updated; doctor Android `[√]`).
+  Remaining on this host: Visual Studio Build Tools incomplete
+  (manual Installer GUI step), and `ffig-freshness` cannot run on
+  native Windows (codegen 2.13.0 `prefix not found` even from a
+  no-space clone at `C:\codedeck-build`); the Linux CI freshness job
+  remains the covering sensor.
 - Phase 1 checks (2026-12-19): `cargo fmt --all -- --check`,
   `cargo clippy --workspace --all-targets -- -D warnings`, and
   `cargo test --workspace` all pass; `cargo build -p codedeck-site`
@@ -66,8 +79,8 @@ Updated: 2026-12-20.
   fixtures (captcha 125, parsers 53, search 12); parity comparisons 0.
 - `tools/ci.sh rust` passed: fmt, clippy `-D warnings`, and workspace tests.
 - `tools/ci.sh ffig` passed: `dart pub get` and `dart analyze`, no issues.
-- `tools/ci.sh ffig-freshness` skipped: `flutter_rust_bridge_codegen` and
-  `cargo-expand` are not installed on this host.
+- `tools/ci.sh ffig-freshness` skipped on 2026-12-19 (tools not yet
+  installed on that host; see the 2026-12-20 Windows baseline above).
 - `tools/ci.sh ui` passed on 2026-12-19: pub get, format check, analyze clean,
   12 tests. `flutter build linux --debug` succeeded; the live Linux app was
   captured at 1440x900 dark and matched the rendered background.
