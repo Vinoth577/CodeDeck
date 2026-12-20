@@ -282,6 +282,13 @@ Updated: 2026-12-20.
   `lib.rs` (public API), `decode.rs` (glyph segmentation + arithmetic) and
   `bands.rs` (column-band extraction), with `tests.rs` separated.
   Workspace tests, clippy and fmt pass.
+- Architecture Phase 0 runtime (2026-12-20): split the runtime modules by
+  concern - `state_store/{mod,file,mutations,tests}.rs`,
+  `content_store/{mod,models,archive,tests}.rs`,
+  `jobs/{mod,events,context,prune,registry,worker,tests}.rs` (worker lifecycle
+  extracted from `spawn`) and `api/{mod,errors,tests}.rs`. `credentials.rs`
+  stays whole as scoped by the approved plan. Every file is now under the
+  250-line ceiling; workspace tests, clippy and fmt pass.
 - UI cleanup batch 1 (2026-12-20, audit): deleted the dead 446-line cluster
   (`home/challenge_calendar_card.dart`, `home/calendar_days.dart`,
   `home/home_cards.dart`, the `calendar_challenge.dart` barrel), removed a
