@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../design/primitives.dart';
 import '../../design/tokens.dart';
+import '../difficulty.dart';
 import 'calendar_challenge_card.dart';
 import 'calendar_challenge_glyph.dart';
 
@@ -97,15 +99,15 @@ class AvailableChallengeContent extends StatelessWidget {
           spacing: CodeDeckSpace.sm,
           runSpacing: CodeDeckSpace.sm,
           children: [
-            _Badge(
+            CodeDeckPill(
               label: challenge.difficultyLabel,
-              color: challenge.difficulty.foreground(palette),
-              fill: challenge.difficulty.background(palette),
+              foreground: challenge.difficulty.foreground(palette),
+              background: challenge.difficulty.background(palette),
             ),
-            _Badge(
+            CodeDeckPill(
               label: challenge.topic,
-              color: palette.text2,
-              fill: palette.surfaceRaised,
+              foreground: palette.text2,
+              background: palette.surfaceRaised,
             ),
           ],
         ),
@@ -166,31 +168,6 @@ class AvailableChallengeContent extends StatelessWidget {
   }
 }
 
-class _Badge extends StatelessWidget {
-  const _Badge({required this.label, required this.color, required this.fill});
-
-  final String label;
-  final Color color;
-  final Color fill;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-    decoration: BoxDecoration(
-      color: fill,
-      borderRadius: BorderRadius.circular(999),
-    ),
-    child: Text(
-      label,
-      style: TextStyle(
-        color: color,
-        fontSize: CodeDeckFontSize.caption,
-        fontWeight: FontWeight.w500,
-      ),
-    ),
-  );
-}
-
 class _ToggleAction extends StatelessWidget {
   const _ToggleAction({
     required this.icon,
@@ -229,17 +206,9 @@ class _ToggleAction extends StatelessWidget {
 }
 
 extension on ChallengeDifficulty {
-  Color foreground(CodeDeckPalette palette) => switch (this) {
-    ChallengeDifficulty.easy => palette.pass,
-    ChallengeDifficulty.medium => palette.info,
-    ChallengeDifficulty.hard => palette.streak,
-  };
+  Color foreground(CodeDeckPalette palette) =>
+      difficultyColors(palette, name).foreground;
 
-  Color background(CodeDeckPalette palette) => switch (this) {
-    ChallengeDifficulty.easy => palette.progressEasy.withValues(alpha: 0.35),
-    ChallengeDifficulty.medium => palette.progressMedium.withValues(
-      alpha: 0.35,
-    ),
-    ChallengeDifficulty.hard => palette.progressHard.withValues(alpha: 0.35),
-  };
+  Color background(CodeDeckPalette palette) =>
+      difficultyColors(palette, name).background;
 }

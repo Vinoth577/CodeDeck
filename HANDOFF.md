@@ -296,6 +296,12 @@ Updated: 2026-12-20.
   calendar month and selected date, consumed through `ListenableBuilder`.
   Added `home_controller_test.dart`; `flutter analyze` clean, `flutter test`
   35 passed.
+- Architecture Phase 1 primitives (2026-12-20): added `design/primitives.dart`
+  (`CodeDeckSectionHeader`, `CodeDeckPill`) and `home/difficulty.dart`
+  (one difficulty palette + `DifficultyBadge`), used by the stats, streak,
+  calendar, challenge and continue-practice panels; `StatsMetricTile` gained
+  `leading`/`footer` so `StatsSolvedMetric` composes it instead of duplicating
+  the tile shell. `flutter analyze` clean, `flutter test` 35 passed.
 - UI cleanup batch 1 (2026-12-20, audit): deleted the dead 446-line cluster
   (`home/challenge_calendar_card.dart`, `home/calendar_days.dart`,
   `home/home_cards.dart`, the `calendar_challenge.dart` barrel), removed a

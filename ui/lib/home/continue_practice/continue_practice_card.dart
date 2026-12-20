@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../design/panel.dart';
+import '../../design/primitives.dart';
+import '../difficulty.dart';
 import '../../design/tokens.dart';
 
 @immutable
@@ -41,16 +43,7 @@ class ContinuePracticeCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            'CONTINUE PRACTICE',
-            style: TextStyle(
-              color: palette.text3,
-              fontFamily: CodeDeckFonts.mono,
-              fontSize: CodeDeckFontSize.eyebrow,
-              fontWeight: FontWeight.w600,
-              letterSpacing: 0.9,
-            ),
-          ),
+          const CodeDeckSectionHeader('CONTINUE PRACTICE'),
           const SizedBox(height: CodeDeckSpace.md),
           Container(height: 1, color: palette.border),
           if (visible.isEmpty)
@@ -125,7 +118,7 @@ class _AttemptRow extends StatelessWidget {
                       const SizedBox(height: CodeDeckSpace.sm),
                       Row(
                         children: [
-                          _DifficultyBadge(label: attempt.difficulty),
+                          DifficultyBadge(label: attempt.difficulty),
                           const SizedBox(width: CodeDeckSpace.sm),
                           Flexible(
                             child: Text(
@@ -169,38 +162,6 @@ class _AttemptRow extends StatelessWidget {
               ],
             ),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _DifficultyBadge extends StatelessWidget {
-  const _DifficultyBadge({required this.label});
-
-  final String? label;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.palette;
-    final colors = switch (label?.toLowerCase()) {
-      'easy' => (palette.progressEasy, palette.pass),
-      'medium' => (palette.progressMedium, palette.info),
-      'hard' => (palette.progressHard, palette.streak),
-      _ => (palette.surfaceInset, palette.text2),
-    };
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(
-        color: colors.$1,
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: Text(
-        label ?? 'Unknown',
-        style: TextStyle(
-          color: colors.$2,
-          fontFamily: CodeDeckFonts.mono,
-          fontSize: CodeDeckFontSize.caption,
         ),
       ),
     );

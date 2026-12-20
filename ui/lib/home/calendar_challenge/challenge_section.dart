@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../design/primitives.dart';
 import '../../design/tokens.dart';
 import 'calendar_challenge_glyph.dart';
 import 'calendar_challenge_models.dart';
@@ -22,36 +23,31 @@ class ChallengeSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                "TODAY'S CHALLENGE",
-                style: TextStyle(
-                  color: palette.text2,
-                  fontFamily: CodeDeckFonts.mono,
-                  fontSize: CodeDeckFontSize.eyebrow,
-                  letterSpacing: 0.4,
+        CodeDeckSectionHeader(
+          "TODAY'S CHALLENGE",
+          color: palette.text2,
+          letterSpacing: 0.4,
+          trailing: challenge == null
+              ? null
+              : Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    CalendarChallengeGlyph(
+                      kind: CalendarChallengeGlyphKind.clock,
+                      color: palette.text3,
+                      size: 14,
+                    ),
+                    const SizedBox(width: CodeDeckSpace.xs),
+                    Text(
+                      challenge.countdown,
+                      style: TextStyle(
+                        color: palette.text2,
+                        fontFamily: CodeDeckFonts.mono,
+                        fontSize: CodeDeckFontSize.caption,
+                      ),
+                    ),
+                  ],
                 ),
-              ),
-            ),
-            if (challenge != null) ...[
-              CalendarChallengeGlyph(
-                kind: CalendarChallengeGlyphKind.clock,
-                color: palette.text3,
-                size: 14,
-              ),
-              const SizedBox(width: CodeDeckSpace.xs),
-              Text(
-                challenge.countdown,
-                style: TextStyle(
-                  color: palette.text2,
-                  fontFamily: CodeDeckFonts.mono,
-                  fontSize: CodeDeckFontSize.caption,
-                ),
-              ),
-            ],
-          ],
         ),
         const SizedBox(height: CodeDeckSpace.md),
         if (challenge == null)

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../design/primitives.dart';
 import '../../design/tokens.dart';
 import 'stats_snapshot.dart';
 
@@ -9,6 +10,8 @@ class StatsMetricTile extends StatelessWidget {
     required this.value,
     this.note,
     this.noteColor,
+    this.leading,
+    this.footer,
     this.compact = false,
     super.key,
   });
@@ -17,6 +20,12 @@ class StatsMetricTile extends StatelessWidget {
   final String value;
   final String? note;
   final Color? noteColor;
+
+  /// Replaces the plain label row (for example an icon plus label).
+  final Widget? leading;
+
+  /// Extra content below the value (for example a breakdown and bar).
+  final Widget? footer;
   final bool compact;
 
   @override
@@ -34,17 +43,18 @@ class StatsMetricTile extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              color: palette.text2,
-              fontFamily: CodeDeckFonts.mono,
-              fontSize: CodeDeckFontSize.eyebrow,
-              letterSpacing: 0.4,
-            ),
-          ),
+          leading ??
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: palette.text2,
+                  fontFamily: CodeDeckFonts.mono,
+                  fontSize: CodeDeckFontSize.eyebrow,
+                  letterSpacing: 0.4,
+                ),
+              ),
           Text(
             value,
             maxLines: 1,
@@ -57,26 +67,16 @@ class StatsMetricTile extends StatelessWidget {
             ),
           ),
           if (note != null)
-            Container(
+            CodeDeckPill(
+              label: note!,
+              foreground: noteColor ?? palette.text2,
+              background: palette.surfaceRaised,
               padding: const EdgeInsets.symmetric(
                 horizontal: CodeDeckSpace.sm,
                 vertical: CodeDeckSpace.xs,
               ),
-              decoration: BoxDecoration(
-                color: palette.surfaceRaised,
-                borderRadius: BorderRadius.circular(999),
-              ),
-              child: Text(
-                note!,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: noteColor ?? palette.text2,
-                  fontSize: CodeDeckFontSize.caption,
-                  fontFamily: CodeDeckFonts.mono,
-                ),
-              ),
             ),
+          if (footer != null) footer!,
         ],
       ),
     );

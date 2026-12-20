@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../design/panel.dart';
+import '../../design/primitives.dart';
 import '../../design/tokens.dart';
 import 'solved_metric.dart';
 import 'stats_metrics.dart';
@@ -22,16 +23,7 @@ class StatsCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'STATS',
-            style: TextStyle(
-              color: context.palette.text3,
-              fontFamily: CodeDeckFonts.mono,
-              fontSize: CodeDeckFontSize.eyebrow,
-              fontWeight: FontWeight.w600,
-              letterSpacing: 0.9,
-            ),
-          ),
+          const CodeDeckSectionHeader('STATS'),
           const SizedBox(height: CodeDeckSpace.md),
           if (MediaQuery.sizeOf(context).width < 480)
             Column(

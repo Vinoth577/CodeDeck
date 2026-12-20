@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../design/tokens.dart';
 import 'circle_check_icon.dart';
+import 'stats_metrics.dart';
 import 'stats_snapshot.dart';
 
 class StatsSolvedMetric extends StatelessWidget {
@@ -25,46 +26,28 @@ class StatsSolvedMetric extends StatelessWidget {
         ? 'Easy ${stats!.easySolved} · Med ${stats!.mediumSolved} · '
               'Hard ${stats!.hardSolved}'
         : 'Breakdown unavailable';
-    return Container(
-      constraints: const BoxConstraints(minHeight: 152),
-      padding: const EdgeInsets.all(CodeDeckSpace.md),
-      decoration: BoxDecoration(
-        color: palette.surface,
-        border: Border.all(color: palette.border),
-        borderRadius: BorderRadius.circular(CodeDeckRadius.control),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+    return StatsMetricTile(
+      label: 'SOLVED',
+      value: stats?.solved?.toString() ?? '—',
+      compact: compact,
+      leading: Row(
         children: [
-          Row(
-            children: [
-              CircleCheckIcon(
-                size: CodeDeckLayout.iconSmall,
-                color: palette.text2,
-              ),
-              const SizedBox(width: CodeDeckSpace.xs),
-              Text(
-                'SOLVED',
-                style: TextStyle(
-                  color: palette.text2,
-                  fontFamily: CodeDeckFonts.mono,
-                  fontSize: CodeDeckFontSize.eyebrow,
-                  letterSpacing: 0.4,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: CodeDeckSpace.sm),
+          CircleCheckIcon(size: CodeDeckLayout.iconSmall, color: palette.text2),
+          const SizedBox(width: CodeDeckSpace.xs),
           Text(
-            stats?.solved?.toString() ?? '—',
+            'SOLVED',
             style: TextStyle(
-              color: palette.text,
+              color: palette.text2,
               fontFamily: CodeDeckFonts.mono,
-              fontSize: compact ? 26 : 28,
-              fontWeight: FontWeight.w700,
+              fontSize: CodeDeckFontSize.eyebrow,
+              letterSpacing: 0.4,
             ),
           ),
-          const SizedBox(height: CodeDeckSpace.xs),
+        ],
+      ),
+      footer: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
           Text(breakdown, style: TextStyle(color: palette.text2, fontSize: 12)),
           const SizedBox(height: CodeDeckSpace.md),
           StatsSolvedBar(stats: stats),

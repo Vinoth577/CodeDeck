@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../design/primitives.dart';
 import '../../design/tokens.dart';
 import 'calendar_challenge_glyph.dart';
 import 'calendar_date_grid.dart';
@@ -35,18 +36,10 @@ class CalendarMonthView extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          children: [
-            Text(
-              'CALENDAR',
-              style: TextStyle(
-                color: palette.text2,
-                fontFamily: CodeDeckFonts.mono,
-                fontSize: CodeDeckFontSize.eyebrow,
-                letterSpacing: 0.4,
-              ),
-            ),
-          ],
+        CodeDeckSectionHeader(
+          'CALENDAR',
+          color: palette.text2,
+          letterSpacing: 0.4,
         ),
         if (compact) ...[
           const SizedBox(height: CodeDeckSpace.xs),
