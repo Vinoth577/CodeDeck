@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'tokens.dart';
+import 'theme_buttons.dart';
+import 'theme_text.dart';
 
 /// Builds the Zinc Mono Ledger [ThemeData] for [brightness].
 ThemeData buildCodeDeckTheme(Brightness brightness) {
@@ -25,7 +27,7 @@ ThemeData buildCodeDeckTheme(Brightness brightness) {
     scaffoldBackgroundColor: palette.bg,
     canvasColor: palette.bg,
     fontFamily: CodeDeckFonts.sans,
-    textTheme: _textTheme(palette),
+    textTheme: codeDeckTextTheme(palette),
     splashFactory: NoSplash.splashFactory,
     visualDensity: VisualDensity.standard,
     iconTheme: IconThemeData(
@@ -108,45 +110,10 @@ ThemeData buildCodeDeckTheme(Brightness brightness) {
         borderSide: BorderSide(color: palette.fail),
       ),
     ),
-    filledButtonTheme: FilledButtonThemeData(style: _buttonStyle(palette)),
-    elevatedButtonTheme: ElevatedButtonThemeData(
-      style: _buttonStyle(palette).copyWith(
-        backgroundColor: WidgetStatePropertyAll(palette.surface),
-        foregroundColor: WidgetStatePropertyAll(palette.text),
-        side: WidgetStatePropertyAll(BorderSide(color: palette.border)),
-        elevation: const WidgetStatePropertyAll(0),
-      ),
-    ),
-    outlinedButtonTheme: OutlinedButtonThemeData(
-      style: _buttonStyle(palette).copyWith(
-        backgroundColor: WidgetStatePropertyAll(palette.surface),
-        foregroundColor: WidgetStatePropertyAll(palette.text),
-        side: WidgetStatePropertyAll(BorderSide(color: palette.border)),
-      ),
-    ),
-    textButtonTheme: TextButtonThemeData(
-      style: ButtonStyle(
-        foregroundColor: WidgetStateProperty.resolveWith(
-          (states) => states.contains(WidgetState.disabled)
-              ? palette.text3
-              : palette.primary,
-        ),
-        elevation: const WidgetStatePropertyAll(0),
-        shadowColor: const WidgetStatePropertyAll(Color(0x00000000)),
-        textStyle: const WidgetStatePropertyAll(
-          TextStyle(
-            fontFamily: CodeDeckFonts.sans,
-            fontSize: CodeDeckFontSize.body,
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-        shape: WidgetStatePropertyAll(
-          RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(CodeDeckRadius.control),
-          ),
-        ),
-      ),
-    ),
+    filledButtonTheme: filledButtonTheme(palette),
+    elevatedButtonTheme: elevatedButtonTheme(palette),
+    outlinedButtonTheme: outlinedButtonTheme(palette),
+    textButtonTheme: textButtonTheme(palette),
     chipTheme: ChipThemeData(
       backgroundColor: palette.surfaceRaised,
       selectedColor: palette.primary.withValues(alpha: 0.10),
@@ -163,120 +130,6 @@ ThemeData buildCodeDeckTheme(Brightness brightness) {
         horizontal: CodeDeckSpace.sm,
         vertical: CodeDeckSpace.xs,
       ),
-    ),
-  );
-}
-
-ButtonStyle _buttonStyle(CodeDeckPalette palette) {
-  return ButtonStyle(
-    backgroundColor: WidgetStateProperty.resolveWith(
-      (states) => states.contains(WidgetState.disabled)
-          ? palette.surfaceRaised
-          : palette.primary,
-    ),
-    foregroundColor: WidgetStateProperty.resolveWith(
-      (states) => states.contains(WidgetState.disabled)
-          ? palette.text3
-          : palette.onPrimary,
-    ),
-    elevation: const WidgetStatePropertyAll(0),
-    shadowColor: const WidgetStatePropertyAll(Color(0x00000000)),
-    minimumSize: const WidgetStatePropertyAll(
-      Size(0, CodeDeckLayout.controlHeightDesktop),
-    ),
-    padding: const WidgetStatePropertyAll(
-      EdgeInsets.symmetric(
-        horizontal: CodeDeckSpace.lg,
-        vertical: CodeDeckSpace.md,
-      ),
-    ),
-    textStyle: const WidgetStatePropertyAll(
-      TextStyle(
-        fontFamily: CodeDeckFonts.sans,
-        fontSize: CodeDeckFontSize.body,
-        fontWeight: FontWeight.w500,
-      ),
-    ),
-    shape: WidgetStatePropertyAll(
-      RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(CodeDeckRadius.control),
-      ),
-    ),
-  );
-}
-
-TextTheme _textTheme(CodeDeckPalette palette) {
-  const figures = [FontFeature.tabularFigures()];
-  final mono = TextStyle(
-    fontFamily: CodeDeckFonts.mono,
-    fontFeatures: figures,
-    color: palette.text,
-  );
-  final sans = TextStyle(fontFamily: CodeDeckFonts.sans, color: palette.text);
-  return TextTheme(
-    displayLarge: mono.copyWith(
-      fontSize: CodeDeckFontSize.display,
-      fontWeight: FontWeight.w700,
-      height: 1.0,
-    ),
-    headlineLarge: mono.copyWith(
-      fontSize: CodeDeckFontSize.h1,
-      fontWeight: FontWeight.w700,
-      height: 1.1,
-      letterSpacing: -0.3,
-    ),
-    headlineMedium: sans.copyWith(
-      fontSize: CodeDeckFontSize.h2,
-      fontWeight: FontWeight.w600,
-      height: 1.2,
-      letterSpacing: -0.22,
-    ),
-    headlineSmall: sans.copyWith(
-      fontSize: CodeDeckFontSize.h3,
-      fontWeight: FontWeight.w600,
-      height: 1.2,
-      letterSpacing: -0.18,
-    ),
-    titleLarge: sans.copyWith(
-      fontSize: CodeDeckFontSize.h4 + 2,
-      fontWeight: FontWeight.w600,
-      height: 1.2,
-    ),
-    titleMedium: sans.copyWith(
-      fontSize: CodeDeckFontSize.h4,
-      fontWeight: FontWeight.w600,
-    ),
-    bodyLarge: sans.copyWith(
-      fontSize: CodeDeckFontSize.body,
-      fontWeight: FontWeight.w400,
-      height: 1.5,
-    ),
-    bodyMedium: sans.copyWith(
-      fontSize: CodeDeckFontSize.caption,
-      fontWeight: FontWeight.w400,
-      height: 1.5,
-      color: palette.text2,
-    ),
-    bodySmall: sans.copyWith(
-      fontSize: CodeDeckFontSize.eyebrow,
-      fontWeight: FontWeight.w400,
-      height: 1.5,
-      color: palette.text3,
-    ),
-    labelLarge: sans.copyWith(
-      fontSize: CodeDeckFontSize.body,
-      fontWeight: FontWeight.w500,
-    ),
-    labelMedium: mono.copyWith(
-      fontSize: CodeDeckFontSize.caption,
-      fontWeight: FontWeight.w500,
-      color: palette.text2,
-    ),
-    labelSmall: mono.copyWith(
-      fontSize: CodeDeckFontSize.eyebrow,
-      fontWeight: FontWeight.w500,
-      letterSpacing: 0.88,
-      color: palette.text3,
     ),
   );
 }

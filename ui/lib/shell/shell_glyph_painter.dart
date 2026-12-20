@@ -51,11 +51,15 @@ class ShellGlyphPainter extends CustomPainter {
       case ShellGlyphKind.panelRest:
         _panel(canvas, size, stroke, chevron: 0);
       case ShellGlyphKind.home:
+        paintHomeGlyph(canvas, size, stroke);
       case ShellGlyphKind.practice:
+        paintPracticeGlyph(canvas, size, stroke);
       case ShellGlyphKind.progress:
+        paintProgressGlyph(canvas, size, stroke);
       case ShellGlyphKind.compete:
+        paintCompeteGlyph(canvas, size, stroke);
       case ShellGlyphKind.profile:
-        paintNavigationGlyph(canvas, size, stroke, kind);
+        paintProfileGlyph(canvas, size, stroke);
     }
   }
 

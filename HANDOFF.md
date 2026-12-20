@@ -265,6 +265,14 @@ Updated: 2026-12-20.
   needs `IntrinsicHeight`, which cannot query `LayoutBuilder` intrinsics (now
   documented in `home_content_layout.dart`). `flutter analyze` clean,
   `flutter test` 33 passed.
+- UI theme/widget batch (2026-12-20, audit): split `theme.dart` into
+  `theme.dart` (135) + `theme_text.dart` + `theme_buttons.dart`, sharing one
+  button `TextStyle`; removed the double glyph dispatch (the main painter now
+  calls the five navigation painters directly, no `default`); extracted the
+  shared `StreakCounter` used by the top bar and the mobile header (streak is
+  nullable and renders `--` instead of a false `0`); gave the mobile header a
+  named height constant. Added a collapsed-sidebar semantics assertion.
+  `flutter analyze` clean, `flutter test` 33 passed.
 
 ## Next action
 

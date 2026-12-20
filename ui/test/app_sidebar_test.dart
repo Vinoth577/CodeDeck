@@ -109,6 +109,8 @@ void main() {
       }
       final itemSize = tester.getSize(find.byType(SidebarItem).first);
       expect(itemSize, const Size(40, 40));
+      // Collapsed rows have no visible label; screen readers need the semantics.
+      expect(find.bySemanticsLabel('PRACTICE'), findsOneWidget);
 
       final gesture = await tester.createGesture(kind: PointerDeviceKind.mouse);
       await gesture.addPointer(location: Offset.zero);

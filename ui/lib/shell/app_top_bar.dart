@@ -5,6 +5,7 @@ import 'connectivity_status_pill.dart';
 import 'shell_constants.dart';
 import 'shell_glyph.dart';
 import 'shell_models.dart';
+import 'streak_counter.dart';
 
 /// Top workspace bar: search, streak, sync status, and connectivity pill.
 class AppTopBar extends StatelessWidget {
@@ -36,7 +37,7 @@ class AppTopBar extends StatelessWidget {
           ],
           const _SearchField(),
           const Spacer(),
-          _StreakCounter(count: status.streakCount),
+          StreakCounter(count: status.streakCount),
           const SizedBox(width: ShellMetrics.headerRightGap),
           _SyncStatus(label: status.syncLabel),
           const SizedBox(width: ShellMetrics.headerRightGap),
@@ -84,37 +85,6 @@ class _SearchField extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-class _StreakCounter extends StatelessWidget {
-  const _StreakCounter({required this.count});
-
-  final int? count;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.palette;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        ShellGlyph(
-          kind: ShellGlyphKind.flame,
-          color: palette.streak,
-          size: ShellMetrics.headerGlyphSize,
-        ),
-        const SizedBox(width: CodeDeckSpace.xs + 2),
-        Text(
-          count?.toString() ?? ShellStrings.streakPlaceholder,
-          style: TextStyle(
-            color: palette.text,
-            fontFamily: CodeDeckFonts.mono,
-            fontSize: CodeDeckFontSize.body,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-      ],
     );
   }
 }

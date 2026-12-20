@@ -38,7 +38,7 @@ class _CodeDeckHomePageState extends State<CodeDeckHomePage> {
                 ? Column(
                     children: [
                       HomeHeader(
-                        streakDays: 0,
+                        streakDays: null,
                         connectivity: status.connectivity,
                         compact: true,
                       ),

@@ -2,8 +2,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../design/tokens.dart';
 import '../shell/connectivity_status_pill.dart';
-import '../shell/shell_glyph.dart';
 import '../shell/shell_models.dart';
+import '../shell/streak_counter.dart';
+
+const double _headerHeight = 72;
 
 /// Compact mobile header: brand, connectivity status, and streak counter.
 class HomeHeader extends StatelessWidget {
@@ -14,7 +16,7 @@ class HomeHeader extends StatelessWidget {
     super.key,
   });
 
-  final int streakDays;
+  final int? streakDays;
   final ConnectivityStatus connectivity;
   final bool compact;
 
@@ -22,7 +24,7 @@ class HomeHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = context.palette;
     return Container(
-      height: 72,
+      height: _headerHeight,
       padding: EdgeInsets.symmetric(horizontal: compact ? 16 : 24),
       decoration: BoxDecoration(
         color: palette.surface,
@@ -45,20 +47,10 @@ class HomeHeader extends StatelessWidget {
           ),
           ConnectivityStatusPill(connectivity: connectivity),
           SizedBox(width: compact ? 12 : 24),
-          ShellGlyph(
-            kind: ShellGlyphKind.flame,
-            color: palette.streak,
-            size: 18,
-          ),
-          const SizedBox(width: 6),
-          Text(
-            '$streakDays',
-            style: TextStyle(
-              color: palette.text,
-              fontFamily: CodeDeckFonts.mono,
-              fontSize: CodeDeckFontSize.h3,
-              fontWeight: FontWeight.w700,
-            ),
+          StreakCounter(
+            count: streakDays,
+            glyphSize: 18,
+            fontSize: CodeDeckFontSize.h3,
           ),
           const SizedBox(width: 4),
         ],

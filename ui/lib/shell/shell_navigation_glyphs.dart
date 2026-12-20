@@ -1,31 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'shell_glyph_kind.dart';
-
-/// Draws the navigation rail glyphs for [kind].
-void paintNavigationGlyph(
-  Canvas canvas,
-  Size size,
-  Paint paint,
-  ShellGlyphKind kind,
-) {
-  switch (kind) {
-    case ShellGlyphKind.home:
-      _home(canvas, size, paint);
-    case ShellGlyphKind.practice:
-      _practice(canvas, size, paint);
-    case ShellGlyphKind.progress:
-      _progress(canvas, size, paint);
-    case ShellGlyphKind.compete:
-      _compete(canvas, size, paint);
-    case ShellGlyphKind.profile:
-      _profile(canvas, size, paint);
-    default:
-      break;
-  }
-}
-
-void _home(Canvas canvas, Size size, Paint paint) {
+void paintHomeGlyph(Canvas canvas, Size size, Paint paint) {
   final w = size.width;
   final h = size.height;
   canvas.drawPath(
@@ -41,7 +16,7 @@ void _home(Canvas canvas, Size size, Paint paint) {
   );
 }
 
-void _practice(Canvas canvas, Size size, Paint paint) {
+void paintPracticeGlyph(Canvas canvas, Size size, Paint paint) {
   final w = size.width;
   final h = size.height;
   canvas.drawPath(
@@ -58,7 +33,7 @@ void _practice(Canvas canvas, Size size, Paint paint) {
   );
 }
 
-void _progress(Canvas canvas, Size size, Paint paint) {
+void paintProgressGlyph(Canvas canvas, Size size, Paint paint) {
   final w = size.width;
   final h = size.height;
   final bottom = h * 0.84;
@@ -76,7 +51,7 @@ void _progress(Canvas canvas, Size size, Paint paint) {
   }
 }
 
-void _compete(Canvas canvas, Size size, Paint paint) {
+void paintCompeteGlyph(Canvas canvas, Size size, Paint paint) {
   final w = size.width;
   final h = size.height;
   canvas.drawPath(
@@ -101,7 +76,7 @@ void _compete(Canvas canvas, Size size, Paint paint) {
   );
 }
 
-void _profile(Canvas canvas, Size size, Paint paint) {
+void paintProfileGlyph(Canvas canvas, Size size, Paint paint) {
   final center = Offset(size.width * 0.5, size.height * 0.5);
   canvas.drawCircle(center, size.shortestSide * 0.36, paint);
   canvas.drawCircle(
