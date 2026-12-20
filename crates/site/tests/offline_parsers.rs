@@ -140,6 +140,13 @@ fn parse_medals_summary_and_students() {
 }
 
 #[test]
+fn medals_paginator_config_is_scoped_to_rptbl() {
+    // Another datatable on the page (rows:5, rowCount:0) must not leak in.
+    assert_eq!(row_count_of(fixtures::MEDALS_PAGE_HTML), 962);
+    assert_eq!(rows_per_page_of(fixtures::MEDALS_PAGE_HTML), 50);
+}
+
+#[test]
 fn parse_leaderboard_rows() {
     let entries = parse_rows(fixtures::BOARD_PAGE_HTML, false);
     assert_eq!(entries.len(), 2);

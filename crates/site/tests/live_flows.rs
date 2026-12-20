@@ -561,6 +561,22 @@ async fn list_problems_mock_http_walks_nav_chain() {
 }
 
 #[tokio::test]
+async fn fetch_medals_rejects_expired_session_over_mock_http() {
+    let server = mock(vec![(
+        "GET".to_owned(),
+        "/faces/ui/reputation.xhtml".to_owned(),
+        "<form><input type=\"password\" name=\"j_password\"></form>".to_owned(),
+    )])
+    .await;
+    let client = SiteClient::new(Some(&server.base)).expect("client");
+    let error = fetch_medals(&client, None, false, None, 50)
+        .await
+        .expect_err("expired session must fail, not print zero medals");
+    assert_eq!(error.code, ErrorCode::Auth);
+    server.handle.await.expect("server");
+}
+
+#[tokio::test]
 async fn fetch_medals_students_page_posts_over_mock_http() {
     let rows = "<tr data-ri=\"0\"><td>PAGE USER\nCSE\n999</td><td><table class=\"ui-noborder\"><tbody><tr><td>1/10</td><td>2</td><td>3</td><td>4</td><td>5</td></tr></tbody></table></td></tr>";
     let server = mock(vec![

@@ -182,6 +182,12 @@ Updated: 2026-12-20.
   Added `offline_daily.rs` plus open/completed/gate/solve mock tests; a real
   `daily solve` run submits today's attempt and still needs explicit approval
   (not run here).
+- Medals parity port (2026-12-20, skillrack-cli `248f9b7`): student paging
+  moved to `crates/site/src/medals/students.rs`, and the `rows`/`rowCount`
+  regexes now read only the `rptbl_s` widget config (a second datatable on the
+  page no longer leaks its values); the initial GET stays guarded by
+  `get_text` and has an expired-session mock test. Updated the medals fixture
+  with a decoy datatable; all site tests, clippy and fmt pass.
 
 ## Next action
 

@@ -5,10 +5,6 @@ use regex::Regex;
 
 use crate::medals::{BranchMedal, MedalCounts, MedalsResult, StudentMedal, TABLE_ID, TeamMedal};
 
-static ROWCOUNT_RE: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"rowCount:(\d+)").expect("rowcount regex is valid"));
-static ROWS_RE: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"rows:(\d+)").expect("rows regex is valid"));
 static FILTER_RE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r#"id="(rptbl:[^"]*:filter)""#).expect("filter regex is valid"));
 
@@ -278,22 +274,4 @@ pub fn find_filter_field(html: &str) -> String {
         || "rptbl:j_id_44:filter".to_owned(),
         |caps| caps[1].to_owned(),
     )
-}
-
-/// Total row count from the paginator config, else zero.
-#[must_use]
-pub fn row_count_of(html: &str) -> usize {
-    ROWCOUNT_RE
-        .captures(html)
-        .and_then(|caps| caps[1].parse().ok())
-        .unwrap_or(0)
-}
-
-/// Rows per page from the paginator config, else 50.
-#[must_use]
-pub fn rows_per_page_of(html: &str) -> usize {
-    ROWS_RE
-        .captures(html)
-        .and_then(|caps| caps[1].parse().ok())
-        .unwrap_or(50)
 }

@@ -1,6 +1,7 @@
 //! Team Medals (reputation) read-only parsing and fetch.
 
 mod parse;
+mod students;
 
 use codedeck_http::{PaginatorRequest, paginator_payload};
 use serde::Serialize;
@@ -8,12 +9,10 @@ use serde::Serialize;
 use crate::client::SiteClient;
 use crate::forms::find_form_with_field;
 use crate::partial::{partial_updates_checked, update_value};
-use crate::problems::nav::{DataGridPage, post_datagrid_page};
 use crate::{ErrorCode, SiteError, SiteResult};
 
-pub use parse::{
-    find_filter_field, parse_student_rows, parse_summary, row_count_of, rows_per_page_of,
-};
+pub use parse::{find_filter_field, parse_student_rows, parse_summary};
+pub use students::{fetch_students, row_count_of, rows_per_page_of, student_page};
 
 pub const REPUTE_PATH: &str = "/faces/ui/reputation.xhtml";
 pub const FORM_MARKER: &str = "repute_SUBMIT";
@@ -70,58 +69,6 @@ fn page_view_state(html: &str) -> SiteResult<String> {
     form.view_state()
         .map(str::to_owned)
         .map_err(|error| SiteError::new(ErrorCode::Medals, error.to_string()))
-}
-
-async fn student_page(
-    client: &SiteClient,
-    view_state: &str,
-    filter_id: &str,
-    first: usize,
-    rows: usize,
-) -> SiteResult<(Vec<StudentMedal>, String)> {
-    let extra = vec![(filter_id.to_owned(), String::new())];
-    let page = DataGridPage {
-        url: REPUTE_PATH,
-        table_id: TABLE_ID,
-        view_state,
-        form_marker: FORM_MARKER,
-        first,
-        rows,
-        render: None,
-        events: false,
-        table_value: true,
-        encode_feature: true,
-        extra: &extra,
-        code: ErrorCode::Medals,
-        what: "medals student page",
-    };
-    let (fragment, new_view) = post_datagrid_page(client, &page).await?;
-    Ok((parse_student_rows(&fragment), new_view))
-}
-
-async fn fetch_students(
-    client: &SiteClient,
-    view_state: &str,
-    filter_id: &str,
-    first: usize,
-    rows: usize,
-    total: usize,
-) -> SiteResult<Vec<StudentMedal>> {
-    let mut entries = Vec::new();
-    let mut offset = first;
-    let mut current_view = view_state.to_owned();
-    while offset < total {
-        let (page_rows, next_view) =
-            student_page(client, &current_view, filter_id, offset, rows).await?;
-        current_view = next_view;
-        let page_len = page_rows.len();
-        entries.extend(page_rows);
-        if page_len == 0 || page_len < rows {
-            break;
-        }
-        offset += page_len;
-    }
-    Ok(entries)
 }
 
 async fn fetch_filtered(
