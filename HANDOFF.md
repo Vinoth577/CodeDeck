@@ -265,6 +265,11 @@ Updated: 2026-12-20.
   Added comma-total and per-row-button mock tests. The crawl index commit
   (`21aa3ab`) needed no port: category/track indices are already in the Rust
   catalogue output.
+- Architecture Phase 0 UI (2026-12-20): `CalendarChallengeData`/`ChallengeDifficulty`
+  and `ContinuePracticeAttempt` moved out of widget files into their feature model
+  files (re-exported for compatibility), and the calendar/date helpers moved from
+  `calendar_month_view.dart`/`calendar_date_grid.dart` into pure
+  `calendar_math.dart`. `flutter analyze` clean, `flutter test` 33 passed.
 - UI cleanup batch 1 (2026-12-20, audit): deleted the dead 446-line cluster
   (`home/challenge_calendar_card.dart`, `home/calendar_days.dart`,
   `home/home_cards.dart`, the `calendar_challenge.dart` barrel), removed a

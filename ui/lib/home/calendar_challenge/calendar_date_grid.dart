@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../design/tokens.dart';
+import 'calendar_math.dart';
 
 const _weekdayNames = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 
@@ -111,24 +112,3 @@ class CalendarDateCell extends StatelessWidget {
     );
   }
 }
-
-const calendarWeekdayNamesLong = [
-  'Monday',
-  'Tuesday',
-  'Wednesday',
-  'Thursday',
-  'Friday',
-  'Saturday',
-  'Sunday',
-];
-
-DateTime calendarDateOnly(DateTime date) =>
-    DateTime(date.year, date.month, date.day);
-
-bool calendarSameDate(DateTime first, DateTime second) =>
-    first.year == second.year &&
-    first.month == second.month &&
-    first.day == second.day;
-
-bool calendarIsActive(DateTime date, Set<DateTime> activeDates) =>
-    activeDates.contains(calendarDateOnly(date));

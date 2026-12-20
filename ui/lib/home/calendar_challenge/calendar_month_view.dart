@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../design/tokens.dart';
 import 'calendar_challenge_glyph.dart';
 import 'calendar_date_grid.dart';
+import 'calendar_math.dart';
 
 class CalendarMonthView extends StatelessWidget {
   const CalendarMonthView({
@@ -198,16 +199,6 @@ const _monthNames = [
   'November',
   'December',
 ];
-List<DateTime> calendarMonthGrid(DateTime month) {
-  final first = DateTime(month.year, month.month);
-  final start = first.subtract(Duration(days: (first.weekday % 7)));
-  final dayCount = DateTime(month.year, month.month + 1, 0).day;
-  final cellCount = ((first.weekday % 7) + dayCount > 35) ? 42 : 35;
-  return List.generate(
-    cellCount,
-    (index) => DateTime(start.year, start.month, start.day + index),
-  );
-}
 
 class _IconAction extends StatelessWidget {
   const _IconAction({
