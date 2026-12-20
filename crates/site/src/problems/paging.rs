@@ -59,7 +59,7 @@ pub struct ProblemPages<'a> {
     first: usize,
     page_number: usize,
     current_items: Option<Vec<Problem>>,
-    seen_ids: HashSet<Option<u64>>,
+    seen_ids: HashSet<u64>,
     done: bool,
 }
 
@@ -117,12 +117,17 @@ impl<'a> ProblemPages<'a> {
             self.done = true;
             return Ok(None);
         };
-        let new_ids: Vec<Option<u64>> = current_items
+        let new_ids: Vec<u64> = current_items
             .iter()
-            .map(|problem| problem.program_id)
+            .filter_map(|problem| problem.program_id)
             .filter(|id| !self.seen_ids.contains(id))
             .collect();
-        if self.first > 0 && new_ids.is_empty() {
+        // Rows without a ProgramID cannot be recognized as repeats, so they
+        // must not trigger the repeated-page guard.
+        let has_unknown = current_items
+            .iter()
+            .any(|problem| problem.program_id.is_none());
+        if self.first > 0 && !has_unknown && new_ids.is_empty() {
             self.done = true;
             return Ok(None);
         }
@@ -175,16 +180,24 @@ pub async fn list_all_problems(
 ) -> SiteResult<Vec<Problem>> {
     let mut walker =
         ProblemPages::open(client, level, category_index, track_index, set_index).await?;
-    let mut seen: HashSet<Option<u64>> = HashSet::new();
+    let mut seen: HashSet<u64> = HashSet::new();
     let mut result = Vec::new();
     while let Some(page) = walker.next_page().await? {
         for problem in page.items {
-            if seen.insert(problem.program_id) {
+            if keep_problem(&mut seen, &problem) {
                 result.push(problem);
             }
         }
     }
     Ok(result)
+}
+
+/// Whether a row is new: duplicates only exist for known ProgramIDs.
+fn keep_problem(seen: &mut HashSet<u64>, problem: &Problem) -> bool {
+    match problem.program_id {
+        Some(id) => seen.insert(id),
+        None => true,
+    }
 }
 
 /// Locates a problem by global 0-based index or ProgramID, returning its page ViewState.
@@ -259,5 +272,32 @@ mod tests {
     fn paginator_info_parses_rows_and_count() {
         let html = "PrimeFaces.cw(\"DataTable\",{paginator:{rows:20,rowCount:55}})";
         assert_eq!(paginator_info(html), Some((20, 55)));
+    }
+}
+
+#[cfg(test)]
+mod dedupe_tests {
+    use super::keep_problem;
+    use crate::problems::models::Problem;
+    use std::collections::HashSet;
+
+    fn problem(program_id: Option<u64>) -> Problem {
+        Problem {
+            index: 0,
+            title: "T".to_owned(),
+            program_id,
+            solved_by: None,
+            button_id: String::new(),
+        }
+    }
+
+    #[test]
+    fn unknown_ids_are_never_dropped_as_duplicates() {
+        let mut seen = HashSet::new();
+        assert!(keep_problem(&mut seen, &problem(None)));
+        assert!(keep_problem(&mut seen, &problem(None)));
+        assert!(keep_problem(&mut seen, &problem(Some(7))));
+        assert!(!keep_problem(&mut seen, &problem(Some(7))));
+        assert!(keep_problem(&mut seen, &problem(Some(8))));
     }
 }

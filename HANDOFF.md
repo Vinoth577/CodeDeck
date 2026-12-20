@@ -208,6 +208,13 @@ Updated: 2026-12-20.
   credential read-modify-write across processes. Workspace MSRV raised to
   1.89 for std file locking; let chains applied where clippy requires them.
   `cargo test --workspace`, clippy `-D warnings` and fmt pass.
+- Silent-truncation fixes (2026-12-20, audit): problem dedupe now keys only
+  known ProgramIDs (`keep_problem`; unknown rows are never dropped and never
+  trip the repeated-page guard), `post_datagrid_page` fails when the requested
+  table update is missing (`update_value_checked`) instead of reading it as an
+  empty page, and the medals rptbl config regex is DOTALL so a multiline
+  widget script still scopes to its own datatable. Added dedupe, missing-update
+  and multiline-config regression tests.
 
 ## Next action
 

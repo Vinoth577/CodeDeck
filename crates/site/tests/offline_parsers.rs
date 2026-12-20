@@ -140,6 +140,13 @@ fn parse_medals_summary_and_students() {
 }
 
 #[test]
+fn medals_config_reads_multiline_widget_script() {
+    let html = "<script id=\"rptbl_s\">\nPrimeFaces.cw(\"DataTable\",\"widget_rptbl\",{id:\"rptbl\",paginator:{rows:30,rowCount:77}});\n</script>";
+    assert_eq!(row_count_of(html), 77);
+    assert_eq!(rows_per_page_of(html), 30);
+}
+
+#[test]
 fn medals_paginator_config_is_scoped_to_rptbl() {
     // Another datatable on the page (rows:5, rowCount:0) must not leak in.
     assert_eq!(row_count_of(fixtures::MEDALS_PAGE_HTML), 962);

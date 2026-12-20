@@ -15,7 +15,7 @@ static ROWCOUNT_RE: LazyLock<Regex> =
 static ROWS_RE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"rows:(\d+)").expect("rows regex is valid"));
 static RPTBL_CONFIG_RE: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r#"id="rptbl_s"[^>]*>(.*?)</script>"#).expect("rptbl config regex is valid")
+    Regex::new(r#"(?s)id="rptbl_s"[^>]*>(.*?)</script>"#).expect("rptbl config regex is valid")
 });
 
 /// The rptbl DataTable widget config (whole page if the script is absent).

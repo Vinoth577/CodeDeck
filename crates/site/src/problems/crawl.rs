@@ -20,7 +20,7 @@ pub struct CrawlResult {
 
 struct CrawlState {
     failures: Vec<String>,
-    seen_problems: HashSet<Option<u64>>,
+    seen_problems: HashSet<u64>,
     duplicates: usize,
     sets_done: usize,
     problems_done: usize,
@@ -204,7 +204,9 @@ async fn crawl_set(
     };
     let mut rows = Vec::new();
     for problem in items {
-        if !state.seen_problems.insert(problem.program_id) {
+        if let Some(id) = problem.program_id
+            && !state.seen_problems.insert(id)
+        {
             state.duplicates += 1;
             continue;
         }

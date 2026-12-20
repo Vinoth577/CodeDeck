@@ -415,6 +415,31 @@ async fn fetch_board_all_pages_posts_over_mock_http() {
 }
 
 #[tokio::test]
+async fn board_missing_table_update_fails() {
+    let url = "/faces/candidate/leaderboardtest.xhtml?RT=codetest".to_owned();
+    let server = mock(vec![
+        (
+            "GET".to_owned(),
+            url.clone(),
+            fixtures::BOARD_PAGE_HTML.to_owned(),
+        ),
+        (
+            "POST".to_owned(),
+            url,
+            partial_table_update("someOtherTable", "x", "VS-BOARD-2"),
+        ),
+    ])
+    .await;
+    let client = SiteClient::new(Some(&server.base)).expect("client");
+    let error = fetch_board(&client, BoardKind::Code, Some(1), 100)
+        .await
+        .expect_err("a missing table update must not look like an empty page");
+    assert_eq!(error.code, ErrorCode::Partial);
+    assert!(error.message.contains("statustbl"));
+    server.handle.await.expect("server");
+}
+
+#[tokio::test]
 async fn fetch_daily_board_over_mock_http() {
     let server = mock(vec![(
         "GET".to_owned(),
