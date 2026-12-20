@@ -3,6 +3,7 @@
 pub mod args;
 mod auth;
 mod crawl;
+mod daily;
 mod problems;
 mod reports;
 mod solver;
@@ -14,7 +15,7 @@ use crate::{ErrorCode, SiteClient, SiteError, SiteResult};
 
 pub const USAGE: &str = "codedeck-skillrack <command> [flags] (all output is JSON)\n\
      commands: login, logout, status, whoami, profile show, \
-     problems <levels|categories|tracks|sets|list|show|crawl|solved|units|editor|solve|solution>, \
+     daily <show|open|solve>, problems <levels|categories|tracks|sets|list|show|crawl|solved|units|editor|solve|solution>, \
      stats <mcq|code|score|time>, leaderboards, medals";
 
 /// Runs the CLI with process arguments and returns the exit status.
@@ -75,6 +76,7 @@ async fn dispatch(raw: &[String]) -> SiteResult<Value> {
         "logout" => auth::logout(rest).await,
         "status" => auth::status(rest).await,
         "whoami" => auth::whoami(rest).await,
+        "daily" => daily::dispatch(rest).await,
         "problems" => problems::dispatch(rest).await,
         "stats" => reports::stats(rest).await,
         "leaderboards" => reports::leaderboards(rest).await,

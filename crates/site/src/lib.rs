@@ -7,6 +7,7 @@ pub mod cli;
 mod client;
 mod config;
 mod credentials;
+mod daily;
 mod forms;
 mod partial;
 
@@ -26,6 +27,7 @@ pub use credentials::{
     backend_name, forget_password, forget_username, get_password, remember_username,
     saved_username, store_password,
 };
+pub use daily::{DAILY_PATH, DailyKind, DailyProgram, get_daily, open_daily, parse_daily};
 pub use leaderboards::{
     BoardKind, BoardResult, LeaderEntry, fetch_board, note_from_html, parse_rows,
 };
@@ -48,7 +50,9 @@ pub use profile::{
 pub use session::{Account, authenticate, ensure_session, identify, is_authenticated, login};
 #[cfg(any(test, feature = "testing"))]
 pub use solver::editor::{find_code_field, find_txtcode, parse_editor, snapshot_config};
-pub use solver::{RunSpec, resolve_language, run_solution, save_solution, solutions_for};
+pub use solver::{
+    CaptchaOptions, RunSpec, resolve_language, run_solution, save_solution, solutions_for,
+};
 #[cfg(any(test, feature = "testing"))]
 pub use stats::parse::{
     parse_code_rows, parse_code_summary, parse_mcq_detail, parse_mcq_list, parse_score_analysis,
@@ -75,6 +79,7 @@ pub enum ErrorCode {
     Stats,
     Leaderboard,
     Medals,
+    Daily,
     Profile,
     Io,
     Config,
@@ -96,6 +101,7 @@ impl ErrorCode {
             Self::Stats => "stats",
             Self::Leaderboard => "leaderboard",
             Self::Medals => "medals",
+            Self::Daily => "daily",
             Self::Profile => "profile",
             Self::Io => "io",
             Self::Config => "config",

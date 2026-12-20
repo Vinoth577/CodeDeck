@@ -172,6 +172,16 @@ Updated: 2026-12-20.
   `txtCode` (the test-only `find_txtcode` wrapper stays for Learn summaries).
   Added the daily editor fixture plus run/save mock tests that assert the
   generated field is posted; all site tests, clippy and fmt pass.
+- Daily Challenge/Test port (2026-12-20, skillrack-cli `72c3a53`): new
+  `crates/site/src/daily/` (kind/route models, gate + completed-card +
+  challenge parser, captcha unlock reusing the solver entry) and CLI
+  `daily show|open|solve` (`--kind DC|DT`, captcha and solve options shared
+  with the solver). Added `ErrorCode::Daily` (gate carries
+  `{required, solved}`, completed carries `{kind}`) and exported
+  `CaptchaOptions`. `mp1`/blur is never sent and the page is never mirrored.
+  Added `offline_daily.rs` plus open/completed/gate/solve mock tests; a real
+  `daily solve` run submits today's attempt and still needs explicit approval
+  (not run here).
 
 ## Next action
 

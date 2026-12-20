@@ -1,9 +1,9 @@
 mod fixtures;
 
 use codedeck_site::{
-    BoardKind, ErrorCode, RunSpec, SiteClient, SolvedKind, fetch_board, fetch_code_reports,
-    fetch_mcq_detail, fetch_medals, fetch_score_analysis, fetch_solved, fetch_time_questions,
-    parse_editor, run_solution, save_solution,
+    BoardKind, CaptchaOptions, DailyKind, ErrorCode, RunSpec, SiteClient, SolvedKind, fetch_board,
+    fetch_code_reports, fetch_mcq_detail, fetch_medals, fetch_score_analysis, fetch_solved,
+    fetch_time_questions, get_daily, open_daily, parse_editor, run_solution, save_solution,
 };
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpListener;
@@ -667,6 +667,131 @@ async fn run_daily_solution_posts_generated_code_field() {
             "generated code field must be posted: {request}"
         );
     }
+}
+
+#[tokio::test]
+async fn open_daily_captcha_unlocks_over_mock_http() {
+    let server = mock(vec![
+        (
+            "GET".to_owned(),
+            "/faces/candidate/dailychallenge.xhtml?k=DC".to_owned(),
+            fixtures::DAILY_DETAIL_HTML.to_owned(),
+        ),
+        (
+            "POST".to_owned(),
+            "/faces/candidate/dailychallenge.xhtml".to_owned(),
+            fixtures::DAILY_EDITOR_HTML.to_owned(),
+        ),
+    ])
+    .await;
+    let client = SiteClient::new(Some(&server.base)).expect("client");
+    let options = CaptchaOptions {
+        answer: Some(48),
+        captcha_out: None,
+        captcha_dir: None,
+    };
+    let editor = open_daily(&client, DailyKind::parse("DC").expect("kind"), &options)
+        .await
+        .expect("editor");
+    assert_eq!(editor.kind, "free");
+    assert_eq!(editor.code_field.as_deref(), Some("nzqydny1797758772869"));
+    assert_eq!(editor.save_button.as_deref(), Some("j_id_98"));
+    assert_eq!(editor.run_button.as_deref(), Some("j_id_99"));
+    server.handle.await.expect("server");
+}
+
+#[tokio::test]
+async fn open_daily_completed_refuses_over_mock_http() {
+    let server = mock(vec![(
+        "GET".to_owned(),
+        "/faces/candidate/dailychallenge.xhtml?k=DT".to_owned(),
+        fixtures::DAILY_COMPLETED_HTML.to_owned(),
+    )])
+    .await;
+    let client = SiteClient::new(Some(&server.base)).expect("client");
+    let options = CaptchaOptions {
+        answer: Some(1),
+        captcha_out: None,
+        captcha_dir: None,
+    };
+    let error = open_daily(&client, DailyKind::parse("DT").expect("kind"), &options)
+        .await
+        .expect_err("completed must refuse");
+    assert_eq!(error.code, ErrorCode::Daily);
+    assert!(error.message.contains("already completed"));
+    assert_eq!(error.details.expect("details")["kind"], "DT");
+    server.handle.await.expect("server");
+}
+
+#[tokio::test]
+async fn daily_gate_propagates_over_mock_http() {
+    let server = mock(vec![(
+        "GET".to_owned(),
+        "/faces/candidate/dailychallenge.xhtml?k=DC".to_owned(),
+        fixtures::DAILY_GATE_HTML.to_owned(),
+    )])
+    .await;
+    let client = SiteClient::new(Some(&server.base)).expect("client");
+    let error = get_daily(&client, DailyKind::parse("DC").expect("kind"))
+        .await
+        .expect_err("gate must fail");
+    assert_eq!(error.code, ErrorCode::Daily);
+    assert!(error.message.contains("solved 512/600"));
+    server.handle.await.expect("server");
+}
+
+#[tokio::test]
+async fn daily_solve_runs_through_generated_field_over_mock_http() {
+    let path = "/faces/candidate/dailychallenge.xhtml".to_owned();
+    let server = mock(vec![
+        (
+            "GET".to_owned(),
+            format!("{path}?k=DC"),
+            fixtures::DAILY_DETAIL_HTML.to_owned(),
+        ),
+        (
+            "POST".to_owned(),
+            path.clone(),
+            fixtures::DAILY_EDITOR_HTML.to_owned(),
+        ),
+        (
+            "POST".to_owned(),
+            path.clone(),
+            partial_table_update("progresspanel", "Please wait...", "VS-DAILY-2"),
+        ),
+        (
+            "POST".to_owned(),
+            path,
+            partial_table_update(
+                "progresspanel",
+                "Great! Your code has passed. SUCCESS",
+                "VS-DAILY-3",
+            ),
+        ),
+    ])
+    .await;
+    let client = SiteClient::new(Some(&server.base)).expect("client");
+    let options = CaptchaOptions {
+        answer: Some(48),
+        captcha_out: None,
+        captcha_dir: None,
+    };
+    let mut editor = open_daily(&client, DailyKind::parse("DC").expect("kind"), &options)
+        .await
+        .expect("editor");
+    let spec = RunSpec {
+        code: Some("int main(){}"),
+        blanks: None,
+        language: None,
+        custom: None,
+        timeout_s: 5.0,
+        poll_interval_s: 0.0,
+    };
+    let result = run_solution(&client, &mut editor, &spec)
+        .await
+        .expect("run");
+    assert_eq!(result.success, Some(true));
+    server.handle.await.expect("server");
 }
 
 #[tokio::test]

@@ -132,7 +132,7 @@ fn resolve_answer(detail: &ProblemDetail, options: &CaptchaOptions<'_>) -> SiteR
     )
 }
 
-async fn submit_captcha(
+pub(crate) async fn submit_captcha(
     client: &SiteClient,
     page_html: &str,
     detail: &ProblemDetail,

@@ -15,9 +15,10 @@ const TARGET_SPECS: [Spec; 6] = [
     opt("--program-id"),
 ];
 
-const CAPTCHA_SPECS: [Spec; 3] = [opt("--captcha"), opt("--captcha-out"), opt("--captcha-dir")];
+pub(crate) const CAPTCHA_SPECS: [Spec; 3] =
+    [opt("--captcha"), opt("--captcha-out"), opt("--captcha-dir")];
 
-const SOLVE_SPECS: [Spec; 11] = [
+pub(crate) const SOLVE_SPECS: [Spec; 11] = [
     opt("--file"),
     opt("--code"),
     opt("--blanks"),
@@ -38,7 +39,7 @@ fn spec_list(extra: &[Spec]) -> Vec<Spec> {
     specs
 }
 
-fn captcha_options<'a>(opts: &'a Options) -> SiteResult<CaptchaOptions<'a>> {
+pub(crate) fn captcha_options<'a>(opts: &'a Options) -> SiteResult<CaptchaOptions<'a>> {
     let answer = match opts.value("--captcha") {
         Some(raw) => Some(raw.parse::<u32>().map_err(|_| {
             usage(format!(
@@ -60,7 +61,7 @@ async fn open(client: &SiteClient, opts: &Options) -> SiteResult<Editor> {
     crate::solver::open_editor(client, &target, &captcha).await
 }
 
-fn editor_summary(editor: &Editor) -> SiteResult<Value> {
+pub(crate) fn editor_summary(editor: &Editor) -> SiteResult<Value> {
     Ok(json!({
         "kind": editor.kind,
         "languages": to_value(&editor.languages)?,
@@ -176,14 +177,14 @@ fn read_timeout(opts: &Options) -> SiteResult<f64> {
     }
 }
 
-struct SolveInputs {
+pub(crate) struct SolveInputs {
     code: Option<String>,
     blanks: Option<Vec<String>>,
     custom: Option<(String, String)>,
     timeout_s: f64,
 }
 
-fn read_solve_inputs(opts: &Options) -> SiteResult<SolveInputs> {
+pub(crate) fn read_solve_inputs(opts: &Options) -> SiteResult<SolveInputs> {
     Ok(SolveInputs {
         code: read_argument(opts, "--code", "--file", "code")?,
         blanks: read_blanks(opts)?,
@@ -192,7 +193,7 @@ fn read_solve_inputs(opts: &Options) -> SiteResult<SolveInputs> {
     })
 }
 
-async fn submit(
+pub(crate) async fn submit(
     client: &SiteClient,
     opts: &Options,
     editor: &mut Editor,
