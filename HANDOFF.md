@@ -240,6 +240,18 @@ Updated: 2026-12-20.
   `record_attempt`) and the bridge drops a redundant clone; the empty
   `codedeck-crawl` crate is deleted. Workspace tests, clippy `-D warnings`
   and fmt pass.
+- Site polish batch (2026-12-20, audit): one captcha-save helper shared by
+  problems show and daily show; cookie records upsert through one function and
+  `Max-Age` now sets a real expiry that is enforced when loading; `connect`
+  uses `SiteClient::from_saved`; solver entry keeps the original error code
+  and details instead of rewriting them as `Solver`; `medals --filter` rejects
+  combining with `--students/--page/--all`. Added cookie-expiry and
+  unit-select-id sensor tests.
+- File-ceiling splits (2026-12-20, audit): `site/leaderboards.rs` (307) is
+  now `leaderboards/{mod,board,parse}.rs` (165/84/82), `site/client.rs` (356)
+  is `client.rs` + `client/requests.rs` (188/183), and `site/solver/editor.rs`
+  (373) is `editor.rs` + `editor_text.rs` (227/156). Public re-exports are
+  unchanged; workspace tests, clippy and fmt pass.
 - UI cleanup batch 1 (2026-12-20, audit): deleted the dead 446-line cluster
   (`home/challenge_calendar_card.dart`, `home/calendar_days.dart`,
   `home/home_cards.dart`, the `calendar_challenge.dart` barrel), removed a

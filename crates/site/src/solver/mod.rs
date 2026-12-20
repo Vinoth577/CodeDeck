@@ -1,6 +1,7 @@
 //! Solver entry, captcha gate, editor parsing, and Save/Run flows.
 
 pub mod editor;
+mod editor_text;
 pub mod entry;
 mod lang;
 pub mod models;

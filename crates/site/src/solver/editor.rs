@@ -1,15 +1,17 @@
 use std::collections::BTreeMap;
 use std::sync::LazyLock;
 
-use codedeck_parsers::{HtmlChild, HtmlDocument, parse_html};
+use codedeck_parsers::{HtmlDocument, parse_html};
 use regex::Regex;
+
+use super::editor_text::{collect_all_text, inner_text, multifib_template};
+pub use super::editor_text::{find_code_field, find_txtcode};
 
 use crate::forms::{find_form_with_field, form_view_state};
 use crate::solver::models::{Editor, Language};
 use crate::{ErrorCode, SiteError, SiteResult};
 
 const SOLUTION_PANEL_ID: &str = "solndiv";
-const MULTIFIB_PANEL_ID: &str = "multifibpanel";
 
 static SNAP_RE: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(
@@ -42,110 +44,6 @@ pub fn snapshot_config(html: &str) -> Option<(String, String, String)> {
 }
 
 /// Collects `(name, text, inside #codediv)` for every named textarea.
-fn collect_textareas(
-    document: &HtmlDocument,
-    id: usize,
-    divs: &mut Vec<String>,
-    found: &mut Vec<(String, String, bool)>,
-) {
-    let Some(node) = document.node(id) else {
-        return;
-    };
-    if node.tag == "div" {
-        divs.push(node.attrs.get("id").cloned().unwrap_or_default());
-    }
-    if node.tag == "textarea" {
-        let name = node
-            .attrs
-            .get("name")
-            .or_else(|| node.attrs.get("id"))
-            .cloned()
-            .unwrap_or_default();
-        if !name.is_empty() {
-            let mut text = String::new();
-            collect_all_text(document, id, &mut text);
-            found.push((name, text, divs.iter().any(|div| div == "codediv")));
-        }
-    }
-    for child in &node.children {
-        if let HtmlChild::Element(child_id) = child {
-            collect_textareas(document, *child_id, divs, found);
-        }
-    }
-    if node.tag == "div" {
-        divs.pop();
-    }
-}
-
-/// Finds the free-editor code textarea: `(field name, initial code)`.
-///
-/// Most tracks name it `txtCode`; the daily challenge/test pages use a
-/// generated name (e.g. `nzqydny1797758772869`) inside `#codediv`.
-#[must_use]
-pub fn find_code_field(html: &str) -> Option<(String, String)> {
-    let document = parse_html(html);
-    let mut found = Vec::new();
-    collect_textareas(&document, document.root(), &mut Vec::new(), &mut found);
-    if found.is_empty() {
-        return None;
-    }
-    if let Some((name, code, _)) = found.iter().find(|(name, _, _)| name == "txtCode") {
-        return Some((name.clone(), code.clone()));
-    }
-    found
-        .into_iter()
-        .find(|(_, _, in_codediv)| *in_codediv)
-        .map(|(name, code, _)| (name, code))
-}
-
-/// Finds the value of the hidden `txtCode` textarea, preserving whitespace.
-#[must_use]
-pub fn find_txtcode(html: &str) -> Option<String> {
-    find_code_field(html).and_then(|(name, code)| (name == "txtCode").then_some(code))
-}
-
-fn collect_all_text(document: &HtmlDocument, id: usize, output: &mut String) {
-    let Some(node) = document.node(id) else {
-        return;
-    };
-    for child in &node.children {
-        match child {
-            HtmlChild::Text(text) => output.push_str(text),
-            HtmlChild::Element(child_id) => collect_all_text(document, *child_id, output),
-        }
-    }
-}
-
-fn inner_text(document: &HtmlDocument, id: usize) -> String {
-    let mut parts = Vec::new();
-    collect_inner(document, id, &mut parts);
-    parts
-        .join(" ")
-        .split_whitespace()
-        .collect::<Vec<_>>()
-        .join(" ")
-}
-
-fn collect_inner(document: &HtmlDocument, id: usize, parts: &mut Vec<String>) {
-    let Some(node) = document.node(id) else {
-        return;
-    };
-    for child in &node.children {
-        match child {
-            HtmlChild::Text(text) => parts.push(text.clone()),
-            HtmlChild::Element(child_id) => {
-                let tag = document
-                    .node(*child_id)
-                    .map(|node| node.tag.as_str())
-                    .unwrap_or("");
-                if tag != "script" && tag != "style" {
-                    collect_inner(document, *child_id, parts);
-                }
-            }
-        }
-    }
-}
-
 fn languages(document: &HtmlDocument) -> (Vec<Language>, Option<String>) {
     let select = document.iter_nodes(document.root()).into_iter().find(|id| {
         document.node(*id).is_some_and(|node| {
@@ -261,54 +159,6 @@ fn solutions_of(document: &HtmlDocument) -> BTreeMap<String, String> {
     found
 }
 
-fn multifib_template(document: &HtmlDocument) -> (String, Vec<String>) {
-    let Some(panel) = document.iter_nodes(document.root()).into_iter().find(|id| {
-        document
-            .node(*id)
-            .and_then(|node| node.attrs.get("id"))
-            .is_some_and(|id| id == MULTIFIB_PANEL_ID)
-    }) else {
-        return (String::new(), Vec::new());
-    };
-    let mut parts = String::new();
-    let mut blanks = Vec::new();
-    walk_multifib(document, panel, &mut parts, &mut blanks);
-    (parts, blanks)
-}
-
-fn walk_multifib(document: &HtmlDocument, id: usize, parts: &mut String, blanks: &mut Vec<String>) {
-    let Some(node) = document.node(id) else {
-        return;
-    };
-    for child in &node.children {
-        let HtmlChild::Element(child_id) = child else {
-            continue;
-        };
-        let Some(child_node) = document.node(*child_id) else {
-            continue;
-        };
-        if child_node.tag == "input"
-            && child_node.attrs.get("type").map_or("text", String::as_str) == "text"
-        {
-            let name = child_node.attrs.get("name").cloned().unwrap_or_default();
-            if !name.is_empty() {
-                parts.push_str(&format!("{{{}}}", blanks.len()));
-                blanks.push(name);
-            }
-            continue;
-        }
-        if child_node.tag == "pre" {
-            parts.push_str(&document.text_of(*child_id, false));
-            continue;
-        }
-        if child_node.tag == "script" {
-            continue;
-        }
-        walk_multifib(document, *child_id, parts, blanks);
-    }
-}
-
-/// Parses the editor page into either the free-code or multifib shape.
 pub fn parse_editor(html: &str) -> SiteResult<Editor> {
     let form = find_form_with_field(html, "langs_input")
         .or_else(|| find_form_with_field(html, codedeck_http::VIEWSTATE_FIELD))
