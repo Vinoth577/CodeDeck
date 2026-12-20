@@ -229,6 +229,17 @@ Updated: 2026-12-20.
   `ErrorCode::Http`; deduped `pf_list`; the filter fallback derives from the
   table id. The exact-class title check was kept (ribbon labels must not
   match). Workspace tests, clippy `-D warnings` and fmt pass.
+- Core/http/runtime batch (2026-12-20, audit): the GET coalescer never hands
+  a cancelled request to a fresh caller; response bodies stream with a 64 MiB
+  cap and are shared via `Arc<[u8]>`; form payloads use their own constants
+  and one shared POST path; the HTML text walk is iterative (no unbounded
+  recursion) and the dead textarea branch is gone; the partial poll-id scan
+  keeps looking after a malformed marker; job registries prune old terminal
+  entries; page-size 0 is an `InvalidInput` API error; state mutations no
+  longer return full snapshots (`apply` -> `()`, attempts via
+  `record_attempt`) and the bridge drops a redundant clone; the empty
+  `codedeck-crawl` crate is deleted. Workspace tests, clippy `-D warnings`
+  and fmt pass.
 - UI cleanup batch 1 (2026-12-20, audit): deleted the dead 446-line cluster
   (`home/challenge_calendar_card.dart`, `home/calendar_days.dart`,
   `home/home_cards.dart`, the `calendar_challenge.dart` barrel), removed a

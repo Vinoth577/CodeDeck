@@ -42,7 +42,7 @@ impl Default for RetryPolicy {
 pub struct HttpResponse {
     status: StatusCode,
     headers: HeaderMap,
-    body: Vec<u8>,
+    body: Arc<[u8]>,
     url: Url,
 }
 
@@ -158,13 +158,8 @@ impl HttpClient {
         fields: &[(String, String)],
         cancellation: &CancellationToken,
     ) -> Result<HttpResponse, HttpError> {
-        self.queue.acquire(cancellation).await?;
-        let request = self.client.post(url).form(fields).send();
-        let response = tokio::select! {
-            () = cancellation.cancelled() => return Err(HttpError::Cancelled),
-            response = request => response.map_err(|error| HttpError::Transport(error.to_string()))?,
-        };
-        read_response(response, cancellation).await
+        let request = self.client.post(url).form(fields);
+        self.send_once(request, cancellation).await
     }
 
     /// Sends a form POST without following redirects.
@@ -175,11 +170,20 @@ impl HttpClient {
         headers: &[(&str, String)],
         cancellation: &CancellationToken,
     ) -> Result<HttpResponse, HttpError> {
-        self.queue.acquire(cancellation).await?;
         let mut request = self.no_redirect.post(url).form(fields);
         for (name, value) in headers {
             request = request.header(*name, value);
         }
+        self.send_once(request, cancellation).await
+    }
+
+    /// One rate-limited request with cancellation; shared by the POST paths.
+    async fn send_once(
+        &self,
+        request: reqwest::RequestBuilder,
+        cancellation: &CancellationToken,
+    ) -> Result<HttpResponse, HttpError> {
+        self.queue.acquire(cancellation).await?;
         let response = tokio::select! {
             () = cancellation.cancelled() => return Err(HttpError::Cancelled),
             response = request.send() => response.map_err(|error| HttpError::Transport(error.to_string()))?,
@@ -230,21 +234,40 @@ impl HttpClient {
     }
 }
 
+/// Upper bound for any buffered response body.
+const MAX_RESPONSE_BYTES: usize = 64 * 1024 * 1024;
+
 async fn read_response(
-    response: reqwest::Response,
+    mut response: reqwest::Response,
     cancellation: &CancellationToken,
 ) -> Result<HttpResponse, HttpError> {
     let status = response.status();
     let headers = response.headers().clone();
     let url = response.url().clone();
-    let body = tokio::select! {
-        () = cancellation.cancelled() => return Err(HttpError::Cancelled),
-        body = response.bytes() => body.map_err(|error| HttpError::Transport(error.to_string()))?,
-    };
+    // Stream with a cap so an oversized or hostile body is rejected while
+    // reading instead of after it has been fully buffered.
+    let mut collected: Vec<u8> = Vec::new();
+    loop {
+        let chunk = tokio::select! {
+            () = cancellation.cancelled() => return Err(HttpError::Cancelled),
+            chunk = response.chunk() => {
+                chunk.map_err(|error| HttpError::Transport(error.to_string()))?
+            }
+        };
+        let Some(bytes) = chunk else {
+            break;
+        };
+        if collected.len() + bytes.len() > MAX_RESPONSE_BYTES {
+            return Err(HttpError::Transport(format!(
+                "response exceeds the {MAX_RESPONSE_BYTES}-byte limit"
+            )));
+        }
+        collected.extend_from_slice(&bytes);
+    }
     Ok(HttpResponse {
         status,
         headers,
-        body: body.to_vec(),
+        body: Arc::from(collected),
         url,
     })
 }

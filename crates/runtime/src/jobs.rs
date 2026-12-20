@@ -154,6 +154,31 @@ struct RegistryInner {
     events: broadcast::Sender<JobEvent>,
 }
 
+/// Finished jobs kept for status reads before the oldest are pruned.
+const MAX_TERMINAL_JOBS: usize = 32;
+
+fn is_terminal(status: &JobStatus) -> bool {
+    matches!(
+        status,
+        JobStatus::Completed | JobStatus::Failed(_) | JobStatus::Cancelled
+    )
+}
+
+fn prune_terminal(jobs: &mut BTreeMap<JobId, JobEntry>, sequences: &mut BTreeMap<JobId, u64>) {
+    let terminal: Vec<JobId> = jobs
+        .iter()
+        .filter(|(_, entry)| is_terminal(&entry.status))
+        .map(|(id, _)| *id)
+        .collect();
+    if terminal.len() <= MAX_TERMINAL_JOBS {
+        return;
+    }
+    for id in &terminal[..terminal.len() - MAX_TERMINAL_JOBS] {
+        jobs.remove(id);
+        sequences.remove(id);
+    }
+}
+
 /// Cloneable in-process job registry. It does not claim OS background execution.
 #[derive(Clone)]
 pub struct JobRegistry {
@@ -244,6 +269,10 @@ impl JobRegistry {
                     cancellation: cancellation.clone(),
                 },
             );
+            // A long-lived session must not accumulate finished jobs forever.
+            if let Ok(mut sequences) = self.inner.next_sequence.lock() {
+                prune_terminal(&mut jobs, &mut sequences);
+            }
         }
         self.emit(id, JobEventKind::Queued);
         let context = JobContext {

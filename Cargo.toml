@@ -6,7 +6,6 @@ members = [
     "crates/http",
     "crates/parsers",
     "crates/captcha",
-    "crates/crawl",
     "crates/runtime",
     "crates/site",
 ]

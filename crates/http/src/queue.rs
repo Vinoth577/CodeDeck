@@ -140,6 +140,14 @@ impl RequestQueue {
                 .inflight
                 .lock()
                 .unwrap_or_else(std::sync::PoisonError::into_inner);
+            // A cancelled entry must not be joined: its shared token would
+            // fail a caller whose own token is still live.
+            if inflight
+                .get(&key)
+                .is_some_and(|entry| entry.cancellation.is_cancelled())
+            {
+                inflight.remove(&key);
+            }
             if let Some(entry) = inflight.get(&key) {
                 entry.waiters.fetch_add(1, Ordering::Relaxed);
                 (Arc::clone(entry), false)
@@ -158,6 +166,7 @@ impl RequestQueue {
         if is_new {
             let entry_for_task = Arc::clone(&entry);
             let queue = Arc::clone(self);
+            let task_key = key.clone();
             let task = execute(entry.cancellation.clone());
             tokio::spawn(async move {
                 let result = match task.await {
@@ -170,10 +179,10 @@ impl RequestQueue {
                     .lock()
                     .unwrap_or_else(std::sync::PoisonError::into_inner);
                 if inflight
-                    .get(&key)
+                    .get(&task_key)
                     .is_some_and(|current| Arc::ptr_eq(current, &entry_for_task))
                 {
-                    inflight.remove(&key);
+                    inflight.remove(&task_key);
                 }
             });
         }
@@ -196,6 +205,18 @@ impl RequestQueue {
             && matches!(&result, Err(HttpError::Cancelled))
         {
             entry.cancellation.cancel();
+            // Drop the cancelled entry now so a fresh caller starts a new
+            // request instead of joining this one.
+            let mut inflight = self
+                .inflight
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner);
+            if inflight
+                .get(&key)
+                .is_some_and(|current| Arc::ptr_eq(current, &entry))
+            {
+                inflight.remove(&key);
+            }
         }
         result
     }

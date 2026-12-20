@@ -112,7 +112,7 @@ impl HtmlDocument {
     #[must_use]
     pub fn text_of(&self, id: usize, skip_labels: bool) -> String {
         let mut parts = Vec::new();
-        self.collect_text(id, skip_labels, false, &mut parts);
+        self.collect_text(id, skip_labels, &mut parts);
         parts
             .join(" ")
             .split_whitespace()
@@ -124,7 +124,7 @@ impl HtmlDocument {
     #[must_use]
     pub fn raw_text(&self, id: usize) -> String {
         let mut parts = Vec::new();
-        self.collect_text(id, false, true, &mut parts);
+        self.collect_text(id, false, &mut parts);
         let text = parts.concat();
         text.split('\n')
             .map(str::trim_end)
@@ -193,31 +193,41 @@ impl HtmlDocument {
             .map_or_else(String::new, |id| self.text_of(id, false))
     }
 
-    fn collect_text(&self, id: usize, skip_labels: bool, raw: bool, output: &mut Vec<String>) {
-        let Some(node) = self.node(id) else {
-            return;
-        };
-        if ["script", "style", "button", "select", "textarea"].contains(&node.tag.as_str()) {
-            return;
+    /// Walks descendants iteratively so deep markup cannot overflow the stack.
+    fn collect_text(&self, id: usize, skip_labels: bool, output: &mut Vec<String>) {
+        enum Step<'a> {
+            Node(usize),
+            Text(&'a str),
         }
-        if raw && node.tag == "textarea" {
-            return;
-        }
-        if skip_labels
-            && node.tag == "span"
-            && node
-                .attrs
-                .get("class")
-                .is_some_and(|value| value.split_whitespace().any(|class| class == "label"))
-        {
-            return;
-        }
-        for child in &node.children {
-            match child {
-                HtmlChild::Element(child_id) => {
-                    self.collect_text(*child_id, skip_labels, raw, output);
+        let mut stack: Vec<Step<'_>> = vec![Step::Node(id)];
+        while let Some(step) = stack.pop() {
+            match step {
+                Step::Text(text) => output.push(text.to_owned()),
+                Step::Node(id) => {
+                    let Some(node) = self.node(id) else {
+                        continue;
+                    };
+                    if ["script", "style", "button", "select", "textarea"]
+                        .contains(&node.tag.as_str())
+                    {
+                        continue;
+                    }
+                    if skip_labels
+                        && node.tag == "span"
+                        && node.attrs.get("class").is_some_and(|value| {
+                            value.split_whitespace().any(|class| class == "label")
+                        })
+                    {
+                        continue;
+                    }
+                    // Reversed so the stack yields children in document order.
+                    for child in node.children.iter().rev() {
+                        match child {
+                            HtmlChild::Element(child_id) => stack.push(Step::Node(*child_id)),
+                            HtmlChild::Text(text) => stack.push(Step::Text(text)),
+                        }
+                    }
                 }
-                HtmlChild::Text(text) => output.push(text.clone()),
             }
         }
     }

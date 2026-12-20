@@ -164,10 +164,7 @@ impl ApiHandle {
 
     pub fn statement(&self, id: String) -> Result<Option<BridgeStatement>, ApiError> {
         let id = corpus_id(id)?;
-        Ok(self
-            .api
-            .statement(&id)
-            .map(|doc| map_statement(doc.clone())))
+        Ok(self.api.statement(&id).map(map_statement))
     }
 
     pub fn solutions(&self, id: String) -> Result<Vec<BridgeSolution>, ApiError> {

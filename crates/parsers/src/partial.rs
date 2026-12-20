@@ -218,8 +218,12 @@ fn malformed(xml_text: &str, error: impl Display) -> PartialResponseError {
 fn poll_id_from_ajax(text: &str) -> Option<String> {
     let marker = "PrimeFaces.ab({s:\"";
     for (start, _) in text.match_indices(marker) {
-        let id_start = start.checked_add(marker.len())?;
-        let id_end = text[id_start..].find('"')? + id_start;
+        let Some(id_start) = start.checked_add(marker.len()) else {
+            continue;
+        };
+        let Some(id_end) = text[id_start..].find('"').map(|end| end + id_start) else {
+            continue;
+        };
         let id = &text[id_start..id_end];
         if id.is_empty() {
             continue;

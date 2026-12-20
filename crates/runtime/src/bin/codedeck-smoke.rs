@@ -31,6 +31,12 @@ This tool does not access SkillRack or accept credentials.
 ";
 
 #[derive(Debug)]
+enum Command {
+    Captcha(String),
+    Api(Operation),
+}
+
+#[derive(Debug)]
 enum Operation {
     Search(String),
     Statement(String),
@@ -41,12 +47,11 @@ enum Operation {
     NoteGet(String),
     NoteSet(String),
     StreakCurrent(String),
-    Captcha(String),
 }
 
 #[derive(Debug)]
 struct Options {
-    operation: Option<Operation>,
+    operation: Option<Command>,
     state_file: Option<String>,
     content_root: Option<String>,
     text: Option<String>,
@@ -101,10 +106,13 @@ fn run() -> Result<Value, CliError> {
         .operation
         .ok_or_else(|| CliError::usage("select exactly one operation; use --help"))?;
 
-    if let Operation::Captcha(path) = &operation {
-        let result = solve_captcha_at_path(path.clone()).map_err(api_error)?;
-        return Ok(json!({"value": result}));
-    }
+    let operation = match operation {
+        Command::Captcha(path) => {
+            let result = solve_captcha_at_path(path).map_err(api_error)?;
+            return Ok(json!({"value": result}));
+        }
+        Command::Api(operation) => operation,
+    };
 
     let state_file = options
         .state_file
@@ -170,9 +178,6 @@ fn run() -> Result<Value, CliError> {
                 .map(|days| json!({"value": days}))
                 .map_err(api_error)
         }
-        Operation::Captcha(path) => solve_captcha_at_path(path)
-            .map(|value| json!({"value": value}))
-            .map_err(api_error),
     }
 }
 
@@ -200,48 +205,55 @@ fn parse_args(args: impl Iterator<Item = String>) -> Result<Options, CliError> {
             "--text" => set_once(&mut options.text, value(&mut args, &flag)?, &flag)?,
             "--page" => set_once(&mut options.page, number(&mut args, &flag)?, &flag)?,
             "--page-size" => set_once(&mut options.page_size, number(&mut args, &flag)?, &flag)?,
-            "--search" => set_operation(&mut options, Operation::Search(value(&mut args, &flag)?))?,
-            "--statement" => {
-                set_operation(&mut options, Operation::Statement(value(&mut args, &flag)?))?
-            }
-            "--solutions" => {
-                set_operation(&mut options, Operation::Solutions(value(&mut args, &flag)?))?
-            }
-            "--bookmarks" => set_operation(&mut options, Operation::Bookmarks)?,
+            "--search" => set_operation(
+                &mut options,
+                Command::Api(Operation::Search(value(&mut args, &flag)?)),
+            )?,
+            "--statement" => set_operation(
+                &mut options,
+                Command::Api(Operation::Statement(value(&mut args, &flag)?)),
+            )?,
+            "--solutions" => set_operation(
+                &mut options,
+                Command::Api(Operation::Solutions(value(&mut args, &flag)?)),
+            )?,
+            "--bookmarks" => set_operation(&mut options, Command::Api(Operation::Bookmarks))?,
             "--bookmark-add" => set_operation(
                 &mut options,
-                Operation::BookmarkAdd(value(&mut args, &flag)?),
+                Command::Api(Operation::BookmarkAdd(value(&mut args, &flag)?)),
             )?,
             "--bookmark-remove" => set_operation(
                 &mut options,
-                Operation::BookmarkRemove(value(&mut args, &flag)?),
+                Command::Api(Operation::BookmarkRemove(value(&mut args, &flag)?)),
             )?,
-            "--note-get" => {
-                set_operation(&mut options, Operation::NoteGet(value(&mut args, &flag)?))?
-            }
-            "--note-set" => {
-                set_operation(&mut options, Operation::NoteSet(value(&mut args, &flag)?))?
-            }
+            "--note-get" => set_operation(
+                &mut options,
+                Command::Api(Operation::NoteGet(value(&mut args, &flag)?)),
+            )?,
+            "--note-set" => set_operation(
+                &mut options,
+                Command::Api(Operation::NoteSet(value(&mut args, &flag)?)),
+            )?,
             "--streak-current" => set_operation(
                 &mut options,
-                Operation::StreakCurrent(value(&mut args, &flag)?),
+                Command::Api(Operation::StreakCurrent(value(&mut args, &flag)?)),
             )?,
-            "--captcha" => {
-                set_operation(&mut options, Operation::Captcha(value(&mut args, &flag)?))?
-            }
+            "--captcha" => set_operation(&mut options, Command::Captcha(value(&mut args, &flag)?))?,
             _ => return Err(CliError::usage(format!("unknown flag: {flag}"))),
         }
     }
     if options.page_size == Some(0) {
         return Err(CliError::usage("--page-size must be greater than zero"));
     }
-    if options.text.is_some() && !matches!(options.operation, Some(Operation::NoteSet(_))) {
+    if options.text.is_some()
+        && !matches!(options.operation, Some(Command::Api(Operation::NoteSet(_))))
+    {
         return Err(CliError::usage(
             "--text is only valid together with --note-set",
         ));
     }
     if (options.page.is_some() || options.page_size.is_some())
-        && !matches!(options.operation, Some(Operation::Search(_)))
+        && !matches!(options.operation, Some(Command::Api(Operation::Search(_))))
     {
         return Err(CliError::usage(
             "--page and --page-size are only valid together with --search",
@@ -270,7 +282,7 @@ fn number(args: &mut impl Iterator<Item = String>, flag: &str) -> Result<u32, Cl
         .map_err(|_| CliError::usage(format!("{flag} requires a non-negative integer")))
 }
 
-fn set_operation(options: &mut Options, operation: Operation) -> Result<(), CliError> {
+fn set_operation(options: &mut Options, operation: Command) -> Result<(), CliError> {
     if options.operation.replace(operation).is_some() {
         return Err(CliError::usage("choose exactly one operation"));
     }

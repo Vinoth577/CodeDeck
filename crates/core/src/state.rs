@@ -349,7 +349,7 @@ pub enum StateMutation {
 /// Storage contract implemented by JSON now and replaceable by `redb` later.
 pub trait StateRepository: Send + Sync {
     fn snapshot(&self) -> Result<UserState, StateError>;
-    fn apply(&self, mutation: StateMutation) -> Result<UserState, StateError>;
+    fn apply(&self, mutation: StateMutation) -> Result<(), StateError>;
 }
 
 fn validate_text(name: &str, value: &str, max_chars: usize) -> Result<(), StateError> {

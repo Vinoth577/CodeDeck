@@ -55,16 +55,6 @@ impl CredentialKey {
     pub fn session_cookie_jar(account_id: impl Into<String>) -> Result<Self, CredentialError> {
         Self::new(account_id, CredentialPurpose::SessionCookieJar)
     }
-
-    #[must_use]
-    pub fn account_id(&self) -> &str {
-        &self.account_id
-    }
-
-    #[must_use]
-    pub const fn purpose(&self) -> CredentialPurpose {
-        self.purpose
-    }
 }
 
 impl Debug for CredentialKey {

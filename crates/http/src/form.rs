@@ -9,6 +9,7 @@ pub const PARTIAL_SOURCE: &str = "jakarta.faces.source";
 pub const PARTIAL_EXECUTE: &str = "jakarta.faces.partial.execute";
 pub const PARTIAL_RENDER: &str = "jakarta.faces.partial.render";
 pub const PARTIAL_BEHAVIOR_EVENT: &str = "jakarta.faces.behavior.event";
+pub const PARTIAL_EVENT: &str = "jakarta.faces.partial.event";
 
 /// JSF submit marker pair for a form marker id such as `code_SUBMIT`.
 #[must_use]
@@ -100,18 +101,10 @@ impl JsfForm {
         for (name, value) in overrides {
             set_field(&mut payload, name, value);
         }
-        set_field(&mut payload, "jakarta.faces.partial.ajax", "true");
-        set_field(&mut payload, "jakarta.faces.source", source);
-        set_field(
-            &mut payload,
-            "jakarta.faces.partial.execute",
-            &pf_list(execute),
-        );
-        set_field(
-            &mut payload,
-            "jakarta.faces.partial.render",
-            &pf_list(render),
-        );
+        set_field(&mut payload, PARTIAL_AJAX, "true");
+        set_field(&mut payload, PARTIAL_SOURCE, source);
+        set_field(&mut payload, PARTIAL_EXECUTE, &pf_list(execute));
+        set_field(&mut payload, PARTIAL_RENDER, &pf_list(render));
         set_field(&mut payload, VIEWSTATE_FIELD, self.view_state()?);
         Ok(payload)
     }
@@ -158,14 +151,11 @@ pub fn paginator_payload(request: &PaginatorRequest) -> Result<Vec<(String, Stri
         return Err(HttpError::InvalidPaginator);
     }
     let mut payload = vec![
-        ("jakarta.faces.partial.ajax".to_owned(), "true".to_owned()),
-        ("jakarta.faces.source".to_owned(), request.table_id.clone()),
+        (PARTIAL_AJAX.to_owned(), "true".to_owned()),
+        (PARTIAL_SOURCE.to_owned(), request.table_id.clone()),
+        (PARTIAL_EXECUTE.to_owned(), request.table_id.clone()),
         (
-            "jakarta.faces.partial.execute".to_owned(),
-            request.table_id.clone(),
-        ),
-        (
-            "jakarta.faces.partial.render".to_owned(),
+            PARTIAL_RENDER.to_owned(),
             request
                 .render
                 .clone()
@@ -173,8 +163,8 @@ pub fn paginator_payload(request: &PaginatorRequest) -> Result<Vec<(String, Stri
         ),
     ];
     if request.events {
-        set_field(&mut payload, "jakarta.faces.behavior.event", "page");
-        set_field(&mut payload, "jakarta.faces.partial.event", "page");
+        set_field(&mut payload, PARTIAL_BEHAVIOR_EVENT, "page");
+        set_field(&mut payload, PARTIAL_EVENT, "page");
     }
     if request.table_value {
         set_field(&mut payload, &request.table_id, &request.table_id);

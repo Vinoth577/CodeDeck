@@ -34,12 +34,22 @@ impl JsonStateStore {
 
     /// Records an attempt and returns the stored record with its generated ID/time.
     pub fn record_attempt(&self, attempt: NewAttempt) -> Result<Attempt, StateError> {
-        let state = self.apply(StateMutation::RecordAttempt(attempt))?;
-        state
-            .attempts
-            .last()
-            .cloned()
-            .ok_or_else(|| StateError::Invalid("recorded attempt was not returned".to_owned()))
+        self.mutate(|state| record_attempt_in(state, attempt))
+    }
+
+    /// Loads, mutates and persists while holding both locks.
+    fn mutate<T>(
+        &self,
+        change: impl FnOnce(&mut UserState) -> Result<T, StateError>,
+    ) -> Result<T, StateError> {
+        let _guard = self.lock()?;
+        // Hold the cross-process lock across load -> mutate -> persist so two
+        // processes cannot lose each other's updates.
+        let _file_lock = self.file_lock()?;
+        let mut state = self.load_unlocked()?;
+        let outcome = change(&mut state)?;
+        self.persist_unlocked(&state)?;
+        Ok(outcome)
     }
 
     /// Returns attempt history newest first, with ID as a stable tie-breaker.
@@ -60,12 +70,11 @@ impl JsonStateStore {
     }
 
     pub fn add_bookmark(&self, problem_id: CorpusId) -> Result<(), StateError> {
-        self.apply(StateMutation::AddBookmark(problem_id)).map(drop)
+        self.apply(StateMutation::AddBookmark(problem_id))
     }
 
     pub fn remove_bookmark(&self, problem_id: CorpusId) -> Result<(), StateError> {
         self.apply(StateMutation::RemoveBookmark(problem_id))
-            .map(drop)
     }
 
     pub fn bookmarks(&self) -> Result<Vec<CorpusId>, StateError> {
@@ -78,7 +87,6 @@ impl JsonStateStore {
 
     pub fn set_note(&self, problem_id: CorpusId, text: String) -> Result<(), StateError> {
         self.apply(StateMutation::SetNote { problem_id, text })
-            .map(drop)
     }
 
     pub fn get_draft(&self, problem_id: &CorpusId) -> Result<Option<Draft>, StateError> {
@@ -100,7 +108,7 @@ impl JsonStateStore {
     }
 
     pub fn delete_draft(&self, problem_id: CorpusId) -> Result<(), StateError> {
-        self.apply(StateMutation::DeleteDraft(problem_id)).map(drop)
+        self.apply(StateMutation::DeleteDraft(problem_id))
     }
 
     pub fn site_status(&self, problem_id: &CorpusId) -> Result<SiteStatus, StateError> {
@@ -118,11 +126,10 @@ impl JsonStateStore {
         status: SiteStatus,
     ) -> Result<(), StateError> {
         self.apply(StateMutation::SetSiteStatus { problem_id, status })
-            .map(drop)
     }
 
     pub fn set_settings(&self, settings: codedeck_core::Settings) -> Result<(), StateError> {
-        self.apply(StateMutation::SetSettings(settings)).map(drop)
+        self.apply(StateMutation::SetSettings(settings))
     }
 
     pub fn settings(&self) -> Result<codedeck_core::Settings, StateError> {
@@ -202,73 +209,78 @@ impl StateRepository for JsonStateStore {
         self.load_unlocked()
     }
 
-    fn apply(&self, mutation: StateMutation) -> Result<UserState, StateError> {
-        let _guard = self.lock()?;
-        // Hold the cross-process lock across load -> mutate -> persist so two
-        // processes cannot lose each other's updates.
-        let _file_lock = self.file_lock()?;
-        let mut state = self.load_unlocked()?;
-        match mutation {
-            StateMutation::RecordAttempt(input) => {
-                let id = state.next_attempt_id;
-                state.next_attempt_id = id.checked_add(1).ok_or_else(|| {
-                    StateError::Invalid("attempt ID space is exhausted".to_owned())
-                })?;
-                let attempt = Attempt {
-                    id,
-                    problem_id: input.problem_id,
-                    verdict: input.verdict,
-                    runtime_ms: input.runtime_ms,
-                    language: input.language,
-                    mode: input.mode,
-                    occurred_at_ms: now_ms()?,
-                    activity_date: input.activity_date.clone(),
-                };
-                state.active_days.insert(input.activity_date);
-                state.attempts.push(attempt);
-            }
-            StateMutation::AddBookmark(problem_id) => {
-                state.bookmarks.insert(problem_id);
-            }
-            StateMutation::RemoveBookmark(problem_id) => {
-                state.bookmarks.remove(&problem_id);
-            }
-            StateMutation::SetNote { problem_id, text } => {
-                if text.is_empty() {
-                    state.notes.remove(&problem_id);
-                } else {
-                    state.notes.insert(problem_id, text);
-                }
-            }
-            StateMutation::SaveDraft {
-                problem_id,
-                language,
-                code,
-            } => {
-                state.drafts.insert(
-                    problem_id,
-                    Draft {
-                        language,
-                        code,
-                        updated_at_ms: now_ms()?,
-                    },
-                );
-            }
-            StateMutation::DeleteDraft(problem_id) => {
-                state.drafts.remove(&problem_id);
-            }
-            StateMutation::SetSiteStatus { problem_id, status } => {
-                if status == SiteStatus::Unknown {
-                    state.site_status.remove(&problem_id);
-                } else {
-                    state.site_status.insert(problem_id, status);
-                }
-            }
-            StateMutation::SetSettings(settings) => state.settings = settings,
-        }
-        self.persist_unlocked(&state)?;
-        Ok(state)
+    fn apply(&self, mutation: StateMutation) -> Result<(), StateError> {
+        self.mutate(|state| apply_mutation(state, mutation))
     }
+}
+
+/// Applies one mutation in place.
+fn apply_mutation(state: &mut UserState, mutation: StateMutation) -> Result<(), StateError> {
+    match mutation {
+        StateMutation::RecordAttempt(input) => {
+            record_attempt_in(state, input)?;
+        }
+        StateMutation::AddBookmark(problem_id) => {
+            state.bookmarks.insert(problem_id);
+        }
+        StateMutation::RemoveBookmark(problem_id) => {
+            state.bookmarks.remove(&problem_id);
+        }
+        StateMutation::SetNote { problem_id, text } => {
+            if text.is_empty() {
+                state.notes.remove(&problem_id);
+            } else {
+                state.notes.insert(problem_id, text);
+            }
+        }
+        StateMutation::SaveDraft {
+            problem_id,
+            language,
+            code,
+        } => {
+            state.drafts.insert(
+                problem_id,
+                Draft {
+                    language,
+                    code,
+                    updated_at_ms: now_ms()?,
+                },
+            );
+        }
+        StateMutation::DeleteDraft(problem_id) => {
+            state.drafts.remove(&problem_id);
+        }
+        StateMutation::SetSiteStatus { problem_id, status } => {
+            if status == SiteStatus::Unknown {
+                state.site_status.remove(&problem_id);
+            } else {
+                state.site_status.insert(problem_id, status);
+            }
+        }
+        StateMutation::SetSettings(settings) => state.settings = settings,
+    }
+    Ok(())
+}
+
+/// Appends one attempt and returns the stored record.
+fn record_attempt_in(state: &mut UserState, input: NewAttempt) -> Result<Attempt, StateError> {
+    let id = state.next_attempt_id;
+    state.next_attempt_id = id
+        .checked_add(1)
+        .ok_or_else(|| StateError::Invalid("attempt ID space is exhausted".to_owned()))?;
+    let attempt = Attempt {
+        id,
+        problem_id: input.problem_id,
+        verdict: input.verdict,
+        runtime_ms: input.runtime_ms,
+        language: input.language,
+        mode: input.mode,
+        occurred_at_ms: now_ms()?,
+        activity_date: input.activity_date.clone(),
+    };
+    state.active_days.insert(input.activity_date);
+    state.attempts.push(attempt.clone());
+    Ok(attempt)
 }
 
 fn now_ms() -> Result<u64, StateError> {

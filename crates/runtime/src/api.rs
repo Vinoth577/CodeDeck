@@ -111,6 +111,12 @@ impl ProductApi {
     }
 
     pub fn search(&self, request: &SearchRequest) -> Result<Page<ProblemSummary>, ApiError> {
+        if request.page.page_size == 0 {
+            return Err(ApiError {
+                code: ApiErrorCode::InvalidInput,
+                message: "page_size must be at least 1".to_owned(),
+            });
+        }
         self.inner
             .state
             .search(&self.inner.corpus, request)

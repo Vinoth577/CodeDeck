@@ -369,10 +369,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "codedeck-crawl"
-version = "0.1.0"
-
-[[package]]
 name = "codedeck-fs"
 version = "0.1.0"
 
@@ -439,7 +435,6 @@ dependencies = [
  "tokio",
  "tokio-util",
  "url",
- "zeroize",
 ]
 
 [[package]]
