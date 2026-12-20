@@ -6,7 +6,7 @@ use codedeck_http::set_field;
 use codedeck_parsers::{is_success, is_terminal};
 
 use crate::SiteResult;
-use crate::client::SiteClient;
+use crate::platform::client::SiteClient;
 use crate::solver::models::{Editor, RunResult};
 use crate::solver::run::post_run;
 

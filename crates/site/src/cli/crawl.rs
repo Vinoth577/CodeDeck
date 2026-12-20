@@ -24,8 +24,8 @@ fn cache_key(levels: &[i32], max_sets: Option<usize>, max_problems: Option<usize
     // Cached rows carry account-specific solved counts.
     format!(
         "catalogue:host={}:user={}:levels={joined}:sets={}:problems={}",
-        crate::client::saved_base_url(),
-        crate::credentials::saved_username().unwrap_or_default(),
+        crate::platform::client::saved_base_url(),
+        crate::platform::credentials::saved_username().unwrap_or_default(),
         opt_key(max_sets),
         opt_key(max_problems)
     )

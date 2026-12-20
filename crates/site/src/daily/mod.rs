@@ -15,7 +15,7 @@ pub use models::{DAILY_PATH, DailyKind, DailyProgram};
 pub use parse::parse_daily;
 
 use crate::SiteResult;
-use crate::client::SiteClient;
+use crate::platform::client::SiteClient;
 use crate::problems::nav::get_html;
 use crate::solver::CaptchaOptions;
 use crate::solver::entry::submit_captcha;

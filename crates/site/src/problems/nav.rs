@@ -1,9 +1,9 @@
 use codedeck_http::{PaginatorRequest, paginator_payload};
 
-use crate::client::SiteClient;
-use crate::forms::{button_payload, find_form_with_field};
 use crate::ids::paths;
-use crate::partial::{partial_updates_checked, viewstate_of_partial};
+use crate::platform::client::SiteClient;
+use crate::platform::forms::{button_payload, find_form_with_field};
+use crate::platform::partial::{partial_updates_checked, viewstate_of_partial};
 use crate::problems::parse::{level_url, parse_categories, parse_sets, parse_tracks};
 use crate::{ErrorCode, SiteError, SiteResult};
 
@@ -197,7 +197,8 @@ pub async fn post_datagrid_page(
         .post_text(page.url, &data, page.what, page.code)
         .await?;
     let updates = partial_updates_checked(&xml)?;
-    let fragment = crate::partial::update_value_checked(&updates, page.table_id)?.to_owned();
+    let fragment =
+        crate::platform::partial::update_value_checked(&updates, page.table_id)?.to_owned();
     let new_view_state = viewstate_of_partial(&xml, page.view_state)?;
     Ok((fragment, new_view_state))
 }

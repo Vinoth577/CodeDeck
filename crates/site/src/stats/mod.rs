@@ -4,9 +4,9 @@ pub mod parse;
 
 use std::collections::HashSet;
 
-use crate::client::SiteClient;
-use crate::forms::{find_form_with_field, form_view_state, set_field};
 use crate::ids::{forms, paths, tables, time};
+use crate::platform::client::SiteClient;
+use crate::platform::forms::{find_form_with_field, form_view_state, set_field};
 use crate::problems::nav::{DataGridPage, get_html, post_datagrid_page};
 use crate::{ErrorCode, SiteError, SiteResult};
 

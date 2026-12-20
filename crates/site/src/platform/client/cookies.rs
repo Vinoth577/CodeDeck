@@ -6,7 +6,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use super::{BASE_URL, BASE_URLS};
-use crate::config::{cookies_path, read_json_object};
+use crate::platform::config::{cookies_path, read_json_object};
 use crate::{SiteError, SiteResult};
 
 /// Persisted cookie entry matching `skillrack-cli`'s `cookies.json` shape.
@@ -166,7 +166,7 @@ pub(super) fn parse_set_cookie(header: &str, default_host: &str) -> Option<Cooki
 
 /// Clears the cached cookie file; returns whether it existed.
 pub fn clear_cookies() -> SiteResult<bool> {
-    crate::config::forget_file(&cookies_path())
+    crate::platform::config::forget_file(&cookies_path())
         .map_err(|error| SiteError::io(format!("cannot remove cookies: {error}")))
 }
 

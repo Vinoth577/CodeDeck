@@ -7,8 +7,8 @@ use regex::Regex;
 use super::editor_text::{collect_all_text, inner_text, multifib_template};
 pub use super::editor_text::{find_code_field, find_txtcode};
 
-use crate::forms::{find_form_with_field, form_view_state};
 use crate::ids::fields;
+use crate::platform::forms::{find_form_with_field, form_view_state};
 use crate::solver::models::{Editor, Language};
 use crate::{ErrorCode, SiteError, SiteResult};
 

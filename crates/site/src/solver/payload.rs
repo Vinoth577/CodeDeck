@@ -1,10 +1,10 @@
 use codedeck_http::pf_list;
 
-use crate::client::SiteClient;
-use crate::forms::set_field;
 use crate::ids::fields;
 use crate::ids::paths;
-use crate::partial::viewstate_of_partial;
+use crate::platform::client::SiteClient;
+use crate::platform::forms::set_field;
+use crate::platform::partial::viewstate_of_partial;
 use crate::solver::models::Editor;
 use crate::{ErrorCode, SiteResult};
 

@@ -3,10 +3,10 @@ use std::sync::LazyLock;
 
 use regex::Regex;
 
-use crate::client::SiteClient;
-use crate::forms::{find_form_with_field, form_view_state};
 use crate::ids::forms;
 use crate::ids::paths;
+use crate::platform::client::SiteClient;
+use crate::platform::forms::{find_form_with_field, form_view_state};
 use crate::problems::models::Problem;
 use crate::problems::nav::{DataGridPage, post_datagrid_page, problem_list_html};
 use crate::problems::parse::parse_problems;

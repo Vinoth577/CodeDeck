@@ -178,7 +178,7 @@ async fn dispatch(raw: &[String]) -> SiteResult<Value> {
 }
 
 pub(crate) async fn connect_client() -> SiteResult<SiteClient> {
-    let (client, _account) = crate::session::connect().await?;
+    let (client, _account) = crate::platform::session::connect().await?;
     Ok(client)
 }
 

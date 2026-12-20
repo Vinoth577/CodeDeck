@@ -6,10 +6,10 @@ mod students;
 use codedeck_http::{PaginatorRequest, paginator_payload};
 use serde::Serialize;
 
-use crate::client::SiteClient;
-use crate::forms::find_form_with_field;
 use crate::ids::{forms, paths, tables};
-use crate::partial::{partial_updates_checked, update_value};
+use crate::platform::client::SiteClient;
+use crate::platform::forms::find_form_with_field;
+use crate::platform::partial::{partial_updates_checked, update_value};
 use crate::{ErrorCode, SiteError, SiteResult};
 
 pub use parse::{find_filter_field, parse_student_rows, parse_summary};

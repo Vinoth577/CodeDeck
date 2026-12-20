@@ -4,38 +4,33 @@
 
 pub mod cli;
 
-mod client;
-mod config;
-mod credentials;
 mod daily;
-mod forms;
 pub(crate) mod ids;
-mod partial;
-
 mod leaderboards;
 mod medals;
+mod platform;
+mod problems;
 mod profile;
 mod solver;
 mod stats;
 
-mod problems;
-mod session;
-mod time;
-
-pub use client::SiteClient;
-pub use config::{config_dir, cookies_path};
-pub use credentials::{
-    backend_name, forget_password, forget_username, get_password, remember_username,
-    saved_username, store_password,
-};
 pub use daily::{DAILY_PATH, DailyKind, DailyProgram, get_daily, open_daily, parse_daily};
 pub use leaderboards::{
     BoardKind, BoardResult, LeaderEntry, fetch_board, note_from_html, parse_rows,
+};
+pub use platform::client::SiteClient;
+pub use platform::config::{config_dir, cookies_path};
+pub use platform::credentials::{
+    backend_name, forget_password, forget_username, get_password, remember_username,
+    saved_username, store_password,
 };
 
 pub use medals::{
     BranchMedal, MedalCounts, MedalsResult, StudentMedal, TeamMedal, fetch_medals,
     find_filter_field, parse_student_rows, parse_summary, row_count_of, rows_per_page_of,
+};
+pub use platform::session::{
+    Account, authenticate, ensure_session, identify, is_authenticated, login,
 };
 #[cfg(any(test, feature = "testing"))]
 pub use problems::parse::{
@@ -48,7 +43,6 @@ pub use profile::{
     Certificate, ProfileInfo, ResumeInfo, fetch_resume, load_profile, parse_profile, parse_resume,
     unlock_profile,
 };
-pub use session::{Account, authenticate, ensure_session, identify, is_authenticated, login};
 #[cfg(any(test, feature = "testing"))]
 pub use solver::editor::{find_code_field, find_txtcode, parse_editor, snapshot_config};
 pub use solver::{

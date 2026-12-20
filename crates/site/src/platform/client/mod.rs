@@ -11,7 +11,7 @@ mod requests;
 use cookies::load_cookies_from_file;
 pub use cookies::{CookieRecord, clear_cookies, has_saved_cookies, saved_base_url};
 
-use crate::config::{cookies_path, write_json_private};
+use crate::platform::config::{cookies_path, write_json_private};
 use crate::{ErrorCode, SiteError, SiteResult, map_http_error};
 
 pub const BASE_URL: &str = "https://www.skillrack.com";

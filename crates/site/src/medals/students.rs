@@ -5,10 +5,10 @@ use std::sync::LazyLock;
 use regex::Regex;
 
 use crate::SiteResult;
-use crate::client::SiteClient;
 use crate::ids::{forms, paths, tables};
 use crate::medals::StudentMedal;
 use crate::medals::parse::parse_student_rows;
+use crate::platform::client::SiteClient;
 use crate::problems::nav::{DataGridPage, post_datagrid_page};
 
 static ROWCOUNT_RE: LazyLock<Regex> =

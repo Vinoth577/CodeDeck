@@ -1,9 +1,9 @@
-use crate::client::SiteClient;
-use crate::forms::{find_form_with_field, form_view_state};
 use crate::ids::fields;
 use crate::ids::forms;
 use crate::ids::paths;
-use crate::partial::{partial_updates_checked, update_value, viewstate_of_partial};
+use crate::platform::client::SiteClient;
+use crate::platform::forms::{find_form_with_field, form_view_state};
+use crate::platform::partial::{partial_updates_checked, update_value, viewstate_of_partial};
 use crate::problems::models::{Chapter, ProgramSet};
 use crate::problems::nav::{pick, post_button, set_page_html};
 use crate::{ErrorCode, SiteError, SiteResult};

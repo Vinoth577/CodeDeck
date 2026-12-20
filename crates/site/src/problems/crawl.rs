@@ -3,14 +3,14 @@ use std::collections::HashSet;
 use serde::Serialize;
 use serde_json::{Value, json};
 
-use crate::client::SiteClient;
+use crate::platform::client::SiteClient;
+use crate::platform::time::iso_utc_now;
 use crate::problems::models::{Category, ProgramSet, Track};
 use crate::problems::nav::{
     category_html, problems_from_set_html, sets_from_html, tracks_from_html,
 };
 use crate::problems::paging::list_all_problems_from_list;
 use crate::problems::parse::{parse_categories, parse_sets, parse_tracks};
-use crate::time::iso_utc_now;
 
 #[derive(Clone, Debug, Serialize)]
 pub struct CrawlResult {

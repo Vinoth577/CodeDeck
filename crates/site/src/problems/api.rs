@@ -1,7 +1,7 @@
-use crate::client::SiteClient;
-use crate::forms::set_field;
 use crate::ids::forms;
 use crate::ids::paths;
+use crate::platform::client::SiteClient;
+use crate::platform::forms::set_field;
 use crate::problems::learn::{
     chapters_as_sets, course_html, lesson_detail, open_chapter, parse_chapters,
 };

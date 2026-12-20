@@ -314,6 +314,12 @@ Updated: 2026-12-20.
 - Architecture Phase 1 frontend (2026-12-20): the companion menu now exposes
   Daily Challenge/Test (`daily show --kind DC|DT`) next to the existing
   entries. Frontend tests pass.
+- Architecture Phase 2 layering (2026-12-20): `site/src/platform/` now owns the
+  transport/session/persistence primitives (`client`, `config`, `credentials`,
+  `forms`, `partial`, `session`, `time`) and the feature modules sit beside it;
+  `lib.rs` re-exports the same public API. A unit test scans the platform
+  sources and fails if any imports a feature module. Site tests (16 lib), the
+  layering sensor, workspace clippy and fmt pass.
 - UI cleanup batch 1 (2026-12-20, audit): deleted the dead 446-line cluster
   (`home/challenge_calendar_card.dart`, `home/calendar_days.dart`,
   `home/home_cards.dart`, the `calendar_challenge.dart` barrel), removed a

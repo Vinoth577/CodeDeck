@@ -4,8 +4,8 @@ use codedeck_parsers::parse_html;
 use regex::Regex;
 use serde::Serialize;
 
-use crate::client::SiteClient;
-use crate::forms::{find_form_with_field, form_view_state, set_field};
+use crate::platform::client::SiteClient;
+use crate::platform::forms::{find_form_with_field, form_view_state, set_field};
 use crate::problems::nav::get_html;
 use crate::{ErrorCode, SiteError, SiteResult};
 

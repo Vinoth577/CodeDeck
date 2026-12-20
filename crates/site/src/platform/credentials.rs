@@ -1,6 +1,8 @@
 use serde_json::{Value, json};
 
-use crate::config::{config_path, credentials_path, read_json_object, write_json_private};
+use crate::platform::config::{
+    config_path, credentials_path, read_json_object, write_json_private,
+};
 
 pub const SERVICE: &str = "skillrack-cli";
 pub const MODES: [&str; 3] = ["auto", "keyring", "file"];
@@ -120,7 +122,8 @@ fn accounts_map() -> serde_json::Map<String, Value> {
 
 /// Accounts for a read-modify-write; refuses to proceed on a corrupt file.
 fn accounts_map_checked() -> crate::SiteResult<serde_json::Map<String, Value>> {
-    let data = crate::config::read_json_object_checked(&credentials_path())?.unwrap_or_default();
+    let data =
+        crate::platform::config::read_json_object_checked(&credentials_path())?.unwrap_or_default();
     match data.get("accounts") {
         Some(Value::Object(map)) => Ok(map
             .iter()

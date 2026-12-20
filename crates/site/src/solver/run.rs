@@ -3,11 +3,11 @@ use std::sync::LazyLock;
 use codedeck_parsers::{find_poll_id, is_success, is_terminal, result_text};
 use regex::Regex;
 
-use crate::client::SiteClient;
-use crate::forms::set_field;
 use crate::ids::fields;
 use crate::ids::forms;
-use crate::partial::{partial_updates_checked, update_value};
+use crate::platform::client::SiteClient;
+use crate::platform::forms::set_field;
+use crate::platform::partial::{partial_updates_checked, update_value};
 use crate::solver::models::{Editor, RunResult};
 use codedeck_http::pf_list;
 

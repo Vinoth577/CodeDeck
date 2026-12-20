@@ -1,6 +1,6 @@
-use crate::client::{GATE_PASSWORD_PLACEHOLDER, SiteClient};
-use crate::forms::{find_form_with_field, form_data, form_view_state, set_field};
 use crate::ids::paths;
+use crate::platform::client::{GATE_PASSWORD_PLACEHOLDER, SiteClient};
+use crate::platform::forms::{find_form_with_field, form_data, form_view_state, set_field};
 mod parse;
 
 use crate::{ErrorCode, SiteError, SiteResult};
@@ -18,7 +18,7 @@ pub async fn unlock_profile(client: &SiteClient, password: &str) -> SiteResult<S
         .text()
         .await
         .map_err(|error| SiteError::auth(format!("profile page read failed: {error}")))?;
-    if crate::client::is_session_expired(&page) {
+    if crate::platform::client::is_session_expired(&page) {
         return Err(SiteError::auth(
             "session expired -- run 'codedeck-skillrack login'",
         ));
@@ -53,7 +53,7 @@ pub async fn unlock_profile(client: &SiteClient, password: &str) -> SiteResult<S
         .text()
         .await
         .map_err(|error| SiteError::auth(format!("profile gate read failed: {error}")))?;
-    if crate::client::is_session_expired(&body) {
+    if crate::platform::client::is_session_expired(&body) {
         return Err(SiteError::auth(
             "session expired -- run 'codedeck-skillrack login'",
         ));

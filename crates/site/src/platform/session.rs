@@ -3,9 +3,11 @@ use std::sync::LazyLock;
 use regex::Regex;
 use serde::Serialize;
 
-use crate::client::{BASE_URLS, GATE_PASSWORD_PLACEHOLDER, SiteClient, has_saved_cookies};
-use crate::credentials::{get_password, saved_username};
 use crate::ids::paths;
+use crate::platform::client::{
+    BASE_URLS, GATE_PASSWORD_PLACEHOLDER, SiteClient, has_saved_cookies,
+};
+use crate::platform::credentials::{get_password, saved_username};
 use crate::{ErrorCode, SiteError, SiteResult};
 
 static IDENTITY_RE: LazyLock<Regex> = LazyLock::new(|| {
@@ -226,11 +228,11 @@ pub fn storage_snapshot() -> serde_json::Value {
     let username = saved_username();
     let has_password = get_password(username.as_deref()).is_some();
     serde_json::json!({
-        "config_dir": crate::config::config_dir().display().to_string(),
-        "config_file": crate::config::config_path().exists(),
+        "config_dir": crate::platform::config::config_dir().display().to_string(),
+        "config_file": crate::platform::config::config_path().exists(),
         "cookies": has_saved_cookies(),
         "username": username,
-        "credential_store": crate::credentials::backend_name(),
+        "credential_store": crate::platform::credentials::backend_name(),
         "password_stored": has_password,
     })
 }

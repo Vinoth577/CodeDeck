@@ -6,7 +6,7 @@ use codedeck_parsers::{HtmlDocument, html_to_text, parse_html};
 use regex::Regex;
 use serde::Serialize;
 
-use crate::session::identity_regex;
+use crate::platform::session::identity_regex;
 
 static DATE_RE: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"\d{2}-\d{2}-\d{4} \d{2}:\d{2}").expect("static date regex is valid")

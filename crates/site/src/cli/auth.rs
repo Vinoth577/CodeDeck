@@ -52,7 +52,7 @@ pub async fn login(raw: &[String]) -> SiteResult<Value> {
     let username = opts
         .value("--user")
         .map(str::to_owned)
-        .or_else(crate::credentials::saved_username)
+        .or_else(crate::platform::credentials::saved_username)
         .ok_or_else(|| usage("missing --user and no saved login id"))?;
     let password = if opts.has("--password-stdin") {
         read_password_stdin()?
@@ -81,7 +81,7 @@ pub async fn login(raw: &[String]) -> SiteResult<Value> {
 pub async fn logout(raw: &[String]) -> SiteResult<Value> {
     Options::parse(raw, &[])?;
     let removed_password = forget_password(None);
-    let removed_cookies = crate::client::clear_cookies()?;
+    let removed_cookies = crate::platform::client::clear_cookies()?;
     let removed_username = forget_username()?;
     Ok(json!({
         "password_removed": removed_password,
@@ -93,17 +93,17 @@ pub async fn logout(raw: &[String]) -> SiteResult<Value> {
 /// Local storage snapshot without touching the network.
 pub async fn status(raw: &[String]) -> SiteResult<Value> {
     Options::parse(raw, &[])?;
-    Ok(crate::session::storage_snapshot())
+    Ok(crate::platform::session::storage_snapshot())
 }
 
 /// Shows the authenticated account behind the cached/stored session.
 pub async fn whoami(raw: &[String]) -> SiteResult<Value> {
     Options::parse(raw, &[])?;
-    let username = crate::credentials::saved_username();
-    if username.is_none() && !crate::client::has_saved_cookies() {
+    let username = crate::platform::credentials::saved_username();
+    if username.is_none() && !crate::platform::client::has_saved_cookies() {
         return Err(SiteError::auth("not logged in -- run 'login' first"));
     }
-    let (client, account) = crate::session::connect().await?;
+    let (client, account) = crate::platform::session::connect().await?;
     persist(&client);
     let stored = get_password(username.as_deref()).is_some();
     Ok(json!({
@@ -122,7 +122,7 @@ fn profile_password(opts: &Options) -> SiteResult<String> {
         }
         return Ok(password);
     }
-    let username = crate::credentials::saved_username();
+    let username = crate::platform::credentials::saved_username();
     get_password(username.as_deref())
         .filter(|value| !value.is_empty())
         .ok_or_else(|| {
@@ -144,7 +144,7 @@ pub async fn profile(raw: &[String]) -> SiteResult<Value> {
     }
     let opts = Options::parse(rest, &[flag("--raw"), flag("--password-stdin")])?;
     let password = profile_password(&opts)?;
-    let (client, _account) = crate::session::connect().await?;
+    let (client, _account) = crate::platform::session::connect().await?;
     let result = if opts.has("--raw") {
         let html = crate::profile::unlock_profile(&client, &password).await?;
         let info = crate::profile::parse_profile(&html);

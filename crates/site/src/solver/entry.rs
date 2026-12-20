@@ -4,17 +4,17 @@ use std::path::{Path, PathBuf};
 use codedeck_captcha::solve_captcha_png;
 use serde_json::json;
 
-use crate::client::SiteClient;
-use crate::config::expand_home;
-use crate::forms::{find_form_with_field, form_view_state, set_field};
 use crate::ids::forms;
 use crate::ids::{fields, paths};
+use crate::platform::client::SiteClient;
+use crate::platform::config::expand_home;
+use crate::platform::forms::{find_form_with_field, form_view_state, set_field};
+use crate::platform::time::timestamp;
 use crate::problems::learn::{course_html, open_chapter, parse_chapters};
 use crate::problems::models::ProblemDetail;
 use crate::problems::parse::parse_problem_detail;
 use crate::solver::editor::parse_editor;
 use crate::solver::models::Editor;
-use crate::time::timestamp;
 use crate::{ErrorCode, SiteError, SiteResult};
 
 const DEFAULT_CAPTCHA_DIR: &str = "captcha-shots";

@@ -5,9 +5,9 @@ mod parse;
 
 use std::collections::HashSet;
 
-use crate::client::SiteClient;
-use crate::forms::find_form_with_field;
 use crate::ids::forms;
+use crate::platform::client::SiteClient;
+use crate::platform::forms::find_form_with_field;
 use crate::problems::nav::{DataGridPage, get_html, post_datagrid_page};
 use crate::{ErrorCode, SiteError, SiteResult};
 

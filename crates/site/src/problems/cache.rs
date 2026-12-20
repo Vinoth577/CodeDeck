@@ -4,7 +4,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 
-use crate::config::{cache_dir, write_json_private};
+use crate::platform::config::{cache_dir, write_json_private};
 
 pub const TTL_SECONDS: u64 = 15 * 60;
 pub const MAX_BYTES: usize = 4_000_000;
