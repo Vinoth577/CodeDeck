@@ -9,11 +9,17 @@ from .backend import BackendError
 
 MAIN_MENU = [
     ("Problems", "problems"),
+    ("Daily Challenge/Test", "daily"),
     ("Stats", "stats"),
     ("Leaderboards", "leaderboards"),
     ("Medals", "medals"),
     ("Profile", "profile"),
     ("Quit", "quit"),
+]
+
+DAILY_MENU = [
+    ("Daily Challenge", "DC"),
+    ("Daily Test", "DT"),
 ]
 
 STATS_MENU = [
@@ -55,6 +61,8 @@ def _menu() -> int:
             _problems()
         elif choice == "stats":
             _stats()
+        elif choice == "daily":
+            _daily()
         elif choice == "profile":
             print(formatting.render(backend.run(["profile", "show"])))
         else:
@@ -134,6 +142,11 @@ def _problems() -> None:
         ]
     )
     print(formatting.render(detail))
+
+
+def _daily() -> None:
+    kind = ui.choose("Daily", DAILY_MENU)
+    print(formatting.render(backend.run(["daily", "show", "--kind", kind])))
 
 
 def _stats() -> None:

@@ -311,6 +311,9 @@ Updated: 2026-12-20.
   drives the help text, dispatch goes through a `Command` enum (exhaustive
   match), and a test asserts every documented command dispatches and names are
   unique. Site tests, clippy and fmt pass.
+- Architecture Phase 1 frontend (2026-12-20): the companion menu now exposes
+  Daily Challenge/Test (`daily show --kind DC|DT`) next to the existing
+  entries. Frontend tests pass.
 - UI cleanup batch 1 (2026-12-20, audit): deleted the dead 446-line cluster
   (`home/challenge_calendar_card.dart`, `home/calendar_days.dart`,
   `home/home_cards.dart`, the `calendar_challenge.dart` barrel), removed a
