@@ -320,6 +320,9 @@ Updated: 2026-12-20.
   `lib.rs` re-exports the same public API. A unit test scans the platform
   sources and fails if any imports a feature module. Site tests (16 lib), the
   layering sensor, workspace clippy and fmt pass.
+- Architecture Phase 2 feature splits 1/4 (2026-12-20): `medals/parse.rs` (277)
+  → `medals/parse/{mod,students}.rs` (177/114) and `stats/mod.rs` (256) →
+  `stats/mod.rs` + `stats/code.rs` (91/176). Site tests, clippy and fmt pass.
 - UI cleanup batch 1 (2026-12-20, audit): deleted the dead 446-line cluster
   (`home/challenge_calendar_card.dart`, `home/calendar_days.dart`,
   `home/home_cards.dart`, the `calendar_challenge.dart` barrel), removed a

@@ -2,21 +2,20 @@
 
 pub mod parse;
 
-use std::collections::HashSet;
-
-use crate::ids::{forms, paths, tables, time};
+use crate::ids::{forms, paths, time};
 use crate::platform::client::SiteClient;
-use crate::platform::forms::{find_form_with_field, form_view_state, set_field};
-use crate::problems::nav::{DataGridPage, get_html, post_datagrid_page};
+use crate::platform::forms::{find_form_with_field, form_view_state};
+use crate::problems::nav::get_html;
 use crate::{ErrorCode, SiteError, SiteResult};
 
 use parse::{
-    CodeReportRow, CodeSummary, McqDetail, McqReportRow, ScoreAnalysis, TimeRow, parse_code_rows,
-    parse_code_summary, parse_mcq_detail, parse_mcq_list, parse_score_analysis, parse_time_rows,
+    McqDetail, McqReportRow, ScoreAnalysis, TimeRow, parse_mcq_detail, parse_mcq_list,
+    parse_score_analysis, parse_time_rows,
 };
 
-const CODE_PAGE_SIZE: usize = 1;
-const MAX_CODE_REPORT_PAGES: usize = 500;
+mod code;
+
+pub use code::{fetch_code_reports, fetch_code_summary};
 
 fn stats_err(message: impl Into<String>) -> SiteError {
     SiteError::new(ErrorCode::Stats, message)
@@ -52,169 +51,6 @@ pub async fn fetch_mcq_detail(client: &SiteClient, row_index: usize) -> SiteResu
         .post_text(paths::MCQ_REPORT, &data, "mcq detail", ErrorCode::Stats)
         .await?;
     Ok(parse_mcq_detail(&detail_html))
-}
-
-async fn code_page_form(client: &SiteClient) -> SiteResult<String> {
-    get_html(client, paths::CODE_REPORT, "code reports").await
-}
-
-async fn fetch_code_page(
-    client: &SiteClient,
-    view_state: &str,
-    first: usize,
-) -> SiteResult<(String, String)> {
-    let page = DataGridPage {
-        url: paths::CODE_REPORT,
-        table_id: tables::CODE_REPORT,
-        view_state,
-        form_marker: forms::CODE_REPORT,
-        first,
-        rows: CODE_PAGE_SIZE,
-        render: Some("reportpanel tbl"),
-        events: true,
-        table_value: false,
-        encode_feature: true,
-        extra: &[],
-        code: ErrorCode::Stats,
-        what: "code reports page",
-    };
-    post_datagrid_page(client, &page).await
-}
-
-/// The View button id for a row when it is rendered on the page.
-///
-/// The row suffix is the datatable's global row index (page N of the
-/// one-row-per-page list renders `tbl:N:j_id_3y`), not the page slot.
-fn find_view_button(html: &str, row_index: usize) -> Option<String> {
-    let button = format!("tbl:{row_index}:j_id_3y");
-    html.contains(&format!("id=\"{button}\"")).then_some(button)
-}
-
-/// Presses View for the rendered row; returns (summary, fresh ViewState).
-async fn view_summary(
-    client: &SiteClient,
-    html: &str,
-    view_state: &str,
-    row_index: usize,
-) -> SiteResult<(CodeSummary, String)> {
-    let Some(button) = find_view_button(html, row_index) else {
-        return Err(stats_err(format!(
-            "code report View button missing for row {row_index}"
-        )));
-    };
-    let mut data = vec![(button.clone(), button)];
-    set_field(&mut data, forms::CODE_REPORT, "1");
-    set_field(&mut data, codedeck_http::VIEWSTATE_FIELD, view_state);
-    let text = client
-        .post_text(
-            paths::CODE_REPORT,
-            &data,
-            "code report summary",
-            ErrorCode::Stats,
-        )
-        .await?;
-    let summary = parse_code_summary(&text)
-        .ok_or_else(|| stats_err("code report summary not found in response"))?;
-    let Some(form) = find_form_with_field(&text, forms::CODE_REPORT) else {
-        return Err(stats_err("code report form not found"));
-    };
-    let fresh = form_view_state(&form, ErrorCode::Stats)?;
-    Ok((summary, fresh))
-}
-
-fn code_view_state(html: &str) -> SiteResult<String> {
-    let Some(form) = find_form_with_field(html, forms::CODE_REPORT) else {
-        return Err(stats_err("code report form not found"));
-    };
-    form_view_state(&form, ErrorCode::Stats)
-}
-
-/// Fetches every code-test report (the list paginates one row per page).
-///
-/// `with_summaries` also presses each row's View button, filling
-/// `row.summary` (the only place points/solved counts are shown).
-pub async fn fetch_code_reports(
-    client: &SiteClient,
-    with_summaries: bool,
-) -> SiteResult<Vec<CodeReportRow>> {
-    let html = code_page_form(client).await?;
-    let mut view_state = code_view_state(&html)?;
-    let mut rows = parse_code_rows(&html, 0);
-    if with_summaries && !rows.is_empty() {
-        let (summary, fresh) = view_summary(client, &html, &view_state, 0).await?;
-        rows[0].summary = Some(summary);
-        view_state = fresh;
-    }
-    let mut seen: HashSet<(String, String, String, String)> = rows
-        .iter()
-        .map(|row| {
-            (
-                row.name.clone(),
-                row.schedule_id.clone(),
-                row.test_id.clone(),
-                row.window.clone(),
-            )
-        })
-        .collect();
-    let mut index = rows.len();
-    let mut page_count = 0usize;
-    while page_count < MAX_CODE_REPORT_PAGES {
-        if rows.is_empty() {
-            break;
-        }
-        let (fragment, next_view) = fetch_code_page(client, &view_state, index).await?;
-        view_state = next_view;
-        page_count += 1;
-        let page_rows = parse_code_rows(&fragment, index);
-        if page_rows.is_empty() {
-            break;
-        }
-        let mut new_rows = Vec::new();
-        for row in &page_rows {
-            let key = (
-                row.name.clone(),
-                row.schedule_id.clone(),
-                row.test_id.clone(),
-                row.window.clone(),
-            );
-            if seen.insert(key) {
-                new_rows.push(row.clone());
-            }
-        }
-        if new_rows.is_empty() {
-            break;
-        }
-        if with_summaries {
-            for row in &mut new_rows {
-                let (summary, fresh) =
-                    view_summary(client, &fragment, &view_state, row.index).await?;
-                row.summary = Some(summary);
-                view_state = fresh;
-            }
-        }
-        let advance = page_rows.len();
-        rows.extend(new_rows);
-        index += advance;
-    }
-    Ok(rows)
-}
-
-/// Fetches a structured summary for one code test.
-pub async fn fetch_code_summary(client: &SiteClient, row_index: usize) -> SiteResult<CodeSummary> {
-    let mut html = code_page_form(client).await?;
-    let mut view_state = code_view_state(&html)?;
-    if row_index > 0 {
-        let (fragment, next_view) = fetch_code_page(client, &view_state, row_index).await?;
-        html = fragment;
-        view_state = next_view;
-    }
-    if parse_code_rows(&html, row_index).is_empty() {
-        return Err(stats_err(format!(
-            "code report row {row_index} out of range"
-        )));
-    }
-    let (summary, _view_state) = view_summary(client, &html, &view_state, row_index).await?;
-    Ok(summary)
 }
 
 /// Reads the last computed score-analysis snapshot (never recomputes).
