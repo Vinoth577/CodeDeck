@@ -223,6 +223,12 @@ Updated: 2026-12-20.
   `calendarIsActive`, replaced magic glyph angles with `math.pi` expressions,
   and switched the continue-practice arrows to `Icons.arrow_forward`.
   `flutter analyze` clean, `flutter test` 31 passed.
+- Shell state fixes (2026-12-20, audit): the collapsed sidebar logo is now a
+  tappable, labelled control (touch/keyboard can expand without hover);
+  collapsed nav rows expose a semantics label; the tooltip only re-syncs when
+  `visible`/`message` change and disposes its `OverlayEntry`; the nav list
+  scrolls instead of overflowing under short windows. Added a no-hover expand
+  test; `flutter analyze` clean, `flutter test` 32 passed.
 
 ## Next action
 

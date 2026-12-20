@@ -39,33 +39,36 @@ class AppSidebar extends StatelessWidget {
         child: Column(
           children: [
             _SidebarHeader(collapsed: collapsed, onToggle: onToggle),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                ShellMetrics.navHorizontalPadding,
-                ShellMetrics.navListTopPadding,
-                ShellMetrics.navHorizontalPadding,
-                0,
-              ),
-              child: Column(
-                children: [
-                  for (
-                    var index = 0;
-                    index < WorkspaceDestination.primary.length;
-                    index++
-                  ) ...[
-                    if (index > 0) const SizedBox(height: ShellMetrics.navGap),
-                    SidebarItem(
-                      destination: WorkspaceDestination.primary[index],
-                      collapsed: collapsed,
-                      selected: WorkspaceDestination.primary[index] == selected,
-                      onTap: () =>
-                          onDestination(WorkspaceDestination.primary[index]),
-                    ),
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(
+                  ShellMetrics.navHorizontalPadding,
+                  ShellMetrics.navListTopPadding,
+                  ShellMetrics.navHorizontalPadding,
+                  0,
+                ),
+                child: Column(
+                  children: [
+                    for (
+                      var index = 0;
+                      index < WorkspaceDestination.primary.length;
+                      index++
+                    ) ...[
+                      if (index > 0)
+                        const SizedBox(height: ShellMetrics.navGap),
+                      SidebarItem(
+                        destination: WorkspaceDestination.primary[index],
+                        collapsed: collapsed,
+                        selected:
+                            WorkspaceDestination.primary[index] == selected,
+                        onTap: () =>
+                            onDestination(WorkspaceDestination.primary[index]),
+                      ),
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
-            const Spacer(),
             Container(
               decoration: BoxDecoration(
                 border: Border(top: BorderSide(color: palette.border)),
@@ -139,7 +142,15 @@ class _SidebarHeaderState extends State<_SidebarHeader> {
                   onTap: widget.onToggle,
                   label: ShellStrings.openSidebar,
                 )
-              : const CodeDeckLogoMark(),
+              : Semantics(
+                  button: true,
+                  label: ShellStrings.openSidebar,
+                  child: InkWell(
+                    onTap: widget.onToggle,
+                    borderRadius: BorderRadius.circular(CodeDeckRadius.control),
+                    child: const CodeDeckLogoMark(),
+                  ),
+                ),
         ),
       ),
     );

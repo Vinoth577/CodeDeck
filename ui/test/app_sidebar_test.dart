@@ -155,6 +155,19 @@ void main() {
       expect(toggled, isTrue);
     });
 
+    testWidgets('collapsed logo is tappable without hover', (tester) async {
+      var toggled = false;
+      await pumpShell(tester, collapsed: true, onToggle: () => toggled = true);
+
+      expect(find.byType(CodeDeckLogoMark), findsOneWidget);
+      await tester.tap(find.byType(CodeDeckLogoMark));
+      expect(
+        toggled,
+        isTrue,
+        reason: 'touch/keyboard users must be able to expand',
+      );
+    });
+
     testWidgets('leaving the collapsed logo reverts to the mark and hides '
         'the tooltip', (tester) async {
       await pumpShell(tester, collapsed: true);

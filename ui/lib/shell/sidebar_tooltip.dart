@@ -33,7 +33,10 @@ class _SidebarTooltipState extends State<SidebarTooltip> {
   @override
   void didUpdateWidget(covariant SidebarTooltip oldWidget) {
     super.didUpdateWidget(oldWidget);
-    _scheduleSync();
+    if (oldWidget.visible != widget.visible ||
+        oldWidget.message != widget.message) {
+      _scheduleSync();
+    }
   }
 
   @override
@@ -103,8 +106,12 @@ class _SidebarTooltipState extends State<SidebarTooltip> {
   }
 
   void _remove() {
-    _entry?.remove();
+    final entry = _entry;
     _entry = null;
+    if (entry != null) {
+      entry.remove();
+      entry.dispose();
+    }
   }
 
   @override
