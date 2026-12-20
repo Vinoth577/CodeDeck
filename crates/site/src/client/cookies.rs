@@ -50,14 +50,28 @@ pub fn has_saved_cookies() -> bool {
 }
 
 fn file_cookies() -> Option<CookiesFile> {
-    let data = read_json_object(&cookies_path());
+    parse_cookies_file(&read_json_object(&cookies_path()))
+}
+
+/// Parses `cookies.json`, keeping valid records and warning on malformed ones.
+fn parse_cookies_file(data: &serde_json::Map<String, Value>) -> Option<CookiesFile> {
     let cookies = data.get("cookies")?;
     let base_url = data
         .get("base_url")
         .and_then(Value::as_str)
         .map(str::to_owned);
-    let cookies: Vec<CookieRecord> = serde_json::from_value(cookies.clone()).ok()?;
-    Some(CookiesFile { base_url, cookies })
+    let items = cookies.as_array()?;
+    let mut records = Vec::new();
+    for item in items {
+        match serde_json::from_value::<CookieRecord>(item.clone()) {
+            Ok(record) => records.push(record),
+            Err(error) => eprintln!("warning: skipping malformed saved cookie: {error}"),
+        }
+    }
+    Some(CookiesFile {
+        base_url,
+        cookies: records,
+    })
 }
 
 pub(super) fn load_cookies_from_file(jar: &Jar, base_url: &Url) -> SiteResult<Vec<CookieRecord>> {
@@ -142,4 +156,34 @@ pub(super) fn parse_set_cookie(header: &str, default_host: &str) -> Option<Cooki
 pub fn clear_cookies() -> SiteResult<bool> {
     crate::config::forget_file(&cookies_path())
         .map_err(|error| SiteError::io(format!("cannot remove cookies: {error}")))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn cookie_file_keeps_valid_records_and_skips_malformed() {
+        let data = json!({
+            "base_url": "https://www.skillrack.com",
+            "cookies": [
+                {"name": "JSESSIONID", "value": "abc", "domain": "www.skillrack.com", "path": "/"},
+                {"name": "BROKEN"},
+                {"value": "no-name", "domain": "www.skillrack.com", "path": "/"},
+            ],
+        });
+        let file = parse_cookies_file(data.as_object().expect("object")).expect("file");
+        assert_eq!(file.cookies.len(), 1);
+        assert_eq!(file.cookies[0].name, "JSESSIONID");
+        assert_eq!(file.base_url.as_deref(), Some("https://www.skillrack.com"));
+    }
+
+    #[test]
+    fn cookie_file_requires_a_cookies_array() {
+        let no_cookies = json!({"base_url": "x"});
+        assert!(parse_cookies_file(no_cookies.as_object().expect("object")).is_none());
+        let not_array = json!({"cookies": {}});
+        assert!(parse_cookies_file(not_array.as_object().expect("object")).is_none());
+    }
 }

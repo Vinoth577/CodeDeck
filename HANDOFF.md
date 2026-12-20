@@ -194,6 +194,11 @@ Updated: 2026-12-20.
   Added a mock test that asserts the 4-request sequence. The upstream dead
   paginator branch (`first // rows + 1 if rows else 1`) does not exist in the
   single-walk `ProblemPages`, so that half needed no change.
+- Session cookie tolerance (2026-12-20, skillrack-cli `c7772f6`):
+  `cookies.json` is parsed record by record, so one malformed saved cookie is
+  skipped with a stderr warning instead of silently discarding the whole file;
+  added unit tests for mixed valid/malformed records and a non-array payload.
+  The dropped `login_and_identify` has no Rust equivalent (dead Python code).
 
 ## Next action
 
