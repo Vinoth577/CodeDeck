@@ -275,6 +275,9 @@ Updated: 2026-12-20.
   time-analysis inputs, and migrated the client/session/profile/problems/
   solver/stats/medals/leaderboards/daily features to it (no behavior change).
   Site tests, workspace clippy and fmt pass.
+- Architecture Phase 0 parsers (2026-12-20): `parsers/html.rs` (525) split into
+  `html/{mod,parse,text,token}.rs` (118/100/130/207) with the public API
+  unchanged (`parse_html` re-exported). Workspace tests, clippy and fmt pass.
 - UI cleanup batch 1 (2026-12-20, audit): deleted the dead 446-line cluster
   (`home/challenge_calendar_card.dart`, `home/calendar_days.dart`,
   `home/home_cards.dart`, the `calendar_challenge.dart` barrel), removed a
