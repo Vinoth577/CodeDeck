@@ -2,10 +2,8 @@
 
 use serde::Serialize;
 
+use crate::ids::{paths, tables};
 use crate::{ErrorCode, SiteError, SiteResult};
-
-const STANDARD_TABLE_ID: &str = "statustbl";
-const DAILY_TABLE_ID: &str = "j_id_40:statustbl";
 
 /// The datatable's configured page size; any other `_rows` value makes the
 /// server answer with an empty update + viewexpire redirect (live-verified).
@@ -46,19 +44,17 @@ impl BoardKind {
 
     pub(super) fn path(self) -> &'static str {
         match self {
-            Self::Code => "/faces/candidate/leaderboardtest.xhtml?RT=codetest",
-            Self::Mcq => "/faces/candidate/leaderboardmcq.xhtml?RT=CUMULATIVESCORE",
-            Self::DailyChallenge => {
-                "/faces/candidate/leaderboarddailychallenge.xhtml?RT=DAILYCHALLENGE"
-            }
-            Self::DailyTest => "/faces/candidate/leaderboarddailychallenge.xhtml?RT=DAILYTEST",
+            Self::Code => paths::BOARD_CODE,
+            Self::Mcq => paths::BOARD_MCQ,
+            Self::DailyChallenge => paths::BOARD_DAILY_CHALLENGE,
+            Self::DailyTest => paths::BOARD_DAILY_TEST,
         }
     }
 
     pub(super) fn table_id(self) -> &'static str {
         match self {
-            Self::DailyChallenge | Self::DailyTest => DAILY_TABLE_ID,
-            Self::Code | Self::Mcq => STANDARD_TABLE_ID,
+            Self::DailyChallenge | Self::DailyTest => tables::BOARD_DAILY,
+            Self::Code | Self::Mcq => tables::BOARD,
         }
     }
 

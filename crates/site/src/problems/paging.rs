@@ -5,7 +5,9 @@ use regex::Regex;
 
 use crate::client::SiteClient;
 use crate::forms::{find_form_with_field, form_view_state};
-use crate::problems::models::{CODE_PROGRAM_PATH, Problem};
+use crate::ids::forms;
+use crate::ids::paths;
+use crate::problems::models::Problem;
 use crate::problems::nav::{DataGridPage, post_datagrid_page, problem_list_html};
 use crate::problems::parse::parse_problems;
 use crate::{ErrorCode, SiteError, SiteResult};
@@ -152,10 +154,10 @@ impl<'a> ProblemPages<'a> {
         if self.first < self.total {
             let what = format!("problem page first={}", self.first);
             let request = DataGridPage {
-                url: CODE_PROGRAM_PATH,
+                url: paths::CODE_PROGRAM,
                 table_id: &self.grid_id,
                 view_state: &self.view_state,
-                form_marker: "pcform_SUBMIT",
+                form_marker: forms::PC_FORM,
                 first: self.first,
                 rows: self.rows,
                 render: None,

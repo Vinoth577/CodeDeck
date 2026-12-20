@@ -7,6 +7,7 @@ use std::collections::HashSet;
 
 use crate::client::SiteClient;
 use crate::forms::find_form_with_field;
+use crate::ids::forms;
 use crate::problems::nav::{DataGridPage, get_html, post_datagrid_page};
 use crate::{ErrorCode, SiteError, SiteResult};
 
@@ -15,7 +16,6 @@ pub use parse::{note_from_html, parse_rows};
 
 use serde::Serialize;
 
-const FORM_MARKER: &str = "status_SUBMIT";
 const MAX_BOARD_PAGES: usize = 200;
 
 #[derive(Clone, Debug, Serialize)]
@@ -47,7 +47,7 @@ async fn fetch_page(
         url: board.path(),
         table_id: board.table_id(),
         view_state,
-        form_marker: FORM_MARKER,
+        form_marker: forms::BOARD,
         first,
         rows: rows_per_page,
         render: None,

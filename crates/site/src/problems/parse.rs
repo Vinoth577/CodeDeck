@@ -301,7 +301,7 @@ pub fn level_url(level: i32) -> crate::SiteResult<String> {
     } else {
         Ok(format!(
             "{}?gt=CODETRACK&lev={level}",
-            crate::problems::models::GROUP_PATH
+            crate::ids::paths::GROUP
         ))
     }
 }

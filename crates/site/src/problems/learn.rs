@@ -1,5 +1,8 @@
 use crate::client::SiteClient;
 use crate::forms::{find_form_with_field, form_view_state};
+use crate::ids::fields;
+use crate::ids::forms;
+use crate::ids::paths;
 use crate::partial::{partial_updates_checked, update_value, viewstate_of_partial};
 use crate::problems::models::{Chapter, ProgramSet};
 use crate::problems::nav::{pick, post_button, set_page_html};
@@ -11,9 +14,6 @@ use parse::lesson_from_html;
 pub use parse::{
     UNIT_SELECT_ID, UNIT_SELECT_SOURCE, UnitLesson, lesson_detail, parse_chapters, parse_units,
 };
-
-pub const TUTORPROGRAM_PATH: &str = "/faces/candidate/tutorprogram.xhtml";
-pub const TUTORPROGRAMSUMMARY_PATH: &str = "/faces/candidate/tutorprogramsummary.xhtml";
 
 /// Level-1 course page after category -> track drill-down.
 pub async fn course_html(
@@ -45,7 +45,7 @@ pub async fn open_chapter(
         client,
         &page,
         &chapter.button_id,
-        TUTORPROGRAM_PATH,
+        paths::TUTOR_PROGRAM,
         &format!("chapter {chapter_index}"),
         ErrorCode::Problems,
     )
@@ -76,8 +76,8 @@ async fn switch_unit(
         ),
         (codedeck_http::PARTIAL_RENDER.to_owned(), "code".to_owned()),
         (UNIT_SELECT_ID.to_owned(), unit_value.to_owned()),
-        ("txtCode".to_owned(), initial_code.to_owned()),
-        codedeck_http::submit_field("code_SUBMIT"),
+        (fields::TXT_CODE.to_owned(), initial_code.to_owned()),
+        codedeck_http::submit_field(forms::CODE),
         (
             codedeck_http::VIEWSTATE_FIELD.to_owned(),
             view_state.to_owned(),
@@ -127,7 +127,7 @@ pub async fn harvest_completed(
         .action
         .clone()
         .filter(|value| !value.is_empty())
-        .unwrap_or_else(|| TUTORPROGRAMSUMMARY_PATH.to_owned());
+        .unwrap_or_else(|| paths::TUTOR_SUMMARY.to_owned());
     for unit in &units {
         if lessons.iter().any(|(value, _)| value == &unit.value) {
             continue;

@@ -1,11 +1,11 @@
 use crate::client::SiteClient;
 use crate::forms::set_field;
+use crate::ids::forms;
+use crate::ids::paths;
 use crate::problems::learn::{
     chapters_as_sets, course_html, lesson_detail, open_chapter, parse_chapters,
 };
-use crate::problems::models::{
-    CODE_PROGRAM_PATH, Category, Level, Problem, ProblemDetail, ProgramSet, TRACKS_HOME_PATH, Track,
-};
+use crate::problems::models::{Category, Level, Problem, ProblemDetail, ProgramSet, Track};
 use crate::problems::nav::{category_html, get_html, set_page_html, track_page_html};
 use crate::problems::paging::{find_problem, list_all_problems, list_problem_page};
 use crate::problems::parse::{
@@ -15,7 +15,7 @@ use crate::{ErrorCode, SiteError, SiteResult};
 
 /// Lists programming levels (Prime 100 is excluded by VALID_LEVELS).
 pub async fn list_levels(client: &SiteClient) -> SiteResult<Vec<Level>> {
-    let html = get_html(client, TRACKS_HOME_PATH, "programming levels").await?;
+    let html = get_html(client, paths::TRACKS_HOME, "programming levels").await?;
     Ok(parse_levels(&html))
 }
 
@@ -159,12 +159,12 @@ pub async fn get_problem_detail(
         program_id,
     )
     .await?;
-    let mut data = vec![codedeck_http::submit_field("pcform_SUBMIT")];
+    let mut data = vec![codedeck_http::submit_field(forms::PC_FORM)];
     set_field(&mut data, codedeck_http::VIEWSTATE_FIELD, &page_view_state);
     set_field(&mut data, &problem.button_id, &problem.button_id);
     let detail_html = client
         .post_text(
-            CODE_PROGRAM_PATH,
+            paths::CODE_PROGRAM,
             &data,
             &format!("problem {:?}", problem.program_id),
             ErrorCode::Problems,

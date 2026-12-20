@@ -9,6 +9,7 @@ mod config;
 mod credentials;
 mod daily;
 mod forms;
+pub(crate) mod ids;
 mod partial;
 
 mod leaderboards;

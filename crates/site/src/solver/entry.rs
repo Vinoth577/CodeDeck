@@ -7,8 +7,10 @@ use serde_json::json;
 use crate::client::SiteClient;
 use crate::config::expand_home;
 use crate::forms::{find_form_with_field, form_view_state, set_field};
-use crate::problems::learn::{TUTORPROGRAM_PATH, course_html, open_chapter, parse_chapters};
-use crate::problems::models::{CODE_PROGRAM_PATH, ProblemDetail};
+use crate::ids::forms;
+use crate::ids::{fields, paths};
+use crate::problems::learn::{course_html, open_chapter, parse_chapters};
+use crate::problems::models::ProblemDetail;
 use crate::problems::parse::parse_problem_detail;
 use crate::solver::editor::parse_editor;
 use crate::solver::models::Editor;
@@ -162,18 +164,15 @@ pub(crate) async fn submit_captcha(
     options: &CaptchaOptions<'_>,
     fallback_path: &str,
 ) -> SiteResult<Editor> {
-    let Some(form) = find_form_with_field(page_html, crate::problems::models::CAPTCHA_FIELD) else {
+    let Some(form) = find_form_with_field(page_html, crate::ids::fields::CAPTCHA) else {
         return Err(SiteError::solver("detail page has no captcha form"));
     };
     let answer = resolve_answer(detail, options)?;
     let view_state = form_view_state(&form, ErrorCode::Solver)?;
     let mut data = vec![
-        (
-            crate::problems::models::CAPTCHA_FIELD.to_owned(),
-            answer.to_string(),
-        ),
+        (fields::CAPTCHA.to_owned(), answer.to_string()),
         ("proceedbtn".to_owned(), String::new()),
-        codedeck_http::submit_field("code_SUBMIT"),
+        codedeck_http::submit_field(forms::CODE),
     ];
     set_field(&mut data, codedeck_http::VIEWSTATE_FIELD, &view_state);
     let target = form
@@ -205,19 +204,19 @@ async fn open_generic_editor(
         target.program_id,
     )
     .await?;
-    let mut data = vec![codedeck_http::submit_field("pcform_SUBMIT")];
+    let mut data = vec![codedeck_http::submit_field(forms::PC_FORM)];
     set_field(&mut data, codedeck_http::VIEWSTATE_FIELD, &page_view_state);
     set_field(&mut data, &problem.button_id, &problem.button_id);
     let detail_html = client
         .post_text(
-            CODE_PROGRAM_PATH,
+            paths::CODE_PROGRAM,
             &data,
             &format!("problem {:?}", problem.program_id),
             ErrorCode::Solver,
         )
         .await?;
     let detail = parse_problem_detail(&detail_html);
-    submit_captcha(client, &detail_html, &detail, options, CODE_PROGRAM_PATH).await
+    submit_captcha(client, &detail_html, &detail, options, paths::CODE_PROGRAM).await
 }
 
 /// List -> detail -> captcha submit -> editor (marks nothing solved).
@@ -273,7 +272,7 @@ async fn open_tutor_editor(
         )));
     }
     let mut editor =
-        submit_captcha(client, &gate_html, &detail, options, TUTORPROGRAM_PATH).await?;
+        submit_captcha(client, &gate_html, &detail, options, paths::TUTOR_PROGRAM).await?;
     editor.snapshot_poll = None;
     Ok(editor)
 }

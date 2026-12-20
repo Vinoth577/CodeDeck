@@ -2,6 +2,8 @@
 
 use codedeck_parsers::{HtmlChild, HtmlDocument, parse_html};
 
+use crate::ids::fields;
+
 const MULTIFIB_PANEL_ID: &str = "multifibpanel";
 
 fn collect_textareas(
@@ -51,7 +53,7 @@ pub fn find_code_field(html: &str) -> Option<(String, String)> {
     if found.is_empty() {
         return None;
     }
-    if let Some((name, code, _)) = found.iter().find(|(name, _, _)| name == "txtCode") {
+    if let Some((name, code, _)) = found.iter().find(|(name, _, _)| name == fields::TXT_CODE) {
         return Some((name.clone(), code.clone()));
     }
     found
@@ -63,7 +65,7 @@ pub fn find_code_field(html: &str) -> Option<(String, String)> {
 /// Finds the value of the hidden `txtCode` textarea, preserving whitespace.
 #[must_use]
 pub fn find_txtcode(html: &str) -> Option<String> {
-    find_code_field(html).and_then(|(name, code)| (name == "txtCode").then_some(code))
+    find_code_field(html).and_then(|(name, code)| (name == fields::TXT_CODE).then_some(code))
 }
 
 pub(super) fn collect_all_text(document: &HtmlDocument, id: usize, output: &mut String) {

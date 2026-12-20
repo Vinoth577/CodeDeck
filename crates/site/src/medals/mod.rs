@@ -8,15 +8,12 @@ use serde::Serialize;
 
 use crate::client::SiteClient;
 use crate::forms::find_form_with_field;
+use crate::ids::{forms, paths, tables};
 use crate::partial::{partial_updates_checked, update_value};
 use crate::{ErrorCode, SiteError, SiteResult};
 
 pub use parse::{find_filter_field, parse_student_rows, parse_summary};
 pub use students::{fetch_students, row_count_of, rows_per_page_of, student_page};
-
-pub const REPUTE_PATH: &str = "/faces/ui/reputation.xhtml";
-pub const FORM_MARKER: &str = "repute_SUBMIT";
-pub const TABLE_ID: &str = "rptbl";
 
 #[derive(Clone, Copy, Debug, Default, Serialize)]
 pub struct MedalCounts {
@@ -78,9 +75,9 @@ async fn fetch_filtered(
     filter_text: &str,
 ) -> SiteResult<Vec<StudentMedal>> {
     let request = PaginatorRequest {
-        table_id: TABLE_ID.to_owned(),
+        table_id: tables::MEDALS.to_owned(),
         view_state: view_state.to_owned(),
-        form_marker: FORM_MARKER.to_owned(),
+        form_marker: forms::MEDALS.to_owned(),
         first: None,
         rows: None,
         render: None,
@@ -95,10 +92,10 @@ async fn fetch_filtered(
     let data = paginator_payload(&request)
         .map_err(|error| SiteError::new(ErrorCode::Medals, error.to_string()))?;
     let xml = client
-        .post_text(REPUTE_PATH, &data, "medals filter", ErrorCode::Medals)
+        .post_text(paths::REPUTATION, &data, "medals filter", ErrorCode::Medals)
         .await?;
     let updates = partial_updates_checked(&xml)?;
-    let fragment = update_value(&updates, TABLE_ID);
+    let fragment = update_value(&updates, tables::MEDALS);
     Ok(parse_student_rows(fragment))
 }
 
@@ -111,7 +108,7 @@ pub async fn fetch_medals(
     rows: usize,
 ) -> SiteResult<MedalsResult> {
     let html = client
-        .get_text(REPUTE_PATH, "medals page", ErrorCode::Medals)
+        .get_text(paths::REPUTATION, "medals page", ErrorCode::Medals)
         .await?;
     let mut result = parse_summary(&html);
     let view_state = page_view_state(&html)?;

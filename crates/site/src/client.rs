@@ -16,12 +16,7 @@ use crate::{ErrorCode, SiteError, SiteResult, map_http_error};
 
 pub const BASE_URL: &str = "https://www.skillrack.com";
 pub const BASE_URLS: [&str; 2] = ["https://www.skillrack.com", "https://skillrack.com"];
-pub const LOGIN_PATH: &str = "/j_security_check";
-pub const LOGIN_PAGE_PATH: &str = "/faces/ui/login.xhtml";
-pub const HOME_PATH: &str = "/faces/ui/profile.xhtml";
-pub const PROFILE_PATH: &str = "/faces/candidate/manageprofile.xhtml";
 pub const GATE_PASSWORD_PLACEHOLDER: &str = "Your Current Password";
-pub const VIEW_EXPIRE_PATH: &str = "/viewexpire.xhtml";
 pub const USER_AGENT: &str = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36";
 
 /// Live SkillRack HTTP client with a persistent-compatible cookie jar.
@@ -150,7 +145,10 @@ pub(super) fn check_http_response(
     what: &str,
     code: ErrorCode,
 ) -> SiteResult<String> {
-    let expired_view = response.url().path().contains(VIEW_EXPIRE_PATH);
+    let expired_view = response
+        .url()
+        .path()
+        .contains(crate::ids::paths::VIEW_EXPIRE);
     if expired_view {
         return Err(SiteError::new(
             code,

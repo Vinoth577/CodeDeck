@@ -2,8 +2,8 @@ use codedeck_http::{PaginatorRequest, paginator_payload};
 
 use crate::client::SiteClient;
 use crate::forms::{button_payload, find_form_with_field};
+use crate::ids::paths;
 use crate::partial::{partial_updates_checked, viewstate_of_partial};
-use crate::problems::models::{CODE_PROGRAM_PATH, GROUP_PATH};
 use crate::problems::parse::{level_url, parse_categories, parse_sets, parse_tracks};
 use crate::{ErrorCode, SiteError, SiteResult};
 
@@ -40,7 +40,7 @@ pub async fn post_button(
 pub async fn category_html(client: &SiteClient, level: i32) -> SiteResult<String> {
     crate::problems::models::validate_level(level)?;
     if level == 1 {
-        let path = format!("{GROUP_PATH}?gt=CODETUTOR");
+        let path = format!("{}?gt=CODETUTOR", paths::GROUP);
         return get_html(client, &path, "level 1 (tutorials)").await;
     }
     let path = level_url(level)?;
@@ -69,7 +69,7 @@ pub async fn tracks_from_html(
         client,
         html,
         &category.button_id,
-        GROUP_PATH,
+        paths::GROUP,
         &format!("category {category_index}"),
         ErrorCode::Problems,
     )
@@ -99,7 +99,7 @@ pub async fn sets_from_html(
         client,
         html,
         &track.button_id,
-        GROUP_PATH,
+        paths::GROUP,
         &format!("track {track_index}"),
         ErrorCode::Problems,
     )
@@ -130,7 +130,7 @@ pub async fn problems_from_set_html(
         client,
         html,
         &program_set.button_id,
-        CODE_PROGRAM_PATH,
+        paths::CODE_PROGRAM,
         &format!("set {set_index}"),
         ErrorCode::Problems,
     )

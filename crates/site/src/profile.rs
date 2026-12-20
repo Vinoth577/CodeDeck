@@ -1,5 +1,6 @@
-use crate::client::{GATE_PASSWORD_PLACEHOLDER, PROFILE_PATH, SiteClient};
+use crate::client::{GATE_PASSWORD_PLACEHOLDER, SiteClient};
 use crate::forms::{find_form_with_field, form_data, form_view_state, set_field};
+use crate::ids::paths;
 mod parse;
 
 use crate::{ErrorCode, SiteError, SiteResult};
@@ -9,7 +10,7 @@ pub use parse::{Certificate, ProfileInfo, ResumeInfo, parse_profile, parse_resum
 const PROFILE_PASSWORD_FIELD: &str = "j_id_3i:j_id_3l";
 
 pub async fn unlock_profile(client: &SiteClient, password: &str) -> SiteResult<String> {
-    let response = client.get(PROFILE_PATH).await.map_err(|error| {
+    let response = client.get(paths::PROFILE).await.map_err(|error| {
         SiteError::auth(format!("profile page request failed: {}", error.message))
     })?;
     let status = response.status();
@@ -42,7 +43,7 @@ pub async fn unlock_profile(client: &SiteClient, password: &str) -> SiteResult<S
     set_field(&mut data, PROFILE_PASSWORD_FIELD, password);
     set_field(&mut data, codedeck_http::VIEWSTATE_FIELD, &view_state);
     let response = client
-        .post_form(PROFILE_PATH, &data)
+        .post_form(paths::PROFILE, &data)
         .await
         .map_err(|error| {
             SiteError::auth(format!("profile gate request failed: {}", error.message))

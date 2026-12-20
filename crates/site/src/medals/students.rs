@@ -6,8 +6,9 @@ use regex::Regex;
 
 use crate::SiteResult;
 use crate::client::SiteClient;
+use crate::ids::{forms, paths, tables};
+use crate::medals::StudentMedal;
 use crate::medals::parse::parse_student_rows;
-use crate::medals::{FORM_MARKER, StudentMedal, TABLE_ID};
 use crate::problems::nav::{DataGridPage, post_datagrid_page};
 
 static ROWCOUNT_RE: LazyLock<Regex> =
@@ -58,10 +59,10 @@ pub async fn student_page(
 ) -> SiteResult<(Vec<StudentMedal>, String)> {
     let extra = vec![(filter_id.to_owned(), String::new())];
     let page = DataGridPage {
-        url: crate::medals::REPUTE_PATH,
-        table_id: TABLE_ID,
+        url: paths::REPUTATION,
+        table_id: tables::MEDALS,
         view_state,
-        form_marker: FORM_MARKER,
+        form_marker: forms::MEDALS,
         first,
         rows,
         render: None,

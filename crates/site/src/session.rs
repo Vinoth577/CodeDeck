@@ -3,11 +3,9 @@ use std::sync::LazyLock;
 use regex::Regex;
 use serde::Serialize;
 
-use crate::client::{
-    BASE_URLS, GATE_PASSWORD_PLACEHOLDER, HOME_PATH, LOGIN_PAGE_PATH, LOGIN_PATH, SiteClient,
-    has_saved_cookies,
-};
+use crate::client::{BASE_URLS, GATE_PASSWORD_PLACEHOLDER, SiteClient, has_saved_cookies};
 use crate::credentials::{get_password, saved_username};
+use crate::ids::paths;
 use crate::{ErrorCode, SiteError, SiteResult};
 
 static IDENTITY_RE: LazyLock<Regex> = LazyLock::new(|| {
@@ -36,7 +34,7 @@ pub struct Account {
 }
 
 async fn authenticated_home(client: &SiteClient) -> Option<String> {
-    let response = client.get(HOME_PATH).await.ok()?;
+    let response = client.get(paths::HOME).await.ok()?;
     if response.status() != reqwest::StatusCode::OK {
         return None;
     }
@@ -74,7 +72,7 @@ pub async fn login(client: &SiteClient, username: &str, password: &str) -> SiteR
     if username.is_empty() || password.is_empty() {
         return Err(SiteError::auth("username and password are required"));
     }
-    client.get(LOGIN_PAGE_PATH).await.map_err(|error| {
+    client.get(paths::LOGIN_PAGE).await.map_err(|error| {
         SiteError::auth(format!("cannot reach the login page: {}", error.message))
     })?;
     let fields = vec![
@@ -83,11 +81,11 @@ pub async fn login(client: &SiteClient, username: &str, password: &str) -> SiteR
     ];
     let base = client.base_url();
     let headers = [
-        ("Referer", format!("{base}{LOGIN_PAGE_PATH}")),
+        ("Referer", format!("{base}{}", paths::LOGIN_PAGE)),
         ("Origin", base),
     ];
     let response = client
-        .post_form_no_redirect(LOGIN_PATH, &fields, &headers)
+        .post_form_no_redirect(paths::LOGIN, &fields, &headers)
         .await
         .map_err(|error| SiteError::auth(format!("login request failed: {}", error.message)))?;
     let status = response.status();
@@ -127,7 +125,7 @@ pub async fn login(client: &SiteClient, username: &str, password: &str) -> SiteR
 }
 
 async fn not_authenticated_reason(client: &SiteClient) -> String {
-    match client.get(HOME_PATH).await {
+    match client.get(paths::HOME).await {
         Err(error) => format!(
             "login was accepted but the follow-up request failed: {}",
             error.message

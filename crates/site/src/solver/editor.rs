@@ -8,6 +8,7 @@ use super::editor_text::{collect_all_text, inner_text, multifib_template};
 pub use super::editor_text::{find_code_field, find_txtcode};
 
 use crate::forms::{find_form_with_field, form_view_state};
+use crate::ids::fields;
 use crate::solver::models::{Editor, Language};
 use crate::{ErrorCode, SiteError, SiteResult};
 
@@ -48,11 +49,14 @@ fn languages(document: &HtmlDocument) -> (Vec<Language>, Option<String>) {
     let select = document.iter_nodes(document.root()).into_iter().find(|id| {
         document.node(*id).is_some_and(|node| {
             node.tag == "select"
-                && (node.attrs.get("id").is_some_and(|id| id == "langs_input")
+                && (node
+                    .attrs
+                    .get("id")
+                    .is_some_and(|id| id == fields::LANGS_INPUT)
                     || node
                         .attrs
                         .get("name")
-                        .is_some_and(|name| name == "langs_input"))
+                        .is_some_and(|name| name == fields::LANGS_INPUT))
         })
     });
     let Some(select) = select else {
@@ -160,13 +164,13 @@ fn solutions_of(document: &HtmlDocument) -> BTreeMap<String, String> {
 }
 
 pub fn parse_editor(html: &str) -> SiteResult<Editor> {
-    let form = find_form_with_field(html, "langs_input")
+    let form = find_form_with_field(html, fields::LANGS_INPUT)
         .or_else(|| find_form_with_field(html, codedeck_http::VIEWSTATE_FIELD))
         .ok_or_else(|| SiteError::solver("not an editor page (captcha not accepted?)"))?;
     if form
         .fields
         .iter()
-        .any(|field| field.name == crate::problems::models::CAPTCHA_FIELD)
+        .any(|field| field.name == crate::ids::fields::CAPTCHA)
     {
         return Err(SiteError::solver(
             "not an editor page (captcha not accepted?)",
@@ -195,8 +199,8 @@ pub fn parse_editor(html: &str) -> SiteResult<Editor> {
         save_button: save.as_ref().and_then(|info| info.id.clone()),
         run_button: run.as_ref().and_then(|info| info.id.clone()),
         custom_toggle: fields
-            .contains_key("customtc_input")
-            .then(|| "customtc".to_owned()),
+            .contains_key(fields::CUSTOM_TC_INPUT)
+            .then(|| fields::CUSTOM_TC.to_owned()),
         run_execute: run.as_ref().and_then(|info| info.execute.clone()),
         run_render: run.as_ref().and_then(|info| info.render.clone()),
         save_execute: save.as_ref().and_then(|info| info.execute.clone()),
@@ -207,8 +211,9 @@ pub fn parse_editor(html: &str) -> SiteResult<Editor> {
         solutions: solutions_of(&document),
     };
     let code_field = find_code_field(html);
-    if editor.form_fields.contains_key("txtCode") || code_field.is_some() {
-        let (name, code) = code_field.unwrap_or_else(|| ("txtCode".to_owned(), String::new()));
+    if editor.form_fields.contains_key(fields::TXT_CODE) || code_field.is_some() {
+        let (name, code) =
+            code_field.unwrap_or_else(|| (fields::TXT_CODE.to_owned(), String::new()));
         editor.kind = "free".to_owned();
         editor.code_field = Some(name);
         editor.initial_code = code;

@@ -3,19 +3,13 @@ use std::sync::LazyLock;
 use regex::Regex;
 use serde::Serialize;
 
+use crate::ids::fields;
 use crate::{SiteError, SiteResult};
-
-pub const TRACKS_HOME_PATH: &str = "/faces/candidate/trackshome.xhtml";
-pub const GROUP_PATH: &str = "/faces/candidate/codeprogramgroup.xhtml";
-pub const CODE_PROGRAM_PATH: &str = "/faces/candidate/codeprogram.xhtml";
-
-/// JSF field rendered by every captcha gate (detail, lesson, daily pages).
-pub const CAPTCHA_FIELD: &str = "capval";
 
 /// Whether a page is a captcha gate (it renders the `capval` field).
 #[must_use]
 pub fn is_captcha_gate(html: &str) -> bool {
-    html.contains(CAPTCHA_FIELD)
+    html.contains(fields::CAPTCHA)
 }
 
 /// Requires exactly one of an in-set problem index or a ProgramID.

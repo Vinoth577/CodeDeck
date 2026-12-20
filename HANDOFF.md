@@ -270,6 +270,11 @@ Updated: 2026-12-20.
   files (re-exported for compatibility), and the calendar/date helpers moved from
   `calendar_month_view.dart`/`calendar_date_grid.dart` into pure
   `calendar_math.dart`. `flutter analyze` clean, `flutter test` 33 passed.
+- Architecture Phase 0 Rust (2026-12-20): added `crates/site/src/ids.rs` as the
+  single registry for JSF paths, field names, form markers, datatable ids and
+  time-analysis inputs, and migrated the client/session/profile/problems/
+  solver/stats/medals/leaderboards/daily features to it (no behavior change).
+  Site tests, workspace clippy and fmt pass.
 - UI cleanup batch 1 (2026-12-20, audit): deleted the dead 446-line cluster
   (`home/challenge_calendar_card.dart`, `home/calendar_days.dart`,
   `home/home_cards.dart`, the `calendar_challenge.dart` barrel), removed a

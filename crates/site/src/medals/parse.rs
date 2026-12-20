@@ -3,7 +3,8 @@ use std::sync::LazyLock;
 use codedeck_parsers::{HtmlChild, HtmlDocument, parse_html};
 use regex::Regex;
 
-use crate::medals::{BranchMedal, MedalCounts, MedalsResult, StudentMedal, TABLE_ID, TeamMedal};
+use crate::ids::tables;
+use crate::medals::{BranchMedal, MedalCounts, MedalsResult, StudentMedal, TeamMedal};
 
 static FILTER_RE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r#"id="(rptbl:[^"]*:filter)""#).expect("filter regex is valid"));
@@ -167,7 +168,7 @@ fn student_row_ids(document: &HtmlDocument) -> Vec<usize> {
     let tbody = document.first_where(document.root(), |node| {
         node.attrs
             .get("id")
-            .is_some_and(|id| id == &format!("{TABLE_ID}_data"))
+            .is_some_and(|id| id == &format!("{}_data", tables::MEDALS))
     });
     let scope = tbody.unwrap_or(document.root());
     document
@@ -271,7 +272,7 @@ pub fn parse_student_rows(fragment: &str) -> Vec<StudentMedal> {
 #[must_use]
 pub fn find_filter_field(html: &str) -> String {
     FILTER_RE.captures(html).map_or_else(
-        || format!("{TABLE_ID}:j_id_44:filter"),
+        || format!("{}:j_id_44:filter", tables::MEDALS),
         |caps| caps[1].to_owned(),
     )
 }

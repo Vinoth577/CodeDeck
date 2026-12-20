@@ -5,6 +5,8 @@ use regex::Regex;
 
 use crate::client::SiteClient;
 use crate::forms::set_field;
+use crate::ids::fields;
+use crate::ids::forms;
 use crate::partial::{partial_updates_checked, update_value};
 use crate::solver::models::{Editor, RunResult};
 use codedeck_http::pf_list;
@@ -36,7 +38,7 @@ async fn toggle_custom(client: &SiteClient, editor: &mut Editor) -> SiteResult<(
             "customtcpanel".to_owned(),
         ),
         (format!("{toggle}_input"), "on".to_owned()),
-        codedeck_http::submit_field("code_SUBMIT"),
+        codedeck_http::submit_field(forms::CODE),
     ];
     set_field(
         &mut data,
@@ -69,7 +71,7 @@ fn override_value<'a>(
     let mut overrides = vec![
         (run_button.clone(), run_button),
         (
-            "langs_input".to_owned(),
+            fields::LANGS_INPUT.to_owned(),
             language
                 .map(str::to_owned)
                 .or_else(|| editor.selected_language.clone())
@@ -81,7 +83,7 @@ fn override_value<'a>(
             editor
                 .code_field
                 .clone()
-                .unwrap_or_else(|| "txtCode".to_owned()),
+                .unwrap_or_else(|| fields::TXT_CODE.to_owned()),
             code.unwrap_or_default().to_owned(),
         ));
     } else {
@@ -103,7 +105,7 @@ async fn run_overrides(
     let mut overrides = override_value(editor, code, blanks, language)?;
     if let Some((input, expected)) = custom {
         let (input_field, output_field) = toggle_custom(client, editor).await?;
-        set_field(&mut overrides, "customtc_input", "on");
+        set_field(&mut overrides, fields::CUSTOM_TC_INPUT, "on");
         set_field(&mut overrides, &input_field, input);
         set_field(&mut overrides, &output_field, expected);
     }
@@ -253,12 +255,12 @@ pub async fn save_solution(
     let code_field = editor
         .code_field
         .clone()
-        .unwrap_or_else(|| "txtCode".to_owned());
+        .unwrap_or_else(|| fields::TXT_CODE.to_owned());
     let overrides = vec![
         (save_button.clone(), save_button.clone()),
         (code_field.clone(), code.to_owned()),
         (
-            "langs_input".to_owned(),
+            fields::LANGS_INPUT.to_owned(),
             language
                 .map(str::to_owned)
                 .or_else(|| editor.selected_language.clone())

@@ -2,8 +2,9 @@ use codedeck_http::pf_list;
 
 use crate::client::SiteClient;
 use crate::forms::set_field;
+use crate::ids::fields;
+use crate::ids::paths;
 use crate::partial::viewstate_of_partial;
-use crate::problems::models::CODE_PROGRAM_PATH;
 use crate::solver::models::Editor;
 use crate::{ErrorCode, SiteResult};
 
@@ -35,7 +36,7 @@ pub async fn post_partial(
     what: &str,
 ) -> SiteResult<String> {
     let path = if editor.action.is_empty() {
-        CODE_PROGRAM_PATH
+        paths::CODE_PROGRAM
     } else {
         editor.action.as_str()
     };
@@ -65,10 +66,10 @@ pub async fn post_snapshot(
     let code_field = editor
         .code_field
         .clone()
-        .unwrap_or_else(|| "txtCode".to_owned());
+        .unwrap_or_else(|| fields::TXT_CODE.to_owned());
     let overrides = vec![
         (code_field.clone(), code.to_owned()),
-        ("langs_input".to_owned(), language),
+        (fields::LANGS_INPUT.to_owned(), language),
         (poll_id.clone(), poll_id.clone()),
     ];
     let mut data = form_values(editor, &overrides);

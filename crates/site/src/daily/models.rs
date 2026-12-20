@@ -6,7 +6,7 @@ use serde_json::json;
 use crate::problems::models::ProblemDetail;
 use crate::{ErrorCode, SiteError, SiteResult};
 
-pub const DAILY_PATH: &str = "/faces/candidate/dailychallenge.xhtml";
+pub const DAILY_PATH: &str = crate::ids::paths::DAILY;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum DailyKind {
