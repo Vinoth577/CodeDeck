@@ -2,32 +2,20 @@ use std::path::PathBuf;
 
 use serde_json::{Value, json};
 
+use crate::SiteResult;
 use crate::cli::args::{Options, flag, opt, usage};
 use crate::cli::target::{parse_path, parse_problem_selector};
 use crate::cli::{connect_client, persist, to_value};
-use crate::{ErrorCode, SiteError, SiteResult};
 
 fn save_detail_captcha(
     detail: &crate::problems::ProblemDetail,
     opts: &Options,
 ) -> SiteResult<Option<PathBuf>> {
-    let out = opts.value("--captcha-out");
-    let dir = opts.value("--captcha-dir");
-    if out.is_none() && dir.is_none() {
-        return Ok(None);
-    }
-    let Some(png) = detail.captcha_png.as_deref() else {
-        return Err(SiteError::new(
-            ErrorCode::Problems,
-            "no captcha image on the detail page",
-        ));
-    };
-    let saved = if let Some(path) = out {
-        crate::solver::entry::save_captcha_out(png, path)?
-    } else {
-        crate::solver::entry::save_captcha_image(png, dir, detail.program_id)?
-    };
-    Ok(Some(saved))
+    crate::solver::entry::save_captcha_choice(
+        detail,
+        opts.value("--captcha-out"),
+        opts.value("--captcha-dir"),
+    )
 }
 
 async fn levels(raw: &[String]) -> SiteResult<Value> {

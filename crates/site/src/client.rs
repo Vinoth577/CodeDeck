@@ -245,13 +245,7 @@ impl SiteClient {
                 secure: cookie.secure(),
                 expires: None,
             };
-            if let Some(existing) = records.iter_mut().find(|item| {
-                item.name == record.name && item.domain == record.domain && item.path == record.path
-            }) {
-                *existing = record;
-            } else {
-                records.push(record);
-            }
+            upsert_cookie(&mut records, record);
         }
     }
 

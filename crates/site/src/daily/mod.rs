@@ -14,14 +14,11 @@ mod parse;
 pub use models::{DAILY_PATH, DailyKind, DailyProgram};
 pub use parse::parse_daily;
 
-use std::path::PathBuf;
-
 use crate::SiteResult;
 use crate::client::SiteClient;
-use crate::problems::models::ProblemDetail;
 use crate::problems::nav::get_html;
 use crate::solver::CaptchaOptions;
-use crate::solver::entry::{save_captcha_image, save_captcha_out, submit_captcha};
+use crate::solver::entry::submit_captcha;
 use crate::solver::models::Editor;
 
 /// Fetches and parses today's daily page (never unlocks anything).
@@ -45,22 +42,4 @@ pub async fn open_daily(
         return Err(models::completed(kind));
     };
     submit_captcha(client, &html, detail, options, &path).await
-}
-
-/// Saves the captcha image when `--captcha-out` or `--captcha-dir` is given.
-pub fn save_captcha(
-    detail: &ProblemDetail,
-    captcha_out: Option<&str>,
-    captcha_dir: Option<&str>,
-) -> SiteResult<Option<PathBuf>> {
-    let Some(png) = detail.captcha_png.as_deref() else {
-        return Ok(None);
-    };
-    if let Some(target) = captcha_out {
-        return save_captcha_out(png, target).map(Some);
-    }
-    if captcha_dir.is_some() {
-        return save_captcha_image(png, captcha_dir, detail.program_id).map(Some);
-    }
-    Ok(None)
 }

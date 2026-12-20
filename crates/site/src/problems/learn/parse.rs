@@ -326,6 +326,14 @@ mod tests {
     use super::char_window;
 
     #[test]
+    fn unit_select_id_is_the_source_input() {
+        assert_eq!(
+            super::UNIT_SELECT_ID,
+            format!("{}_input", super::UNIT_SELECT_SOURCE)
+        );
+    }
+
+    #[test]
     fn char_window_snaps_to_utf8_boundaries() {
         let text = "aé日b";
         assert_eq!(char_window(text, 1, 4), "é");

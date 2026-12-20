@@ -20,7 +20,7 @@ static TEXTAREA_NAME_RE: LazyLock<Regex> = LazyLock::new(|| {
 });
 
 fn parse_updates(xml: &str) -> SiteResult<Vec<(String, String)>> {
-    partial_updates_checked(xml).map_err(|error| SiteError::solver(error.message))
+    partial_updates_checked(xml)
 }
 
 async fn toggle_custom(client: &SiteClient, editor: &mut Editor) -> SiteResult<(String, String)> {

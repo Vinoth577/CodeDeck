@@ -85,6 +85,29 @@ pub(crate) fn save_captcha_image(
     Ok(path)
 }
 
+/// Saves the detail page's captcha when a destination was requested.
+pub(crate) fn save_captcha_choice(
+    detail: &ProblemDetail,
+    captcha_out: Option<&str>,
+    captcha_dir: Option<&str>,
+) -> SiteResult<Option<PathBuf>> {
+    if captcha_out.is_none() && captcha_dir.is_none() {
+        return Ok(None);
+    }
+    let Some(png) = detail.captcha_png.as_deref() else {
+        return Err(SiteError::new(
+            ErrorCode::Problems,
+            "no captcha image on the detail page",
+        ));
+    };
+    let saved = if let Some(target) = captcha_out {
+        save_captcha_out(png, target)?
+    } else {
+        save_captcha_image(png, captcha_dir, detail.program_id)?
+    };
+    Ok(Some(saved))
+}
+
 pub(crate) fn save_captcha_out(png: &[u8], target: &str) -> SiteResult<PathBuf> {
     let path = expand_home(target);
     if let Some(parent) = path.parent() {
@@ -181,8 +204,7 @@ async fn open_generic_editor(
         target.problem,
         target.program_id,
     )
-    .await
-    .map_err(|error| SiteError::solver(error.message))?;
+    .await?;
     let mut data = vec![codedeck_http::submit_field("pcform_SUBMIT")];
     set_field(&mut data, codedeck_http::VIEWSTATE_FIELD, &page_view_state);
     set_field(&mut data, &problem.button_id, &problem.button_id);
@@ -233,8 +255,7 @@ async fn open_tutor_editor(
         target.set_index,
         Some(course),
     )
-    .await
-    .map_err(|error| SiteError::solver(error.message))?;
+    .await?;
     if !crate::problems::models::is_captcha_gate(&gate_html) {
         return Err(SiteError::solver(format!(
             "chapter already completed (summary view), nothing to solve: {}",

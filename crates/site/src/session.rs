@@ -5,7 +5,7 @@ use serde::Serialize;
 
 use crate::client::{
     BASE_URLS, GATE_PASSWORD_PLACEHOLDER, HOME_PATH, LOGIN_PAGE_PATH, LOGIN_PATH, SiteClient,
-    has_saved_cookies, saved_base_url,
+    has_saved_cookies,
 };
 use crate::credentials::{get_password, saved_username};
 use crate::{ErrorCode, SiteError, SiteResult};
@@ -212,7 +212,7 @@ pub async fn ensure_session(
 pub async fn connect() -> SiteResult<(SiteClient, Account)> {
     let username = saved_username();
     let password = get_password(username.as_deref());
-    let mut client = SiteClient::new(Some(&saved_base_url()))?;
+    let mut client = SiteClient::from_saved()?;
     let account = ensure_session(&mut client, username.as_deref(), password.as_deref()).await?;
     match account {
         Some(account) => Ok((client, account)),

@@ -116,6 +116,11 @@ pub async fn medals(raw: &[String]) -> SiteResult<Value> {
         return Err(usage("give only one of --page or --all with --students"));
     }
     let filter = opts.value("--filter").map(str::to_owned);
+    if filter.is_some() && (students || page.is_some() || opts.has("--all")) {
+        return Err(usage(
+            "give only one of --filter or --students/--page/--all",
+        ));
+    }
     let page_arg = if opts.has("--all") { None } else { page };
     let client = connect_client().await?;
     let result = if filter.is_some() {

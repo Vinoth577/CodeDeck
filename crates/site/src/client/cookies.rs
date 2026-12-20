@@ -80,7 +80,7 @@ pub(super) fn load_cookies_from_file(jar: &Jar, base_url: &Url) -> SiteResult<Ve
     };
     let mut loaded = Vec::new();
     for record in file.cookies {
-        if record.name.is_empty() {
+        if record.name.is_empty() || record.expires.is_some_and(|expires| expires <= now_unix()) {
             continue;
         }
         let mut cookie = format!("{}={}", record.name, record.value);
@@ -95,6 +95,12 @@ pub(super) fn load_cookies_from_file(jar: &Jar, base_url: &Url) -> SiteResult<Ve
         loaded.push(record);
     }
     Ok(loaded)
+}
+
+fn now_unix() -> i64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |duration| duration.as_secs() as i64)
 }
 
 fn default_path(path: &str) -> &str {
@@ -122,6 +128,7 @@ pub(super) fn parse_set_cookie(header: &str, default_host: &str) -> Option<Cooki
     let mut domain = default_host.to_owned();
     let mut path = "/".to_owned();
     let mut secure = false;
+    let mut expires: Option<i64> = None;
     for part in parts {
         let part = part.trim();
         if part.eq_ignore_ascii_case("secure") {
@@ -139,6 +146,11 @@ pub(super) fn parse_set_cookie(header: &str, default_host: &str) -> Option<Cooki
                 }
             }
             "path" if !raw.trim().is_empty() => path = raw.trim().to_owned(),
+            "max-age" => {
+                if let Ok(seconds) = raw.trim().parse::<i64>() {
+                    expires = now_unix().checked_add(seconds);
+                }
+            }
             _ => {}
         }
     }
@@ -148,7 +160,7 @@ pub(super) fn parse_set_cookie(header: &str, default_host: &str) -> Option<Cooki
         domain,
         path,
         secure,
-        expires: None,
+        expires,
     })
 }
 
@@ -185,5 +197,15 @@ mod tests {
         assert!(parse_cookies_file(no_cookies.as_object().expect("object")).is_none());
         let not_array = json!({"cookies": {}});
         assert!(parse_cookies_file(not_array.as_object().expect("object")).is_none());
+    }
+
+    #[test]
+    fn set_cookie_max_age_becomes_an_expiry() {
+        let live = parse_set_cookie("JSESSIONID=abc; Path=/; Max-Age=60", "www.skillrack.com")
+            .expect("cookie");
+        assert!(live.expires.is_some_and(|expires| expires > now_unix()));
+        let expired = parse_set_cookie("JSESSIONID=abc; Path=/; Max-Age=0", "www.skillrack.com")
+            .expect("cookie");
+        assert!(expired.expires.is_some_and(|expires| expires <= now_unix()));
     }
 }
