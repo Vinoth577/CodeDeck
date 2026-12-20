@@ -76,7 +76,7 @@ class StatsMetricTile extends StatelessWidget {
                 vertical: CodeDeckSpace.xs,
               ),
             ),
-          if (footer != null) footer!,
+          ?footer,
         ],
       ),
     );
