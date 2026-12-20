@@ -307,6 +307,10 @@ Updated: 2026-12-20.
   adding a leaderboard is one row instead of five match arms; the live suite's
   stale 20-row board fetch was corrected to the enforced 100. Site tests,
   workspace clippy and fmt pass.
+- Architecture Phase 1 CLI catalogue (2026-12-20): one `COMMANDS` table now
+  drives the help text, dispatch goes through a `Command` enum (exhaustive
+  match), and a test asserts every documented command dispatches and names are
+  unique. Site tests, clippy and fmt pass.
 - UI cleanup batch 1 (2026-12-20, audit): deleted the dead 446-line cluster
   (`home/challenge_calendar_card.dart`, `home/calendar_days.dart`,
   `home/home_cards.dart`, the `calendar_challenge.dart` barrel), removed a
