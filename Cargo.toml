@@ -8,6 +8,7 @@ members = [
     "crates/captcha",
     "crates/runtime",
     "crates/site",
+    "crates/site-cli",
 ]
 
 [workspace.package]

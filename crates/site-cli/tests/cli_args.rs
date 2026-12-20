@@ -1,4 +1,4 @@
-use codedeck_site::cli::args::{Options, Spec, flag, multi, opt, usage};
+use codedeck_site_cli::args::{Options, Spec, flag, multi, opt, usage};
 
 fn specs() -> Vec<Spec> {
     vec![

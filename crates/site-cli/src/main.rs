@@ -2,5 +2,5 @@
 
 #[tokio::main]
 async fn main() {
-    std::process::exit(codedeck_site::cli::run().await);
+    std::process::exit(codedeck_site_cli::run().await);
 }

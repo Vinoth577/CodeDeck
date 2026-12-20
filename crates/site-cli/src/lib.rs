@@ -11,7 +11,7 @@ mod target;
 
 use serde_json::{Map, Value, json};
 
-use crate::{ErrorCode, SiteClient, SiteError, SiteResult};
+use codedeck_site::{ErrorCode, SiteClient, SiteError, SiteResult};
 
 /// One top-level command; help text and dispatch share this table.
 pub struct CommandSpec {
@@ -178,7 +178,7 @@ async fn dispatch(raw: &[String]) -> SiteResult<Value> {
 }
 
 pub(crate) async fn connect_client() -> SiteResult<SiteClient> {
-    let (client, _account) = crate::platform::session::connect().await?;
+    let (client, _account) = codedeck_site::connect().await?;
     Ok(client)
 }
 

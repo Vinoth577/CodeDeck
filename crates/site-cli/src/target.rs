@@ -1,8 +1,8 @@
 //! Shared CLI parsing for problem/editor targets.
 
-use crate::SiteResult;
-use crate::cli::args::{Options, usage};
-use crate::solver::EditorTarget;
+use crate::args::{Options, usage};
+use codedeck_site::EditorTarget;
+use codedeck_site::SiteResult;
 
 #[derive(Clone, Copy, Debug)]
 pub struct PathArgs {
@@ -46,7 +46,7 @@ pub fn parse_editor_target(opts: &Options) -> SiteResult<EditorTarget> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::cli::args::Options;
+    use crate::args::Options;
 
     #[test]
     fn selector_requires_exactly_one() {
@@ -60,8 +60,8 @@ mod tests {
                 "2".to_owned(),
             ],
             &[
-                crate::cli::args::opt("--problem"),
-                crate::cli::args::opt("--program-id"),
+                crate::args::opt("--problem"),
+                crate::args::opt("--program-id"),
             ],
         )
         .unwrap();

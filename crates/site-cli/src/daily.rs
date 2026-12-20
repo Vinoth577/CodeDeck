@@ -2,13 +2,13 @@
 
 use serde_json::{Value, json};
 
-use crate::SiteResult;
-use crate::cli::args::{Options, Spec, opt, usage};
-use crate::cli::solver::{
+use crate::args::{Options, Spec, opt, usage};
+use crate::solver::{
     CAPTCHA_SPECS, SOLVE_SPECS, captcha_options, editor_summary, read_solve_inputs, submit,
 };
-use crate::cli::{connect_client, persist, to_value};
-use crate::daily::{DailyKind, get_daily, open_daily};
+use crate::{connect_client, persist, to_value};
+use codedeck_site::SiteResult;
+use codedeck_site::{DailyKind, get_daily, open_daily};
 
 const KIND_SPEC: Spec = opt("--kind");
 const SHOW_SPECS: [Spec; 3] = [KIND_SPEC, opt("--captcha-out"), opt("--captcha-dir")];
@@ -38,7 +38,7 @@ pub async fn show(raw: &[String]) -> SiteResult<Value> {
     }
     let detail = program.detail.as_ref();
     let saved = match detail {
-        Some(detail) => crate::solver::entry::save_captcha_choice(
+        Some(detail) => codedeck_site::save_captcha_choice(
             detail,
             opts.value("--captcha-out"),
             opts.value("--captcha-dir"),

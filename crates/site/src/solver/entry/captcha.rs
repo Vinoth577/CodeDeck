@@ -71,7 +71,7 @@ pub(crate) fn save_captcha_image(
 }
 
 /// Saves the detail page's captcha when a destination was requested.
-pub(crate) fn save_captcha_choice(
+pub fn save_captcha_choice(
     detail: &ProblemDetail,
     captcha_out: Option<&str>,
     captcha_dir: Option<&str>,

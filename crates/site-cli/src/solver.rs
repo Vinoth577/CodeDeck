@@ -1,10 +1,10 @@
 use serde_json::{Value, json};
 
-use crate::cli::args::{Options, Spec, flag, opt, usage};
-use crate::cli::target::parse_editor_target;
-use crate::cli::{connect_client, persist, to_value};
-use crate::solver::{CaptchaOptions, Editor, RunSpec};
-use crate::{ErrorCode, SiteClient, SiteError, SiteResult};
+use crate::args::{Options, Spec, flag, opt, usage};
+use crate::target::parse_editor_target;
+use crate::{connect_client, persist, to_value};
+use codedeck_site::{CaptchaOptions, Editor, RunSpec};
+use codedeck_site::{ErrorCode, SiteClient, SiteError, SiteResult};
 
 const TARGET_SPECS: [Spec; 6] = [
     opt("--level"),
@@ -58,7 +58,7 @@ pub(crate) fn captcha_options<'a>(opts: &'a Options) -> SiteResult<CaptchaOption
 async fn open(client: &SiteClient, opts: &Options) -> SiteResult<Editor> {
     let target = parse_editor_target(opts)?;
     let captcha = captcha_options(opts)?;
-    crate::solver::open_editor(client, &target, &captcha).await
+    codedeck_site::open_editor(client, &target, &captcha).await
 }
 
 pub(crate) fn editor_summary(editor: &Editor) -> SiteResult<Value> {
@@ -95,7 +95,7 @@ pub async fn solution(raw: &[String]) -> SiteResult<Value> {
     persist(&client);
     let lang = opts.value("--lang");
     let available: Vec<String> = editor.solutions.keys().cloned().collect();
-    let filtered = crate::solver::solutions_for(&editor, lang);
+    let filtered = codedeck_site::solutions_for(&editor, lang);
     Ok(json!({
         "language": lang,
         "available": available,
@@ -207,13 +207,13 @@ pub(crate) async fn submit(
     editor: &mut Editor,
     inputs: SolveInputs,
 ) -> SiteResult<Value> {
-    let language = crate::solver::resolve_language(editor, opts.value("--lang"));
+    let language = codedeck_site::resolve_language(editor, opts.value("--lang"));
     let summary = editor_summary(editor)?;
     if opts.has("--save-only") {
         let Some(code) = inputs.code.as_deref() else {
             return Err(usage("save needs code: pass --code or --file"));
         };
-        let text = crate::solver::save_solution(client, editor, code, language.as_deref()).await?;
+        let text = codedeck_site::save_solution(client, editor, code, language.as_deref()).await?;
         let saved = text.contains("Saved");
         return Ok(json!({"editor": summary, "mode": "save", "message": text, "saved": saved}));
     }
@@ -229,7 +229,7 @@ pub(crate) async fn submit(
         timeout_s: inputs.timeout_s,
         poll_interval_s: 5.0,
     };
-    let result = crate::solver::run_solution(client, editor, &spec).await?;
+    let result = codedeck_site::run_solution(client, editor, &spec).await?;
     let value = to_value(&result)?;
     if result.success.is_none() {
         return Err(

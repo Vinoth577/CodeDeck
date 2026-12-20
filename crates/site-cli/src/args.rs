@@ -1,6 +1,6 @@
 use std::collections::{BTreeMap, BTreeSet};
 
-use crate::{ErrorCode, SiteError, SiteResult};
+use codedeck_site::{ErrorCode, SiteError, SiteResult};
 
 /// One option accepted by a command.
 #[derive(Clone, Copy)]

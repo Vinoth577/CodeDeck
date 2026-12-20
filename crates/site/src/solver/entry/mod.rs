@@ -21,5 +21,6 @@ pub struct CaptchaOptions<'a> {
 mod captcha;
 mod flows;
 
-pub(crate) use captcha::{save_captcha_choice, submit_captcha};
+pub use captcha::save_captcha_choice;
+pub(crate) use captcha::submit_captcha;
 pub use flows::open_editor;

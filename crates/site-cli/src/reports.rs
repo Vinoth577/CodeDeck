@@ -1,8 +1,8 @@
 use serde_json::{Value, json};
 
-use crate::SiteResult;
-use crate::cli::args::{Options, flag, opt, usage};
-use crate::cli::{connect_client, persist, to_value};
+use crate::args::{Options, flag, opt, usage};
+use crate::{connect_client, persist, to_value};
+use codedeck_site::SiteResult;
 
 async fn stats_mcq(raw: &[String]) -> SiteResult<Value> {
     let opts = Options::parse(raw, &[opt("--view")])?;
@@ -10,11 +10,11 @@ async fn stats_mcq(raw: &[String]) -> SiteResult<Value> {
     let client = connect_client().await?;
     let result = match view {
         Some(index) => {
-            let detail = crate::stats::fetch_mcq_detail(&client, index).await?;
+            let detail = codedeck_site::fetch_mcq_detail(&client, index).await?;
             json!({"report": to_value(&detail)?})
         }
         None => {
-            let rows = crate::stats::fetch_mcq_list(&client).await?;
+            let rows = codedeck_site::fetch_mcq_list(&client).await?;
             json!({"reports": to_value(&rows)?})
         }
     };
@@ -28,11 +28,11 @@ async fn stats_code(raw: &[String]) -> SiteResult<Value> {
     let client = connect_client().await?;
     let result = match view {
         Some(index) => {
-            let summary = crate::stats::fetch_code_summary(&client, index).await?;
+            let summary = codedeck_site::fetch_code_summary(&client, index).await?;
             json!({"summary": to_value(&summary)?})
         }
         None => {
-            let rows = crate::stats::fetch_code_reports(&client, true).await?;
+            let rows = codedeck_site::fetch_code_reports(&client, true).await?;
             json!({"reports": to_value(&rows)?})
         }
     };
@@ -43,7 +43,7 @@ async fn stats_code(raw: &[String]) -> SiteResult<Value> {
 async fn stats_score(raw: &[String]) -> SiteResult<Value> {
     Options::parse(raw, &[])?;
     let client = connect_client().await?;
-    let analysis = crate::stats::fetch_score_analysis(&client).await?;
+    let analysis = codedeck_site::fetch_score_analysis(&client).await?;
     persist(&client);
     to_value(&analysis)
 }
@@ -54,7 +54,7 @@ async fn stats_time(raw: &[String]) -> SiteResult<Value> {
     let secs = opts.value("--secs").unwrap_or("30");
     let recent = opts.value("--recent").unwrap_or("25");
     let client = connect_client().await?;
-    let rows = crate::stats::fetch_time_questions(&client, mins, secs, recent).await?;
+    let rows = codedeck_site::fetch_time_questions(&client, mins, secs, recent).await?;
     persist(&client);
     Ok(json!({"rows": to_value(&rows)?}))
 }
@@ -81,7 +81,7 @@ pub async fn leaderboards(raw: &[String]) -> SiteResult<Value> {
         raw,
         &[opt("--type"), opt("--page"), flag("--all"), opt("--rows")],
     )?;
-    let board = crate::leaderboards::BoardKind::parse(opts.value("--type").unwrap_or("code"))?;
+    let board = codedeck_site::BoardKind::parse(opts.value("--type").unwrap_or("code"))?;
     let page = if opts.has("--all") {
         None
     } else {
@@ -89,7 +89,7 @@ pub async fn leaderboards(raw: &[String]) -> SiteResult<Value> {
     };
     let rows = opts.usize_opt("--rows")?.unwrap_or(100);
     let client = connect_client().await?;
-    let result = crate::leaderboards::fetch_board(&client, board, page, rows).await?;
+    let result = codedeck_site::fetch_board(&client, board, page, rows).await?;
     persist(&client);
     to_value(&result)
 }
@@ -124,9 +124,9 @@ pub async fn medals(raw: &[String]) -> SiteResult<Value> {
     let page_arg = if opts.has("--all") { None } else { page };
     let client = connect_client().await?;
     let result = if filter.is_some() {
-        crate::medals::fetch_medals(&client, filter.as_deref(), false, None, rows).await?
+        codedeck_site::fetch_medals(&client, filter.as_deref(), false, None, rows).await?
     } else {
-        crate::medals::fetch_medals(&client, None, students, page_arg, rows).await?
+        codedeck_site::fetch_medals(&client, None, students, page_arg, rows).await?
     };
     persist(&client);
     to_value(&result)

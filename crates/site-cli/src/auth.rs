@@ -2,9 +2,9 @@ use std::io::BufRead;
 
 use serde_json::{Value, json};
 
-use crate::cli::args::{Options, flag, opt, usage};
-use crate::cli::{persist, to_value};
-use crate::{
+use crate::args::{Options, flag, opt, usage};
+use crate::{persist, to_value};
+use codedeck_site::{
     Account, ErrorCode, SiteError, SiteResult, authenticate, forget_password, forget_username,
     get_password,
 };
@@ -37,11 +37,11 @@ fn decorate_rejected(error: SiteError, username: &str) -> SiteError {
 }
 
 fn store_login(username: &str, account: &Account, password: &str) -> SiteResult<String> {
-    let mut stored_in = crate::store_password(username, password)?;
+    let mut stored_in = codedeck_site::store_password(username, password)?;
     if let Some(login_id) = account.login_id.as_deref()
         && login_id != username
     {
-        stored_in = crate::store_password(login_id, password)?;
+        stored_in = codedeck_site::store_password(login_id, password)?;
     }
     Ok(stored_in)
 }
@@ -52,7 +52,7 @@ pub async fn login(raw: &[String]) -> SiteResult<Value> {
     let username = opts
         .value("--user")
         .map(str::to_owned)
-        .or_else(crate::platform::credentials::saved_username)
+        .or_else(codedeck_site::saved_username)
         .ok_or_else(|| usage("missing --user and no saved login id"))?;
     let password = if opts.has("--password-stdin") {
         read_password_stdin()?
@@ -72,8 +72,8 @@ pub async fn login(raw: &[String]) -> SiteResult<Value> {
         "logged_in": true,
         "account": to_value(&account)?,
         "stored_in": stored_in,
-        "cookies_path": crate::cookies_path().display().to_string(),
-        "credential_store": crate::backend_name(),
+        "cookies_path": codedeck_site::cookies_path().display().to_string(),
+        "credential_store": codedeck_site::backend_name(),
     }))
 }
 
@@ -81,7 +81,7 @@ pub async fn login(raw: &[String]) -> SiteResult<Value> {
 pub async fn logout(raw: &[String]) -> SiteResult<Value> {
     Options::parse(raw, &[])?;
     let removed_password = forget_password(None);
-    let removed_cookies = crate::platform::client::clear_cookies()?;
+    let removed_cookies = codedeck_site::clear_cookies()?;
     let removed_username = forget_username()?;
     Ok(json!({
         "password_removed": removed_password,
@@ -93,24 +93,24 @@ pub async fn logout(raw: &[String]) -> SiteResult<Value> {
 /// Local storage snapshot without touching the network.
 pub async fn status(raw: &[String]) -> SiteResult<Value> {
     Options::parse(raw, &[])?;
-    Ok(crate::platform::session::storage_snapshot())
+    Ok(codedeck_site::storage_snapshot())
 }
 
 /// Shows the authenticated account behind the cached/stored session.
 pub async fn whoami(raw: &[String]) -> SiteResult<Value> {
     Options::parse(raw, &[])?;
-    let username = crate::platform::credentials::saved_username();
-    if username.is_none() && !crate::platform::client::has_saved_cookies() {
+    let username = codedeck_site::saved_username();
+    if username.is_none() && !codedeck_site::has_saved_cookies() {
         return Err(SiteError::auth("not logged in -- run 'login' first"));
     }
-    let (client, account) = crate::platform::session::connect().await?;
+    let (client, account) = codedeck_site::connect().await?;
     persist(&client);
     let stored = get_password(username.as_deref()).is_some();
     Ok(json!({
         "account": to_value(&account)?,
         "authenticated": true,
         "stored_password": stored,
-        "credential_store": crate::backend_name(),
+        "credential_store": codedeck_site::backend_name(),
     }))
 }
 
@@ -122,7 +122,7 @@ fn profile_password(opts: &Options) -> SiteResult<String> {
         }
         return Ok(password);
     }
-    let username = crate::platform::credentials::saved_username();
+    let username = codedeck_site::saved_username();
     get_password(username.as_deref())
         .filter(|value| !value.is_empty())
         .ok_or_else(|| {
@@ -144,18 +144,18 @@ pub async fn profile(raw: &[String]) -> SiteResult<Value> {
     }
     let opts = Options::parse(rest, &[flag("--raw"), flag("--password-stdin")])?;
     let password = profile_password(&opts)?;
-    let (client, _account) = crate::platform::session::connect().await?;
+    let (client, _account) = codedeck_site::connect().await?;
     let result = if opts.has("--raw") {
-        let html = crate::profile::unlock_profile(&client, &password).await?;
-        let info = crate::profile::parse_profile(&html);
-        let resume = crate::profile::fetch_resume(&client, info.profile_url.as_deref()).await?;
+        let html = codedeck_site::unlock_profile(&client, &password).await?;
+        let info = codedeck_site::parse_profile(&html);
+        let resume = codedeck_site::fetch_resume(&client, info.profile_url.as_deref()).await?;
         json!({
             "profile": to_value(&info)?,
             "resume": to_value(&resume)?,
             "raw_html": html,
         })
     } else {
-        let (info, resume) = crate::profile::load_profile(&client, &password).await?;
+        let (info, resume) = codedeck_site::load_profile(&client, &password).await?;
         json!({"profile": to_value(&info)?, "resume": to_value(&resume)?})
     };
     persist(&client);

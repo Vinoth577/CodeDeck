@@ -32,8 +32,8 @@ file.
 
 Each invocation accepts exactly one operation. State writes are local and
 reversible, but the examples use `/tmp` so they do not alter a user's app data.
-The skillrack CLI (`crates/site`) has an opt-in, read-only live suite
-(`crates/site/tests/live_suite.rs`) that logs into real accounts supplied at
+The skillrack CLI (`crates/site-cli`, backend in `crates/site`) has an opt-in,
+read-only live suite (`crates/site/tests/live_suite.rs`) that logs into real accounts supplied at
 runtime via `CODDECK_LIVE_ACCOUNTS_FILE` and runs read-only probes (identity,
 leaderboard, solved list, medals, stats). It is `#[ignore]`d, never runs in CI,
 prints no credentials and adds no run or submit operations:

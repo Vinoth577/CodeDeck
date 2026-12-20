@@ -2,8 +2,6 @@
 
 #![forbid(unsafe_code)]
 
-pub mod cli;
-
 mod daily;
 pub(crate) mod ids;
 mod leaderboards;
@@ -18,7 +16,7 @@ pub use daily::{DAILY_PATH, DailyKind, DailyProgram, get_daily, open_daily, pars
 pub use leaderboards::{
     BoardKind, BoardResult, LeaderEntry, fetch_board, note_from_html, parse_rows,
 };
-pub use platform::client::SiteClient;
+pub use platform::client::{SiteClient, clear_cookies, has_saved_cookies, saved_base_url};
 pub use platform::config::{config_dir, cookies_path};
 pub use platform::credentials::{
     backend_name, forget_password, forget_username, get_password, remember_username,
@@ -30,23 +28,31 @@ pub use medals::{
     find_filter_field, parse_student_rows, parse_summary, row_count_of, rows_per_page_of,
 };
 pub use platform::session::{
-    Account, authenticate, ensure_session, identify, is_authenticated, login,
+    Account, authenticate, connect, ensure_session, identify, is_authenticated, login,
+    storage_snapshot,
 };
+pub use problems::cache::{load_catalogue, save_catalogue};
 #[cfg(any(test, feature = "testing"))]
 pub use problems::parse::{
     parse_categories, parse_levels, parse_problem_detail, parse_problems, parse_sets, parse_tracks,
 };
 #[cfg(any(test, feature = "testing"))]
 pub use problems::solved::parse_solved;
-pub use problems::{SolvedKind, fetch_solved, list_problem_page, list_problems};
+pub use problems::{
+    ProblemDetail, SolvedKind, crawl_catalogue, fetch_solved, get_problem_detail,
+    harvest_completed, list_categories, list_levels, list_problem_page, list_problems, list_sets,
+    list_tracks,
+};
 pub use profile::{
     Certificate, ProfileInfo, ResumeInfo, fetch_resume, load_profile, parse_profile, parse_resume,
     unlock_profile,
 };
 #[cfg(any(test, feature = "testing"))]
 pub use solver::editor::{find_code_field, find_txtcode, parse_editor, snapshot_config};
+pub use solver::entry::save_captcha_choice;
 pub use solver::{
-    CaptchaOptions, RunSpec, resolve_language, run_solution, save_solution, solutions_for,
+    CaptchaOptions, Editor, EditorTarget, RunSpec, open_editor, resolve_language, run_solution,
+    save_solution, solutions_for,
 };
 #[cfg(any(test, feature = "testing"))]
 pub use stats::parse::{
@@ -54,7 +60,7 @@ pub use stats::parse::{
     parse_time_rows,
 };
 pub use stats::{
-    fetch_code_reports, fetch_mcq_detail, fetch_mcq_list, fetch_score_analysis,
+    fetch_code_reports, fetch_code_summary, fetch_mcq_detail, fetch_mcq_list, fetch_score_analysis,
     fetch_time_questions,
 };
 

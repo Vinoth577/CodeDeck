@@ -2,16 +2,16 @@ use std::path::PathBuf;
 
 use serde_json::{Value, json};
 
-use crate::SiteResult;
-use crate::cli::args::{Options, flag, opt, usage};
-use crate::cli::target::{parse_path, parse_problem_selector};
-use crate::cli::{connect_client, persist, to_value};
+use crate::args::{Options, flag, opt, usage};
+use crate::target::{parse_path, parse_problem_selector};
+use crate::{connect_client, persist, to_value};
+use codedeck_site::SiteResult;
 
 fn save_detail_captcha(
-    detail: &crate::problems::ProblemDetail,
+    detail: &codedeck_site::ProblemDetail,
     opts: &Options,
 ) -> SiteResult<Option<PathBuf>> {
-    crate::solver::entry::save_captcha_choice(
+    codedeck_site::save_captcha_choice(
         detail,
         opts.value("--captcha-out"),
         opts.value("--captcha-dir"),
@@ -21,7 +21,7 @@ fn save_detail_captcha(
 async fn levels(raw: &[String]) -> SiteResult<Value> {
     Options::parse(raw, &[])?;
     let client = connect_client().await?;
-    let items = crate::problems::list_levels(&client).await?;
+    let items = codedeck_site::list_levels(&client).await?;
     persist(&client);
     Ok(json!({"levels": to_value(&items)?}))
 }
@@ -30,7 +30,7 @@ async fn categories(raw: &[String]) -> SiteResult<Value> {
     let opts = Options::parse(raw, &[opt("--level")])?;
     let level = opts.i32_req("--level")?;
     let client = connect_client().await?;
-    let items = crate::problems::list_categories(&client, level).await?;
+    let items = codedeck_site::list_categories(&client, level).await?;
     persist(&client);
     Ok(json!({"categories": to_value(&items)?}))
 }
@@ -40,7 +40,7 @@ async fn tracks(raw: &[String]) -> SiteResult<Value> {
     let level = opts.i32_req("--level")?;
     let category = opts.usize_req("--category")?;
     let client = connect_client().await?;
-    let items = crate::problems::list_tracks(&client, level, category).await?;
+    let items = codedeck_site::list_tracks(&client, level, category).await?;
     persist(&client);
     Ok(json!({"tracks": to_value(&items)?}))
 }
@@ -51,7 +51,7 @@ async fn sets(raw: &[String]) -> SiteResult<Value> {
     let category = opts.usize_req("--category")?;
     let track = opts.usize_req("--track")?;
     let client = connect_client().await?;
-    let items = crate::problems::list_sets(&client, level, category, track).await?;
+    let items = codedeck_site::list_sets(&client, level, category, track).await?;
     persist(&client);
     Ok(json!({"sets": to_value(&items)?}))
 }
@@ -70,7 +70,7 @@ async fn list(raw: &[String]) -> SiteResult<Value> {
     let path = parse_path(&opts)?;
     let page = opts.usize_opt("--page")?;
     let client = connect_client().await?;
-    let items = crate::problems::list_problems(
+    let items = codedeck_site::list_problems(
         &client,
         path.level,
         path.category,
@@ -100,7 +100,7 @@ async fn show(raw: &[String]) -> SiteResult<Value> {
     let path = parse_path(&opts)?;
     let (problem, program_id) = parse_problem_selector(&opts)?;
     let client = connect_client().await?;
-    let detail = crate::problems::get_problem_detail(
+    let detail = codedeck_site::get_problem_detail(
         &client,
         path.level,
         path.category,
@@ -124,9 +124,9 @@ async fn show(raw: &[String]) -> SiteResult<Value> {
 
 async fn solved(raw: &[String]) -> SiteResult<Value> {
     let opts = Options::parse(raw, &[opt("--type")])?;
-    let kind = crate::problems::SolvedKind::parse(opts.value("--type").unwrap_or("tracks"))?;
+    let kind = codedeck_site::SolvedKind::parse(opts.value("--type").unwrap_or("tracks"))?;
     let client = connect_client().await?;
-    let result = crate::problems::fetch_solved(&client, kind).await?;
+    let result = codedeck_site::fetch_solved(&client, kind).await?;
     persist(&client);
     to_value(&result)
 }
@@ -147,7 +147,7 @@ async fn units(raw: &[String]) -> SiteResult<Value> {
     let include_statement = opts.has("--statement");
     let client = connect_client().await?;
     let (chapter, lessons) =
-        crate::problems::harvest_completed(&client, category, track, set_index).await?;
+        codedeck_site::harvest_completed(&client, category, track, set_index).await?;
     persist(&client);
     let rows: Vec<Value> = lessons
         .into_iter()
@@ -176,12 +176,12 @@ pub async fn dispatch(raw: &[String]) -> SiteResult<Value> {
         "sets" => sets(rest).await,
         "list" => list(rest).await,
         "show" => show(rest).await,
-        "crawl" => crate::cli::crawl::run(rest).await,
+        "crawl" => crate::crawl::run(rest).await,
         "solved" => solved(rest).await,
         "units" => units(rest).await,
-        "editor" => crate::cli::solver::editor(rest).await,
-        "solve" => crate::cli::solver::solve(rest).await,
-        "solution" => crate::cli::solver::solution(rest).await,
+        "editor" => crate::solver::editor(rest).await,
+        "solve" => crate::solver::solve(rest).await,
+        "solution" => crate::solver::solution(rest).await,
         other => Err(usage(format!("unknown problems subcommand {other:?}"))),
     }
 }

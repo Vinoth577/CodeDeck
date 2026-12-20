@@ -1,8 +1,8 @@
 use serde_json::{Value, json};
 
-use crate::cli::args::{Options, flag, multi, opt, usage};
-use crate::cli::{connect_client, persist};
-use crate::{ErrorCode, SiteError, SiteResult};
+use crate::args::{Options, flag, multi, opt, usage};
+use crate::{connect_client, persist};
+use codedeck_site::{ErrorCode, SiteError, SiteResult};
 
 const ALL_LEVELS: [i32; 5] = [2, 3, 4, 5, 6];
 
@@ -24,8 +24,8 @@ fn cache_key(levels: &[i32], max_sets: Option<usize>, max_problems: Option<usize
     // Cached rows carry account-specific solved counts.
     format!(
         "catalogue:host={}:user={}:levels={joined}:sets={}:problems={}",
-        crate::platform::client::saved_base_url(),
-        crate::platform::credentials::saved_username().unwrap_or_default(),
+        codedeck_site::saved_base_url(),
+        codedeck_site::saved_username().unwrap_or_default(),
         opt_key(max_sets),
         opt_key(max_problems)
     )
@@ -38,10 +38,10 @@ async fn fetch_catalogue(
     key: &str,
 ) -> SiteResult<(Value, bool, Vec<String>, usize)> {
     let client = connect_client().await?;
-    let result = crate::problems::crawl_catalogue(&client, levels, max_sets, max_problems).await;
+    let result = codedeck_site::crawl_catalogue(&client, levels, max_sets, max_problems).await;
     persist(&client);
     if result.complete
-        && let Err(error) = crate::problems::cache::save_catalogue(key, &result.data)
+        && let Err(error) = codedeck_site::save_catalogue(key, &result.data)
     {
         eprintln!("warning: could not save catalogue cache: {}", error.message);
     }
@@ -107,7 +107,7 @@ pub async fn run(raw: &[String]) -> SiteResult<Value> {
     let cached = if opts.has("--force") {
         None
     } else {
-        crate::problems::cache::load_catalogue(&key)
+        codedeck_site::load_catalogue(&key)
     };
     let (data, complete, failures, duplicates, from_cache) = match cached {
         Some(data) => (data, true, Vec::new(), 0usize, true),

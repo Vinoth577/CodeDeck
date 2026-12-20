@@ -334,6 +334,15 @@ Updated: 2026-12-20.
 - Architecture Phase 2 feature splits 4/4 (2026-12-20): `problems/parse.rs` →
   `parse/{mod,lists,detail}.rs` (22/188/108), with the four near-identical
   card loops folded into one `cards` helper. `tools/ci.sh rust` passes.
+- Architecture Phase 3 CLI split (2026-12-20): the `codedeck-skillrack`
+  binary and its command modules moved to the new `crates/site-cli` crate
+  (`codedeck-site-cli`); `codedeck-site` is now a pure backend library and
+  exposes the operations the CLI needs (problem listing/detail/harvest/crawl,
+  catalogue cache, board, medals, stats summary, solver entry, session
+  connect/storage snapshot, saved cookies). The binary name is unchanged for
+  the frontend. `DECISIONS.md` C26 records the split and the deferred bridge
+  extraction (codegen toolchain unavailable; bridge surface unchanged).
+  Workspace tests, clippy and fmt pass.
 - UI cleanup batch 1 (2026-12-20, audit): deleted the dead 446-line cluster
   (`home/challenge_calendar_card.dart`, `home/calendar_days.dart`,
   `home/home_cards.dart`, the `calendar_challenge.dart` barrel), removed a
