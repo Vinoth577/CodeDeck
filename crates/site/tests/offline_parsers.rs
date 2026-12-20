@@ -141,7 +141,7 @@ fn parse_medals_summary_and_students() {
 
 #[test]
 fn parse_leaderboard_rows() {
-    let entries = parse_rows(fixtures::BOARD_PAGE_HTML, 0);
+    let entries = parse_rows(fixtures::BOARD_PAGE_HTML, false);
     assert_eq!(entries.len(), 2);
     assert_eq!(entries[0].rank, 1);
     assert_eq!(entries[0].name, "USER ONE");
@@ -152,6 +152,27 @@ fn parse_leaderboard_rows() {
             .unwrap()
             .contains("Last updated on:")
     );
+}
+
+#[test]
+fn parse_daily_leaderboard_rows() {
+    let entries = parse_rows(fixtures::DAILY_BOARD_PAGE_HTML, true);
+    assert_eq!(entries.len(), 2);
+    assert_eq!(entries[0].rank, 1);
+    assert_eq!(entries[0].name, "DAILY ONE");
+    assert_eq!(entries[0].score, 12);
+    assert_eq!(entries[0].registration, "COLLEGE A");
+    assert_eq!(entries[0].branch, "CSE");
+    assert_eq!(entries[1].rank, 2);
+}
+
+#[test]
+fn leaderboard_rank_is_global_across_pages() {
+    // data-ri continues across Ajax pages; no page offset may be added.
+    let page2 = "<table><tbody><tr data-ri=\"100\"><td>USER X</td><td>IT</td><td>7</td><td><span>5</span></td></tr></tbody></table>";
+    let entries = parse_rows(page2, false);
+    assert_eq!(entries.len(), 1);
+    assert_eq!(entries[0].rank, 101);
 }
 
 #[test]

@@ -200,6 +200,11 @@ fn update_value<'a>(updates: &'a [(String, String)], id: &str) -> &'a str {
 }
 
 fn malformed(xml_text: &str, error: impl Display) -> PartialResponseError {
+    if xml_text.contains("<redirect") {
+        return PartialResponseError {
+            message: "the site expired the view (redirect) -- retry the command".to_owned(),
+        };
+    }
     let snippet = xml_text
         .chars()
         .take(200)

@@ -356,9 +356,87 @@ fn partial_table_update(table_id: &str, rows_html: &str, view_state: &str) -> St
     )
 }
 
+fn board_rows(start: usize, count: usize) -> String {
+    let rows: Vec<String> = (start..start + count)
+        .map(|i| {
+            format!(
+                "<tr data-ri=\"{i}\"><td>USER {i}</td><td>CSE</td><td>{i}</td><td><span>{i}</span></td></tr>"
+            )
+        })
+        .collect();
+    format!("<table><tbody>{}</tbody></table>", rows.join(""))
+}
+
+fn board_page(rows: &str) -> String {
+    format!(
+        "<html><body><form id=\"status\" method=\"post\" action=\"/faces/candidate/leaderboardtest.xhtml?RT=codetest\">\
+<input type=\"hidden\" name=\"status_SUBMIT\" value=\"1\">\
+<input type=\"hidden\" name=\"jakarta.faces.ViewState\" value=\"VS-BOARD\">\
+</form>{rows}</body></html>"
+    )
+}
+
 #[tokio::test]
 async fn fetch_board_all_pages_posts_over_mock_http() {
-    let page2 = "<table><tbody><tr data-ri=\"0\"><td>USER THREE</td><td>CSE</td><td>333</td><td><span>5</span></td></tr></tbody></table>";
+    let server = mock(vec![
+        (
+            "GET".to_owned(),
+            "/faces/candidate/leaderboardtest.xhtml?RT=codetest".to_owned(),
+            board_page(&board_rows(0, 100)),
+        ),
+        (
+            "POST".to_owned(),
+            "/faces/candidate/leaderboardtest.xhtml?RT=codetest".to_owned(),
+            partial_table_update("statustbl", &board_rows(100, 100), "VS-BOARD-2"),
+        ),
+        (
+            "POST".to_owned(),
+            "/faces/candidate/leaderboardtest.xhtml?RT=codetest".to_owned(),
+            partial_table_update("statustbl", "", "VS-BOARD-3"),
+        ),
+    ])
+    .await;
+    let client = SiteClient::new(Some(&server.base)).expect("client");
+    let board = fetch_board(&client, BoardKind::Code, None, 100)
+        .await
+        .expect("board");
+    assert_eq!(board.pages_fetched, 2);
+    assert_eq!(board.entries.len(), 200);
+    assert_eq!(board.entries[100].rank, 101);
+    server.handle.await.expect("server");
+}
+
+#[tokio::test]
+async fn fetch_daily_board_over_mock_http() {
+    let server = mock(vec![(
+        "GET".to_owned(),
+        "/faces/candidate/leaderboarddailychallenge.xhtml?RT=DAILYCHALLENGE".to_owned(),
+        fixtures::DAILY_BOARD_PAGE_HTML.to_owned(),
+    )])
+    .await;
+    let client = SiteClient::new(Some(&server.base)).expect("client");
+    let board = fetch_board(&client, BoardKind::DailyChallenge, Some(0), 100)
+        .await
+        .expect("board");
+    assert_eq!(board.board, "dailychallenge");
+    assert_eq!(board.entries.len(), 2);
+    assert_eq!(board.entries[0].name, "DAILY ONE");
+    assert_eq!(board.entries[0].registration, "COLLEGE A");
+    server.handle.await.expect("server");
+}
+
+#[tokio::test]
+async fn fetch_board_rejects_non_default_rows() {
+    let client = SiteClient::new(Some("http://127.0.0.1:9")).expect("client");
+    let error = fetch_board(&client, BoardKind::Code, Some(0), 50)
+        .await
+        .expect_err("rows must be 100");
+    assert_eq!(error.code, ErrorCode::Leaderboard);
+    assert!(error.message.contains("rows must be 100"));
+}
+
+#[tokio::test]
+async fn board_redirect_partial_reports_expired_view() {
     let server = mock(vec![
         (
             "GET".to_owned(),
@@ -368,17 +446,16 @@ async fn fetch_board_all_pages_posts_over_mock_http() {
         (
             "POST".to_owned(),
             "/faces/candidate/leaderboardtest.xhtml?RT=codetest".to_owned(),
-            partial_table_update("statustbl", page2, "VS-BOARD-2"),
+            "<partial-response><redirect url=\"/viewexpire.xhtml\"></partial-response>".to_owned(),
         ),
     ])
     .await;
     let client = SiteClient::new(Some(&server.base)).expect("client");
-    let board = fetch_board(&client, BoardKind::Code, None, 2)
+    let error = fetch_board(&client, BoardKind::Code, Some(1), 100)
         .await
-        .expect("board");
-    assert_eq!(board.pages_fetched, 2);
-    assert_eq!(board.entries.len(), 3);
-    assert_eq!(board.entries[2].name, "USER THREE");
+        .expect_err("redirect must fail");
+    assert_eq!(error.code, ErrorCode::Partial);
+    assert!(error.message.contains("expired the view (redirect)"));
     server.handle.await.expect("server");
 }
 

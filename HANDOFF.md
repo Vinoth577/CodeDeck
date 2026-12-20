@@ -157,6 +157,14 @@ Updated: 2026-12-20.
   same status source to mobile and desktop. Added `home_header_test.dart`;
   `flutter analyze` clean, `flutter test` 31 passed, preview suite 17 passed.
   Refreshed phone preview: `/tmp/opencode/codedeck-preview/background_phone_dark.png`.
+- Leaderboards parity port (2026-12-20, skillrack-cli `be23720`): added the
+  daily DC/DT boards (`--type dailychallenge|dailytest`, table
+  `j_id_40:statustbl`, `[pic, name, count, college, branch]` row shape), rank is
+  now the global `data-ri + 1` with no page offset, `--rows` is enforced at the
+  datatable's 100-row page size, and a `<redirect` partial reports the
+  expired-view message. Added daily-board, global-rank, rows-enforcement and
+  redirect mock tests; `cargo test -p codedeck-site` (20 live-flow tests),
+  clippy `-D warnings` and fmt pass.
 
 ## Next action
 
