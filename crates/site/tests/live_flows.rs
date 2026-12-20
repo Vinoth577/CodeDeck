@@ -294,13 +294,57 @@ async fn fetch_code_reports_pages_over_mock_http() {
     ])
     .await;
     let client = SiteClient::new(Some(&server.base)).expect("client");
-    let rows = fetch_code_reports(&client).await.expect("reports");
+    let rows = fetch_code_reports(&client, false).await.expect("reports");
     assert_eq!(rows.len(), 2);
     assert_eq!(rows[0].name, "FAKE CODE TEST");
     assert_eq!(rows[1].name, "SECOND TEST");
     assert_eq!(rows[1].schedule_id, "789");
     assert_eq!(rows[1].test_id, "012");
     server.handle.await.expect("server");
+}
+
+#[tokio::test]
+async fn fetch_code_reports_with_summaries_presses_each_row_button() {
+    let page2 = "<div>FAKE CODE TEST TWO (ScheduleId- 789)(Id- 101)</div>\
+<div>2-Jan-2026 08:00</div><div>to</div><div>2-Jan-2026 16:00</div>\
+<button id=\"tbl:1:j_id_3y\" name=\"tbl:1:j_id_3y\" type=\"submit\">View</button>";
+    let server = mock(vec![
+        (
+            "GET".to_owned(),
+            "/faces/candidate/codereportcenter.xhtml".to_owned(),
+            fixtures::CODE_PAGE_HTML.to_owned(),
+        ),
+        (
+            "POST".to_owned(),
+            "/faces/candidate/codereportcenter.xhtml".to_owned(),
+            fixtures::CODE_SUMMARY_HTML.to_owned(),
+        ),
+        (
+            "POST".to_owned(),
+            "/faces/candidate/codereportcenter.xhtml".to_owned(),
+            partial_table_update("tbl", page2, "VS-CODE-2"),
+        ),
+        (
+            "POST".to_owned(),
+            "/faces/candidate/codereportcenter.xhtml".to_owned(),
+            fixtures::CODE_SUMMARY_HTML.to_owned(),
+        ),
+        (
+            "POST".to_owned(),
+            "/faces/candidate/codereportcenter.xhtml".to_owned(),
+            partial_table_update("tbl", "", "VS-CODE-3"),
+        ),
+    ])
+    .await;
+    let client = SiteClient::new(Some(&server.base)).expect("client");
+    let rows = fetch_code_reports(&client, true).await.expect("reports");
+    assert_eq!(rows.len(), 2);
+    assert_eq!(rows[0].summary.as_ref().expect("summary").total, 5);
+    assert_eq!(rows[1].summary.as_ref().expect("summary").total, 5);
+    server.handle.await.expect("server");
+    let requests = server.requests.lock().expect("requests");
+    assert!(requests[1].contains("tbl%3A0%3Aj_id_3y"));
+    assert!(requests[3].contains("tbl%3A1%3Aj_id_3y"));
 }
 
 #[tokio::test]

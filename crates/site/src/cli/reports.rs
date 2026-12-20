@@ -32,7 +32,7 @@ async fn stats_code(raw: &[String]) -> SiteResult<Value> {
             json!({"summary": to_value(&summary)?})
         }
         None => {
-            let rows = crate::stats::fetch_code_reports(&client).await?;
+            let rows = crate::stats::fetch_code_reports(&client, true).await?;
             json!({"reports": to_value(&rows)?})
         }
     };

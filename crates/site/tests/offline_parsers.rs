@@ -98,6 +98,11 @@ fn parse_code_rows_and_score_and_time() {
     assert_eq!(rows[0].schedule_id, "123");
     assert_eq!(rows[0].test_id, "456");
 
+    let summary = parse_code_summary(fixtures::CODE_SUMMARY_COMMA_HTML).expect("summary");
+    assert_eq!(summary.challenges, "2,4");
+    assert_eq!(summary.total, 6);
+    assert_eq!(summary.solved, 1);
+
     let score = parse_score_analysis(fixtures::SCORE_HTML);
     assert_eq!(score.previous_at.as_deref(), Some("01-Jan-2026 10:00"));
     assert_eq!(score.topics[0].correct, 10);

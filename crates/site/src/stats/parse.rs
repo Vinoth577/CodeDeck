@@ -24,7 +24,7 @@ static SCHEDULE_RE: LazyLock<Regex> = LazyLock::new(|| {
 });
 static CODE_SUMMARY_RE: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(
-        r"Total Challenges:\s*(\d+)\s+Solved:\s*(\d+)\s+Points:\s*([\d.]+)\s+Resume Count:\s*(\d+)",
+        r"Total Challenges:\s*([\d,]+)\s+Solved:\s*(\d+)\s+Points:\s*([\d.]+)\s+Resume Count:\s*(\d+)",
     )
     .expect("code summary regex is valid")
 });
@@ -67,10 +67,15 @@ pub struct CodeReportRow {
     pub schedule_id: String,
     pub test_id: String,
     pub window: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub summary: Option<CodeSummary>,
 }
 
 #[derive(Clone, Debug, Serialize)]
 pub struct CodeSummary {
+    /// Raw site value: a per-set comma list such as "2,4".
+    pub challenges: String,
+    /// Challenge count: the sum of the comma-separated parts.
     pub total: usize,
     pub solved: usize,
     pub points: String,
@@ -205,6 +210,7 @@ pub fn parse_code_rows(html: &str, start_index: usize) -> Vec<CodeReportRow> {
             schedule_id: captures[1].to_owned(),
             test_id: captures[2].to_owned(),
             window,
+            summary: None,
         });
     }
     rows
@@ -215,8 +221,14 @@ pub fn parse_code_rows(html: &str, start_index: usize) -> Vec<CodeReportRow> {
 pub fn parse_code_summary(html: &str) -> Option<CodeSummary> {
     let text = html_to_text(html);
     let captures = CODE_SUMMARY_RE.captures(&text)?;
+    let challenges = captures[1].to_owned();
+    let total = challenges
+        .split(',')
+        .filter_map(|part| part.trim().parse::<usize>().ok())
+        .sum();
     Some(CodeSummary {
-        total: captures[1].parse().ok()?,
+        challenges,
+        total,
         solved: captures[2].parse().ok()?,
         points: captures[3].to_owned(),
         resume_count: captures[4].parse().ok()?,

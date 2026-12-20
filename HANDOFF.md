@@ -257,6 +257,14 @@ Updated: 2026-12-20.
   concern per file; the bundled-corpus include path and cross-module
   visibility were adjusted and `cargo fix` pruned the moved imports. Core
   tests, workspace clippy and fmt pass.
+- Stats code-report parity (2026-12-20, skillrack-cli `15b62f7`): the code
+  summary parses the site's comma-joined per-set challenge list and reports
+  the summed total; the `stats code` list now presses each row's real global
+  View button (`tbl:<index>:j_id_3y`) and attaches the per-test summary, and
+  `fetch_code_summary` validates the row and reuses the fresh ViewState.
+  Added comma-total and per-row-button mock tests. The crawl index commit
+  (`21aa3ab`) needed no port: category/track indices are already in the Rust
+  catalogue output.
 - UI cleanup batch 1 (2026-12-20, audit): deleted the dead 446-line cluster
   (`home/challenge_calendar_card.dart`, `home/calendar_days.dart`,
   `home/home_cards.dart`, the `calendar_challenge.dart` barrel), removed a

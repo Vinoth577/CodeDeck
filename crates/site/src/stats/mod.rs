@@ -19,7 +19,6 @@ const EXAM_FORM_MARKER: &str = "exam_SUBMIT";
 const CODE_PATH: &str = "/faces/candidate/codereportcenter.xhtml";
 const CODE_FORM_MARKER: &str = "j_id_3i_SUBMIT";
 const CODE_TABLE: &str = "tbl";
-const CODE_VIEW_BUTTON: &str = "tbl:0:j_id_3y";
 const CODE_PAGE_SIZE: usize = 1;
 const MAX_CODE_REPORT_PAGES: usize = 500;
 const SCORE_PATH: &str = "/faces/candidate/scoreanalysis.xhtml";
@@ -93,6 +92,42 @@ async fn fetch_code_page(
     post_datagrid_page(client, &page).await
 }
 
+/// The View button id for a row when it is rendered on the page.
+///
+/// The row suffix is the datatable's global row index (page N of the
+/// one-row-per-page list renders `tbl:N:j_id_3y`), not the page slot.
+fn find_view_button(html: &str, row_index: usize) -> Option<String> {
+    let button = format!("tbl:{row_index}:j_id_3y");
+    html.contains(&format!("id=\"{button}\"")).then_some(button)
+}
+
+/// Presses View for the rendered row; returns (summary, fresh ViewState).
+async fn view_summary(
+    client: &SiteClient,
+    html: &str,
+    view_state: &str,
+    row_index: usize,
+) -> SiteResult<(CodeSummary, String)> {
+    let Some(button) = find_view_button(html, row_index) else {
+        return Err(stats_err(format!(
+            "code report View button missing for row {row_index}"
+        )));
+    };
+    let mut data = vec![(button.clone(), button)];
+    set_field(&mut data, CODE_FORM_MARKER, "1");
+    set_field(&mut data, codedeck_http::VIEWSTATE_FIELD, view_state);
+    let text = client
+        .post_text(CODE_PATH, &data, "code report summary", ErrorCode::Stats)
+        .await?;
+    let summary = parse_code_summary(&text)
+        .ok_or_else(|| stats_err("code report summary not found in response"))?;
+    let Some(form) = find_form_with_field(&text, CODE_FORM_MARKER) else {
+        return Err(stats_err("code report form not found"));
+    };
+    let fresh = form_view_state(&form, ErrorCode::Stats)?;
+    Ok((summary, fresh))
+}
+
 fn code_view_state(html: &str) -> SiteResult<String> {
     let Some(form) = find_form_with_field(html, CODE_FORM_MARKER) else {
         return Err(stats_err("code report form not found"));
@@ -101,10 +136,21 @@ fn code_view_state(html: &str) -> SiteResult<String> {
 }
 
 /// Fetches every code-test report (the list paginates one row per page).
-pub async fn fetch_code_reports(client: &SiteClient) -> SiteResult<Vec<CodeReportRow>> {
+///
+/// `with_summaries` also presses each row's View button, filling
+/// `row.summary` (the only place points/solved counts are shown).
+pub async fn fetch_code_reports(
+    client: &SiteClient,
+    with_summaries: bool,
+) -> SiteResult<Vec<CodeReportRow>> {
     let html = code_page_form(client).await?;
     let mut view_state = code_view_state(&html)?;
     let mut rows = parse_code_rows(&html, 0);
+    if with_summaries && !rows.is_empty() {
+        let (summary, fresh) = view_summary(client, &html, &view_state, 0).await?;
+        rows[0].summary = Some(summary);
+        view_state = fresh;
+    }
     let mut seen: HashSet<(String, String, String, String)> = rows
         .iter()
         .map(|row| {
@@ -144,6 +190,14 @@ pub async fn fetch_code_reports(client: &SiteClient) -> SiteResult<Vec<CodeRepor
         if new_rows.is_empty() {
             break;
         }
+        if with_summaries {
+            for row in &mut new_rows {
+                let (summary, fresh) =
+                    view_summary(client, &fragment, &view_state, row.index).await?;
+                row.summary = Some(summary);
+                view_state = fresh;
+            }
+        }
         let advance = page_rows.len();
         rows.extend(new_rows);
         index += advance;
@@ -153,20 +207,20 @@ pub async fn fetch_code_reports(client: &SiteClient) -> SiteResult<Vec<CodeRepor
 
 /// Fetches a structured summary for one code test.
 pub async fn fetch_code_summary(client: &SiteClient, row_index: usize) -> SiteResult<CodeSummary> {
-    let html = code_page_form(client).await?;
+    let mut html = code_page_form(client).await?;
     let mut view_state = code_view_state(&html)?;
     if row_index > 0 {
-        let (_fragment, next_view) = fetch_code_page(client, &view_state, row_index).await?;
+        let (fragment, next_view) = fetch_code_page(client, &view_state, row_index).await?;
+        html = fragment;
         view_state = next_view;
     }
-    let mut data = vec![(CODE_VIEW_BUTTON.to_owned(), CODE_VIEW_BUTTON.to_owned())];
-    set_field(&mut data, CODE_FORM_MARKER, "1");
-    set_field(&mut data, codedeck_http::VIEWSTATE_FIELD, &view_state);
-    let summary_html = client
-        .post_text(CODE_PATH, &data, "code report summary", ErrorCode::Stats)
-        .await?;
-    parse_code_summary(&summary_html)
-        .ok_or_else(|| stats_err("code report summary not found in response"))
+    if parse_code_rows(&html, row_index).is_empty() {
+        return Err(stats_err(format!(
+            "code report row {row_index} out of range"
+        )));
+    }
+    let (summary, _view_state) = view_summary(client, &html, &view_state, row_index).await?;
+    Ok(summary)
 }
 
 /// Reads the last computed score-analysis snapshot (never recomputes).
