@@ -11,10 +11,26 @@ run_rust() {
     cargo test --workspace
 }
 
+resolve_python() {
+    local candidates=("${PYTHON_BIN:-}" python3 python)
+    local candidate
+    for candidate in "${candidates[@]}"; do
+        if [[ -n "$candidate" ]] && command -v "$candidate" >/dev/null 2>&1 \
+            && "$candidate" --version >/dev/null 2>&1; then
+            printf '%s\n' "$candidate"
+            return 0
+        fi
+    done
+    echo "python not found; set PYTHON_BIN" >&2
+    return 1
+}
+
 run_python() {
-    python3 -m unittest discover -s tools -p 'test_*.py'
-    python3 tools/parity.py audit
-    PYTHONPATH=frontend python3 -m unittest discover -s frontend/tests -p 'test_*.py'
+    local python_bin
+    python_bin="$(resolve_python)"
+    "$python_bin" -m unittest discover -s tools -p 'test_*.py'
+    "$python_bin" tools/parity.py audit
+    PYTHONPATH=frontend "$python_bin" -m unittest discover -s frontend/tests -p 'test_*.py'
 }
 
 resolve_dart() {
